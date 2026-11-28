@@ -715,9 +715,14 @@ body.on-break #brkBtn,body.on-break #askBtn{display:none!important}
 #landing .st:before{counter-increment:st;content:counter(st);display:flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--gd2),var(--gd));color:#0b2239;font-weight:900;margin-bottom:12px}
 #landing .st b{display:block;font-size:18px;margin-bottom:4px}
 #landing .st span{color:#b8c8dc;font-size:14.5px;line-height:1.5}
-#landing .pl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#landing .pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px}
 #landing .pc{background:#fff;border:1px solid #ece7da;border-radius:24px;padding:26px}
 #landing .pc.pro{background:linear-gradient(160deg,#0b2239,#173a60);color:#fff;border:0;box-shadow:0 30px 70px rgba(11,34,57,.3);position:relative}
+#landing .pc.pro.top:after{content:"Best results";background:linear-gradient(135deg,#f5d0fe,#c4b5fd);color:#3b0764}
+#landing .pc.pro.top{background:linear-gradient(160deg,#2e1065,#4c1d95 55%,#6d28d9);box-shadow:0 30px 70px rgba(76,29,149,.35)}
+#landing .pc.pro.top li:before{color:#e9d5ff}
+#landing .pc.pro.top .pc-stats>div{background:rgba(255,255,255,.10);border-color:rgba(233,213,255,.25)}
+#landing .pc.pro.top .b2.dk{background:#fff;color:#4c1d95;border-color:#fff}
 #landing .pc.pro:after{content:"Most loved";position:absolute;top:18px;right:18px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--gd);color:#0b2239}
 #landing .pc h3{margin:0;font-size:20px}
 #landing .pc .pr{font-size:34px;font-weight:800;margin:8px 0 2px}
@@ -887,6 +892,7 @@ th{background:#f8f4ea;color:#7a6a45}
 #shopSheet .gp-grid{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 #shopSheet .gp{padding:14px}
 #shopSheet .gp.star{background:linear-gradient(135deg,rgba(255,240,190,.78),rgba(255,255,255,.5));border-color:rgba(242,182,50,.75)}
+#shopSheet .gp.ultra{background:linear-gradient(135deg,rgba(237,233,254,.85),rgba(255,255,255,.55));border-color:rgba(139,92,246,.6)}
 #shopSheet .gp.cur{border:2px solid rgba(34,197,94,.75)}
 #shopSheet .gp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed rgba(11,34,57,.15)}
 #shopSheet .gp-nm{font-weight:800;font-size:18px}
@@ -907,6 +913,39 @@ th{background:#f8f4ea;color:#7a6a45}
 .lb-p .m{font-size:30px}.lb-p .n{font-weight:800;margin-top:2px}.lb-p .x{font-size:12px;color:#475569}
 
 @media(max-width:480px){#landing .ln-pl-nav{display:none}}
+
+/* plans: price on top, 3 daily numbers, "everything in X, plus" */
+#landing .pc-h h3{padding-right:100px}
+#landing .pc .pr{margin:6px 0 0;white-space:nowrap}
+#landing .pc-stats>div{min-width:0;padding:10px 4px}#landing .pc-stats span{display:block;font-size:11.5px;line-height:1.3}
+#landing .pc.pro h3{color:#fff}
+#landing .pc-note{font-size:13.5px;opacity:.8;margin-top:6px;line-height:1.45}
+#landing .pc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#landing .pc-stats>div{border-radius:14px;padding:10px 6px;text-align:center;background:#f6f3ea;border:1px solid #ece7da}
+#landing .pc.pro .pc-stats>div{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+#landing .pc-stats b{display:block;font-size:24px;line-height:1.1}
+#landing .pc-stats span{font-size:12px;opacity:.75}
+#landing .pc-per{font-size:11.5px;opacity:.6;text-align:center;margin-top:4px}
+#landing .pc-plus{font-size:13px;font-weight:800;margin-top:12px;opacity:.85}
+#landing .pc ul{margin-top:6px;line-height:1.7}
+#landing .pl-chips{display:none}
+#landing .ln-seepl{border:1.5px solid var(--gd);background:rgba(242,182,50,.12);color:#ffe4a3;border-radius:999px;padding:10px 16px;font-weight:800;font-size:14.5px;cursor:pointer}
+#landing .ln-seepl span{font-weight:600;opacity:.8}
+#landing .ln-sticky{position:fixed;left:10px;right:10px;bottom:10px;z-index:60;display:flex;gap:8px;padding:8px;border-radius:18px;background:rgba(11,34,57,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 14px 34px rgba(0,0,0,.35);transform:translateY(140%);transition:transform .25s}
+#landing .ln-sticky.show{transform:none}
+#landing .ln-sticky button{flex:1;padding:12px 10px;font-size:15px}
+@media(min-width:641px){#landing .ln-sticky{display:none}}
+@media(max-width:640px){
+  #landing .pl-chips{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 10px;padding:2px 4px 4px;scrollbar-width:none}
+  #landing .pl-chips::-webkit-scrollbar{display:none}
+  #landing .pl-chips button{flex:none;border:1px solid #ddd5c2;background:#fff;border-radius:14px;padding:7px 12px;text-align:left;cursor:pointer;font:inherit}
+  #landing .pl-chips button b{display:block;font-size:13px}#landing .pl-chips button span{font-size:12.5px;color:#64748b;font-weight:700}
+  #landing .pl-chips button.on{background:#0b2239;border-color:#0b2239;color:#fff}#landing .pl-chips button.u.on{background:#4c1d95;border-color:#4c1d95}#landing .pl-chips button.on span{color:#ffd97a}
+  #landing .pl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:4px 4px 16px;margin:0 -4px;scrollbar-width:none}
+  #landing .pl::-webkit-scrollbar{display:none}
+  #landing .pl>.pc{flex:0 0 86%;scroll-snap-align:start;padding:20px}
+  #landing .pl>p,#landing .pl>div:not(.pc){flex:0 0 100%}
+}
 </style>
 </head>
 <body>
@@ -915,6 +954,7 @@ th{background:#f8f4ea;color:#7a6a45}
 <section id="landing" class="hidden">
   <div class="hero">
     <div class="lw">
+      <div id="lnSticky" class="ln-sticky"><button type="button" class="b2 dk" data-seeplans>💰 Plans</button><button type="button" class="b1" data-go="reg">Register free</button></div>
       <nav><a class="lg" href="#" data-go="top"><i>E</i>Ekanthi</a><div class="nb"><span id="lnLangBox"></span><button class="b2 hidden ln-pl-nav" type="button" data-seeplans>💰 Plans</button><button class="b2" data-go="login">Log in</button><button class="b1" data-go="reg" id="lnRegTop">Register</button></div></nav>
       <div class="hg">
         <div>
@@ -922,7 +962,7 @@ th{background:#f8f4ea;color:#7a6a45}
           <h1 class="serif"><span data-i="h1">Learn daily.<br><em>Grow daily.</em></span></h1>
           <p class="ml"><span data-i="mlline">പഠിക്കാം, മുന്നേറാം — every single day.</span></p>
           <p class="lead"><span data-i="lead">A personal study coach for school students and exam candidates. Short daily practice, real exam-style tests, instant doubt help and a teacher who watches your progress.</span></p>
-          <div class="ctas"><button class="b1" data-go="reg" id="lnRegHero">Start learning — register</button><button class="b2" data-go="login"><span data-i="havelogin">I already have a login</span></button></div><div class="hidden" id="lnSeePl" style="margin-top:10px"><a href="#" data-seeplans style="color:inherit;font-weight:700;text-decoration:underline">💰 See plans &amp; prices ↓</a></div>
+          <div class="ctas"><button class="b1" data-go="reg" id="lnRegHero">Start learning — register</button><button class="b2" data-go="login"><span data-i="havelogin">I already have a login</span></button></div><div class="hidden" id="lnSeePl" style="margin-top:12px"><button type="button" class="ln-seepl" data-seeplans>💰 See plans &amp; prices <span>— start free</span> ↓</button></div>
           <div class="trust"><span><span data-i="noads">No ads</span></span><span>Malayalam · English · हिन्दी</span><span>Parent dashboard</span></div>
         </div>
         <div class="ph" aria-hidden="true"><div class="sc">
@@ -956,6 +996,7 @@ th{background:#f8f4ea;color:#7a6a45}
   </div></section>
   <section class="s" id="lnPlansWrap"><div class="lw">
     <div class="kick">Plans</div><h2 class="h2 serif"><span data-i="plh2">Simple plans. Start free.</span></h2><p class="sub"><span data-i="plsub">Begin on Lite and move up when you are ready. Exam-time boosts are available.</span></p>
+    <div class="pl-chips" id="lnPlChips"></div>
     <div class="pl" id="lnPlans"></div>
   </div></section>
   <section class="s dark hidden" id="lnStoriesWrap"><div class="lw">
@@ -1097,7 +1138,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 146; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 147; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2183,7 +2224,7 @@ function shopDraw(){ var w=$("shopSheet"); if(!w||!SHOP.d) return; var d=SHOP.d,
   if(!d.on){ h+='<div class="card empty">'+tr("Plans ഉടൻ വരും. Ma\'am-നോട് ചോദിക്കൂ.","Plans जल्द आएंगे। Ma\'am से पूछें।","Plans are coming soon. Please ask Ma\'am.")+'</div>'; }
   else {
     h+='<div class="gp-grid">'+d.plans.map(function(p){ var cur=p.k===d.tier && !d.pending, pr=moneyTxt(p.price), paid=p.price&&Number(p.price.amount)>0, star=p.k==="pro"||p.custom;
-      return '<div class="gp'+(star?' star':'')+(cur?' cur':'')+'"><div class="gp-top"><div class="gp-nm">'+esc(p.name||tierNm(p.k))+'</div>'+(!app?'<div class="gp-pr">'+(paid?pr+'<small>/'+(d.period==="month"?tr("മാസം","माह","mo"):esc(perTxt(d.period)))+'</small>':(p.k==="lite"?'Free':''))+'</div>':'')+'</div>'+
+      return '<div class="gp'+(p.custom?' ultra':star?' star':'')+(cur?' cur':'')+'"><div class="gp-top"><div class="gp-nm">'+esc(p.name||tierNm(p.k))+'</div>'+(!app?'<div class="gp-pr">'+(paid?pr+'<small>/'+(d.period==="month"?tr("മാസം","माह","mo"):esc(perTxt(d.period)))+'</small>':(p.k==="lite"?'Free':''))+'</div>':'')+'</div>'+
         '<div style="margin:6px 0">'+limLines(p.limits)+'</div>'+(p.note?'<div class="small muted">'+esc(p.note)+'</div>':'')+
         (cur?'<div class="pill good" style="margin-top:6px">✓ '+tr("നിന്റെ plan","आपका plan","Current")+'</div>':'<button class="btn '+(p.k==="pro"||p.custom?'gold':'')+' sm block" style="margin-top:6px" data-buy="tier:'+p.k+'">'+(app?tr("Ma\'am-നോട് ചോദിക്കൂ","Ma\'am से पूछें","Ask Ma\'am"):tr("ഇത് എടുക്കൂ","यह लें","Choose"))+'</button>')+'</div>'; }).join("")+'</div>';
     if(d.addons.length) h+='<h3 style="margin:14px 0 6px">🎁 '+tr("Extras","Extras","Extras")+'</h3>'+d.addons.map(function(a){ var pr=moneyTxt(a.price);
@@ -2356,6 +2397,26 @@ function planCompare(d){ var P=d.plans||[], K=d.keys||[], cell=function(x){ retu
     (d.planNote?'<div class="small" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.55);border:1px dashed rgba(11,34,57,.2);color:#475569">ℹ️ '+esc(d.planNote)+' <a target="_blank" rel="noopener" href="'+esc(waLink(SUPPORT_WA(),"Hi Ma\'am, I have a question about my Ekanthi plan."))+'">💬 WhatsApp</a></div>':'')+
     '<button class="btn block" data-x style="margin-top:12px">OK</button>';
   ekSheet(h,"cmpSheet"); }
+function lnPlanCard(p, prev, d){ var pr=p.in, L=p.limits||{}, paid=pr&&Number(pr.amount)>0, nm=String(p.name||tierNm(p.k)), pnm=prev? String(prev.name||tierNm(prev.k)).replace(/^\W+\s*/,"") : "";
+  var stat=function(n,ic,l){ return '<div><b>'+(n||0)+'</b><span>'+ic+' '+l+'</span></div>'; };
+  var x=[]; if(!prev) x.push(tr("Daily quiz, notes, study plan","Daily quiz, notes और study plan","Daily quiz, notes &amp; study plan"));
+  var PL=prev&&prev.limits||{};
+  if(L.check && (!prev || L.check>(PL.check||0))) x.push(tr(L.check+" answer checks / ദിവസം",L.check+" answer checks / दिन",L.check+" answer checks a day"));
+  if(p.sup && (!prev || p.sup>(prev.sup||0))) x.push('👩‍🏫 '+tr(p.sup+" Ma\'am session / മാസം",p.sup+" Ma\'am session / महीना",p.sup+" session"+(p.sup>1?"s":"")+" with Ma\'am a month"));
+  if(p.wa && !(prev && prev.wa)) x.push('💬 '+tr("WhatsApp-ൽ Ma\'am-നോട് doubts","WhatsApp पर Ma\'am से doubts","WhatsApp doubt help from Ma\'am"));
+  if(p.smart && !(prev && prev.smart)) x.push('🧠 '+tr("കൂടുതൽ മിടുക്കുള്ള Ekanthi Tutor","और समझदार Ekanthi Tutor","Smarter Ekanthi Tutor"));
+  if(p.pro&&(d.proFeats||[]).length&&!(prev&&prev.pro)) x.push('⭐ '+esc(d.proFeats.map(function(f){ return f.replace(/^\S+\s/,""); }).join(", ")));
+  return '<div class="pc'+(p.k==="pro"?' pro loved':p.custom||p.pro?' pro top':'')+'"><div class="pc-h"><h3>'+esc(nm)+'</h3><div class="pr">'+(paid?moneyTxt(pr)+'<small>/ '+esc(d.period==="month"?tr("മാസം","माह","month"):d.period||"month")+'</small>':'Free')+'</div></div>'+(p.note?'<div class="pc-note">'+esc(p.note)+'</div>':'')+
+    '<div class="pc-stats">'+stat(L.practice,"🧪",tr("practice","practice","practice"))+stat(L.mock,"📄",tr("mock","mock","mock"))+stat(L.chat,"🤖",tr("doubts","doubts","doubts"))+'</div><div class="pc-per">'+tr("ഓരോ ദിവസവും — എല്ലാ ദിവസവും","हर दिन — रोज़","every day — refills each morning")+'</div>'+
+    '<div class="pc-plus">'+(prev? tr(pnm+"-ലുള്ളതെല്ലാം, കൂടാതെ:","सब कुछ "+pnm+" जैसा, साथ में:","Everything in "+pnm+", plus:") : tr("ഇതിൽ ഉണ്ട്:","इसमें है:","Includes:"))+'</div><ul>'+x.map(function(t){ return '<li>'+t+'</li>'; }).join("")+(prev&&!x.length?'<li>'+tr("കൂടുതൽ ദിവസ limits","ज़्यादा daily limits","Higher daily limits")+'</li>':'')+'</ul>'+
+    '<button class="'+(p.k==="pro"?'b1':'b2 dk')+'" style="margin-top:16px;width:100%" data-go="reg">'+tr(nm.replace(/^\W+\s*/,"")+" തിരഞ്ഞെടുക്കൂ",nm.replace(/^\W+\s*/,"")+" चुनें","Choose "+nm.replace(/^\W+\s*/,""))+'</button></div>'; }
+function lnPlWire(){ var row=$("lnPlans"), ch=$("lnPlChips"); if(!row||!ch) return; var cards=function(){ return [].slice.call(row.querySelectorAll(".pc")); };
+  ch.querySelectorAll("[data-plj]").forEach(function(b){ b.onclick=function(){ var c=cards()[Number(b.dataset.plj)]; if(c) row.scrollTo({left:c.offsetLeft-row.offsetLeft-8, behavior:"smooth"}); }; });
+  var t; row.onscroll=function(){ clearTimeout(t); t=setTimeout(function(){ var cs=cards(), best=0, bd=1e9; cs.forEach(function(c,i){ var dd=Math.abs(c.offsetLeft-row.offsetLeft-row.scrollLeft); if(dd<bd){ bd=dd; best=i; } }); ch.querySelectorAll("[data-plj]").forEach(function(b,i){ b.classList.toggle("on", i===best); }); }, 80); }; }
+// 📱 phone: a small bar at the bottom with Plans + Register once the top of the page is passed
+(function(){ var tick=0; window.addEventListener("scroll", function(){ if(tick) return; tick=1; setTimeout(function(){ tick=0; var bar=$("lnSticky"), land=$("landing"), pw=$("lnPlansWrap"); if(!bar||!land) return;
+  var onLand=!land.classList.contains("hidden") && land.offsetParent!==null, r=pw&&!pw.classList.contains("hidden")? pw.getBoundingClientRect() : null, inPlans=r && r.top<innerHeight*0.6 && r.bottom>innerHeight*0.3;
+  bar.classList.toggle("show", onLand && innerWidth<=640 && scrollY>520 && !inPlans && (innerHeight+scrollY)<document.body.scrollHeight-260); bar.querySelector("[data-seeplans]").classList.toggle("hidden", !(pw&&!pw.classList.contains("hidden"))); }, 120); }, {passive:true}); })();
 document.addEventListener("click", function(e){ var x=e.target.closest&&e.target.closest("[data-seeplans]"); if(!x) return; e.preventDefault(); var w=$("lnPlansWrap"); if(w) w.scrollIntoView({behavior:"smooth", block:"start"}); });
 function landDraw(d){ var cls=d.classes||[], exams=cls.filter(function(c){ return EXAM_RE.test((c.board||"")+" "+c.name); }), school=cls.filter(function(c){ return exams.indexOf(c)<0; });
   var has=function(re){ return exams.some(function(c){ return re.test((c.board||"")+" "+c.name); }); };
@@ -2369,8 +2430,9 @@ function landDraw(d){ var cls=d.classes||[], exams=cls.filter(function(c){ retur
   var tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){} var c=tz==="Asia/Muscat"?"om":"in";
   var pl=(d.plans||[]), priced=!IN_PLAY && pl.some(function(p){ return p.in||p.om; });
   $("lnPlansWrap").classList.toggle("hidden", !priced); [].forEach.call(document.querySelectorAll(".ln-pl-nav,#lnSeePl"), function(x){ x.classList.toggle("hidden", !priced); });
-  if(priced) $("lnPlans").innerHTML=pl.map(function(p){ var pr=p.in, L=p.limits||{};
-    return '<div class="pc'+(p.k==="pro"||p.custom?' pro':'')+'"><h3>'+esc(p.name||tierNm(p.k))+'</h3><div class="pr">'+(pr?(Number(pr.amount)===0?'Free':moneyTxt(pr)):(p.k==="lite"?'Free':'—'))+(pr&&Number(pr.amount)>0?' <small>/ '+esc(d.period||"month")+'</small>':'')+'</div><ul><li>'+tr("Daily quiz, notes, study plan","Daily quiz, notes और study plan","Daily quiz, notes &amp; study plan")+'</li><li>'+tr("ദിവസം "+(L.practice||0)+" practice test","रोज़ "+(L.practice||0)+" practice test",(L.practice||0)+" practice test"+(L.practice===1?"":"s")+" a day")+'</li>'+(L.mock?'<li>'+tr("ദിവസം "+L.mock+" mock exam","रोज़ "+L.mock+" mock exam",L.mock+" mock exam"+(L.mock===1?"":"s")+" a day")+'</li>':'')+'<li>'+tr("ദിവസം "+(L.chat||0)+" Ekanthi Agent സംശയങ്ങൾ","रोज़ "+(L.chat||0)+" Ekanthi Agent doubts",(L.chat||0)+" doubts answered a day by Ekanthi Tutor")+'</li>'+(L.check?'<li>'+tr("ദിവസം "+L.check+" answer checks","रोज़ "+L.check+" answer checks",L.check+" answer checks a day")+'</li>':'')+(p.sup?'<li>👩‍🏫 '+tr("മാസം "+p.sup+" session Ma\'am-നോടൊപ്പം","महीने में "+p.sup+" session Ma\'am के साथ",p.sup+" session"+(p.sup>1?"s":"")+" with Ma\'am a month")+'</li>':'')+(p.wa?'<li>💬 '+tr("WhatsApp-ൽ Ma\'am-നോട് doubts","WhatsApp पर Ma\'am से doubts","WhatsApp doubt help from Ma\'am")+'</li>':'')+(p.smart?'<li>🧠 '+tr("കൂടുതൽ മിടുക്കുള്ള Ekanthi Tutor","और समझदार Ekanthi Tutor","Smarter Ekanthi Tutor")+'</li>':'')+(p.pro&&(d.proFeats||[]).length?'<li>⭐ '+esc(d.proFeats.map(function(f){ return f.replace(/^\S+\s/,""); }).join(", "))+'</li>':'')+'</ul><button class="'+(p.k==="pro"?'b1':'b2 dk')+'" style="margin-top:16px;width:100%" data-go="reg">'+tr(String(p.name||tierNm(p.k)).replace(/^\W+\s*/,"")+" തിരഞ്ഞെടുക്കൂ",String(p.name||tierNm(p.k)).replace(/^\W+\s*/,"")+" चुनें","Choose "+String(p.name||tierNm(p.k)).replace(/^\W+\s*/,""))+'</button></div>'; }).join("")+(d.planNote?'<p class="sub" style="grid-column:1/-1;text-align:center;font-size:14px;margin:6px auto 0;max-width:640px">ℹ️ '+esc(d.planNote)+'</p>':'')+'<div style="grid-column:1/-1;text-align:center;margin-top:6px"><button class="b2 dk" type="button" id="lnCmp">📋 '+tr("എല്ലാ plans-ഉം compare ചെയ്യൂ","सभी plans compare करें","Compare all plans")+'</button></div>'; if($("lnCmp")) $("lnCmp").onclick=function(){ planCompare(d); };
+  if(priced) $("lnPlChips").innerHTML=pl.map(function(p,ix){ var pr=p.in; return '<button type="button" class="'+(ix===0?'on':'')+(p.k!=="pro"&&(p.custom||p.pro)?' u':'')+'" data-plj="'+ix+'"><b>'+esc(String(p.name||tierNm(p.k)))+'</b><span>'+(pr&&Number(pr.amount)>0?moneyTxt(pr):'Free')+'</span></button>'; }).join("");
+  if(priced) $("lnPlans").innerHTML=pl.map(function(p,ix){ return lnPlanCard(p, ix? pl[ix-1] : null, d); }).join("")+(d.planNote?'<p class="sub" style="grid-column:1/-1;text-align:center;font-size:14px;margin:6px auto 0;max-width:640px">ℹ️ '+esc(d.planNote)+'</p>':'')+'<div style="grid-column:1/-1;text-align:center;margin-top:6px"><button class="b2 dk" type="button" id="lnCmp">📋 '+tr("എല്ലാ plans-ഉം compare ചെയ്യൂ","सभी plans compare करें","Compare all plans")+'</button></div>'; if($("lnCmp")) $("lnCmp").onclick=function(){ planCompare(d); };
+  lnPlWire();
   var B=d.biz||{}; $("lnBiz").innerHTML=B.name? 'Ekanthi is a brand of <b>'+esc(B.name)+'</b>'+(B.gstin?' · GSTIN '+esc(B.gstin):'')+(B.address?' · '+esc(B.address):'')+(B.email?' · <a href="mailto:'+esc(B.email)+'">'+esc(B.email)+'</a>':'')+' · WhatsApp <a target="_blank" rel="noopener" href="'+esc(waLink(SUPPORT_WA(),"Hi, I have a question about Ekanthi."))+'">+'+esc(SUPPORT_WA())+'</a>' : '';
   $("lnApk").classList.toggle("hidden", IN_APP || !IS_ANDROID && IS_MOBILE); $("lnWa").href=waLink(SUPPORT_WA(),"Hi, I have a question about Ekanthi."); $("lnWa").target="_blank"; }
 document.addEventListener("click", function(e){ var g=e.target.closest("[data-go]"); if(!g || !g.closest("#landing")) return; e.preventDefault(); var v=g.dataset.go;
