@@ -1095,7 +1095,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 143; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 144; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2717,7 +2717,7 @@ document.addEventListener("pointerdown", function(){ if(role!=="student" || !inT
 function egTitle(){ return (IG && IG.title) || livePlace().filter(Boolean).join(" — "); }
 function egLeft(sec, how){ if(!inTest()) return; var n=IG.leaves+IG.blurs, r=rules(), title=egTitle();
   liveEv("testleave", "Left "+title+" — "+n+(n===1?"st":n===2?"nd":n===3?"rd":"th")+" time, "+how+" "+(sec>=60?Math.floor(sec/60)+" min "+(sec%60)+" s":sec+" s")); liveSend();
-  if(r.autoSubmit && n>r.autoSubmit){ egAuto(n); return; }
+  if(r.autoSubmit && n>r.autoSubmit){ if(IG.brk){ IG.brk=null; igSave(); brkHide(); } egAuto(n); return; }
   if(!r.warn) return;
   var w=$("examWarn"); if(w) w.remove(); w=document.createElement("div"); w.id="examWarn";
   w.innerHTML='<div class="big">⚠️</div><b>'+tr("ടെസ്റ്റിനിടയിൽ app വിട്ടുപോയി","टेस्ट के बीच app छोड़ा","You left the test")+' ('+n+'×)</b><div>'+tr("Ma'am-നെ അറിയിച്ചിട്ടുണ്ട്. Submit ചെയ്യുന്നതുവരെ app-ൽ തന്നെ നിൽക്കൂ.","Ma'am को बता दिया गया है। Submit करने तक app में ही रहो।","Ma'am has been told. Stay in the app until you submit.")+'</div>'+(r.autoSubmit? '<div style="opacity:.95;font-weight:700">'+(r.autoSubmit-n>0? tr("ബാക്കി "+(r.autoSubmit-n)+" തവണ മാത്രം. അതിനു ശേഷം പരീക്ഷ അടയും.","सिर्फ "+(r.autoSubmit-n)+" बार और। उसके बाद exam बंद हो जाएगा।","Only "+(r.autoSubmit-n)+" more time(s) allowed. After that the exam closes.") : tr("ഇനി app വിട്ടാൽ പരീക്ഷ അടഞ്ഞ് submit ആകും!","अब app छोड़ा तो exam बंद होकर submit हो जाएगा!","Next time you leave, the exam closes and is submitted!"))+'</div>' : '')+'<div style="opacity:.85;font-size:14px">'+tr("എന്തെങ്കിലും പ്രശ്നമുണ്ടെങ്കിൽ 🙋 Ask Ma'am ഉപയോഗിക്കൂ — app വിടേണ്ട.","कोई दिक्कत हो तो 🙋 Ask Ma'am use करो — app मत छोड़ो।","Any problem? Use 🙋 Ask Ma'am — no need to leave the app.")+'</div><button>'+tr("ശരി, തുടരാം","ठीक है, जारी रखें","OK, continue")+'</button>';
@@ -2753,7 +2753,7 @@ function brkOpen(){ if(!inTest()) return; if(IG.brk){ brkShow(); return; } var b
   document.body.appendChild(w); }
 function brkStart(why, auto){ if(!IG) return; var ti=testInfo(), at=ti&&ti.q? " at Q"+ti.q : "";
   IG.brk={at:Date.now(), why:why, auto:!!auto, q:(ti&&ti.q)||0}; if(!auto){ IG.brkN=(IG.brkN||0)+1; if(brkRules().lock){ IG.lockQ=Object.keys(IG.qs||{}); } } igSave();
-  liveEv("break", (auto? "Paper covered — no touch for "+brkRules().idle+" min" : "Took a break ("+why+") "+IG.brkN+"/"+brkRules().n)+at+" — "+egTitle()); liveSend();
+  liveEv(auto?"cover":"break", (auto? "Paper covered — no touch for "+brkRules().idle+" min (writing in the notebook?)" : "Took a break ("+why+") "+IG.brkN+"/"+brkRules().n)+at+" — "+egTitle()); liveSend();
   brkShow(); }
 function brkShow(){ var o=$("brkOv"); if(!o){ o=document.createElement("div"); o.id="brkOv"; document.body.appendChild(o); } document.body.classList.add("on-break");
   clearInterval(BRK.t); brkTick(); BRK.t=setInterval(brkTick, 1000); }
@@ -2764,19 +2764,19 @@ function brkTick(){ var o=$("brkOv"); if(!o || !IG || !IG.brk){ clearInterval(BR
   var mm=function(s){ s=Math.abs(s); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); };
   var key=(IG.brk.auto?"a":over?"o":"b"); if(o.dataset.k!==key){ o.dataset.k=key;
     o.innerHTML='<div class="brk-in"><div style="font-size:54px">'+(IG.brk.auto?"🙈":over?"⏰":"⏸")+'</div><div class="brk-h">'+(IG.brk.auto? tr("പേപ്പർ മറച്ചു","पेपर छिपा दिया","Paper covered") : over? tr("Break സമയം കഴിഞ്ഞു!","Break का समय खत्म!","Break time is over!") : tr("Break — പേപ്പർ മറച്ചിരിക്കുന്നു","Break — पेपर छिपा है","On a break — paper hidden"))+'</div>'+
-      '<div class="brk-c" id="brkC"></div><div class="brk-s">'+(IG.brk.auto? tr("കുറച്ചു നേരം ഒന്നും തൊട്ടില്ല. തിരിച്ചു വന്നാൽ താഴെ ടാപ്പ് ചെയ്യൂ.","कुछ देर कुछ नहीं छुआ। वापस आकर नीचे टैप करो।","Nothing was touched for a while. Tap below when you are back.") : over? tr("ഉടനെ തിരിച്ചു വരൂ — Ma'am-നെ അറിയിച്ചു.","जल्दी वापस आओ — Ma'am को बताया गया।","Come back now — Ma'am has been told.") : tr("Ma'am-ന് അറിയാം. സമയത്തിനുള്ളിൽ തിരിച്ചു വരൂ.","Ma'am को पता है। समय पर वापस आओ।","Ma'am knows. Come back before the time ends."))+'</div>'+
+      '<div class="brk-c" id="brkC"></div><div class="brk-s">'+(IG.brk.auto? tr("നോട്ട്ബുക്കിൽ എഴുതുകയാണോ? പേപ്പർ സുരക്ഷിതമായി മറച്ചു. എവിടെ തൊട്ടാലും തുറക്കും — ഇത് break അല്ല.","Notebook में लिख रहे हो? पेपर सुरक्षित छिपा है। कहीं भी छुओ, खुल जाएगा — यह break नहीं है।","Writing in your notebook? The paper is hidden to keep it safe. Tap anywhere to open it — this is not a break.") : over? tr("ഉടനെ തിരിച്ചു വരൂ — Ma'am-നെ അറിയിച്ചു.","जल्दी वापस आओ — Ma'am को बताया गया।","Come back now — Ma'am has been told.") : tr("Ma'am-ന് അറിയാം. സമയത്തിനുള്ളിൽ തിരിച്ചു വരൂ.","Ma'am को पता है। समय पर वापस आओ।","Ma'am knows. Come back before the time ends."))+'</div>'+
       '<button class="btn block" id="brkBack" style="margin-top:16px;font-size:18px">'+tr("✋ ഞാൻ തിരിച്ചെത്തി","✋ मैं वापस आ गया","✋ I'm back")+'</button></div>';
-    $("brkBack").onclick=brkBack; }
+    $("brkBack").onclick=brkBack; o.onclick=function(e){ if(IG && IG.brk && IG.brk.auto && !e.target.closest("#brkBack")) brkBack(); }; }
   var c=$("brkC"); if(c) c.textContent= IG.brk.auto? mm(sec) : over? "+"+mm(left) : mm(left);
   o.className= over? "over" : IG.brk.auto? "auto" : ""; }
 function brkBack(){ if(!IG || !IG.brk){ brkHide(); return; } var sec=Math.round((Date.now()-IG.brk.at)/1000), b=brkRules();
-  if(b.game && (!IG.brk.auto || sec>=60)) focusGame(function(res){ brkEnd(sec, res); }); else brkEnd(sec, null); }
+  if(b.game && !IG.brk.auto) focusGame(function(res){ brkEnd(sec, res); }); else brkEnd(sec, null); }
 function brkEnd(sec, res){ if(!IG || !IG.brk) return brkHide(); var bk=IG.brk, ti=testInfo(); IG.brk=null; IG.brkSec=(IG.brkSec||0)+sec; if(!bk.auto){ IG.brkLast=Date.now(); IG.brkBack={at:Date.now(), q:bk.q}; if(sec<60) IG.brkShort=(IG.brkShort||0)+1; } igSave(); brkHide();
-  liveEv(!bk.auto && sec<60? "break" : "breakback", (!bk.auto && sec<60? "⚠️ Very short break — " : "")+(bk.auto? "Back at the paper after "+fmtDur(sec) : "Back from break ("+bk.why+") after "+fmtDur(sec))+(ti&&ti.q?" at Q"+ti.q:"")+(res? " · focus check "+res.hits+"/"+res.need+" in "+res.secs+" s"+(res.tries>1?" ("+res.tries+" tries)":"") : "")); liveSend(); LVS.act=Date.now(); }
+  liveEv(bk.auto? "cover" : !bk.auto && sec<60? "break" : "breakback", (!bk.auto && sec<60? "⚠️ Very short break — " : "")+(bk.auto? "Back at the paper after "+fmtDur(sec) : "Back from break ("+bk.why+") after "+fmtDur(sec))+(ti&&ti.q?" at Q"+ti.q:"")+(res? " · focus check "+res.hits+"/"+res.need+" in "+res.secs+" s"+(res.tries>1?" ("+res.tries+" tries)":"") : "")); liveSend(); LVS.act=Date.now(); }
 function brkHide(){ clearInterval(BRK.t); document.body.classList.remove("on-break"); var o=$("brkOv"); if(o) o.remove(); }
 function brkResume(){ if(IG && IG.brk && inTest()) brkShow(); }
 // Idle auto-cover: no touch for N minutes during a test → paper is covered (protects it from other eyes); does not use up a break.
-function brkIdleArm(){ clearTimeout(BRK.idleT); if(!inTest() || (IG && IG.brk)) return; var m=brkRules().idle; if(!m) return;
+function brkIdleArm(){ clearTimeout(BRK.idleT); if(!inTest() || (IG && IG.brk)) return; var m=brkRules().idle; if(!m) return; if(IG && IG.kind==="mock" && rules().idleMock===false) return;
   BRK.idleT=setTimeout(function(){ if(!inTest() || IG.brk || document.hidden || picking()) return brkIdleArm(); if(Date.now()-LVS.act < m*60000-500) return brkIdleArm(); brkStart("idle", true); }, Math.max(5000, m*60000-(Date.now()-LVS.act))); }
 ["pointerdown","keydown","touchstart"].forEach(function(t){ document.addEventListener(t, function(){ if(role==="student" && document.body.classList.contains("in-test")) brkIdleArm(); }, {passive:true, capture:true}); });
 // 15-second focus check: tap the glowing dot 6 times. Shows a real person is back and paying attention.
