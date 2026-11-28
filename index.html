@@ -896,6 +896,7 @@ th{background:#f8f4ea;color:#7a6a45}
 #shopSheet .gp.cur{border:2px solid rgba(34,197,94,.75)}
 #shopSheet .gp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed rgba(11,34,57,.15)}
 #shopSheet .gp-nm{font-weight:800;font-size:18px}
+#shopSheet .gp-off .off-tag{justify-content:flex-end;margin:4px 0 2px}#shopSheet .gp-off .off-tag span{text-align:right}
 #shopSheet .gp-pr{font-weight:800;font-size:21px;color:#0b2239;white-space:nowrap}
 #shopSheet .gp-pr small{font-size:12px;color:#64748b;font-weight:600;margin-left:1px}
 
@@ -946,6 +947,14 @@ th{background:#f8f4ea;color:#7a6a45}
   #landing .pl>.pc{flex:0 0 86%;scroll-snap-align:start;padding:20px}
   #landing .pl>p,#landing .pl>div:not(.pc){flex:0 0 100%}
 }
+
+/* 🏷️ offer tags */
+.off-tag{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:13px}
+.off-tag s{opacity:.55}
+.off-tag b{background:#dc2626;color:#fff;border-radius:999px;padding:2px 8px;font-size:11.5px;letter-spacing:.02em}
+.off-tag span{flex-basis:100%;font-size:12px;color:#b91c1c;font-weight:700}
+.off-tag.dk span{color:#fde68a}.off-tag.dk b{background:#f59e0b;color:#1f1300}
+#landing .chip-off{font-style:normal;font-size:10.5px;background:#dc2626;color:#fff;border-radius:999px;padding:1px 5px;margin-left:2px}
 </style>
 </head>
 <body>
@@ -1138,7 +1147,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 147; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 148; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2224,7 +2233,7 @@ function shopDraw(){ var w=$("shopSheet"); if(!w||!SHOP.d) return; var d=SHOP.d,
   if(!d.on){ h+='<div class="card empty">'+tr("Plans ഉടൻ വരും. Ma\'am-നോട് ചോദിക്കൂ.","Plans जल्द आएंगे। Ma\'am से पूछें।","Plans are coming soon. Please ask Ma\'am.")+'</div>'; }
   else {
     h+='<div class="gp-grid">'+d.plans.map(function(p){ var cur=p.k===d.tier && !d.pending, pr=moneyTxt(p.price), paid=p.price&&Number(p.price.amount)>0, star=p.k==="pro"||p.custom;
-      return '<div class="gp'+(p.custom?' ultra':star?' star':'')+(cur?' cur':'')+'"><div class="gp-top"><div class="gp-nm">'+esc(p.name||tierNm(p.k))+'</div>'+(!app?'<div class="gp-pr">'+(paid?pr+'<small>/'+(d.period==="month"?tr("മാസം","माह","mo"):esc(perTxt(d.period)))+'</small>':(p.k==="lite"?'Free':''))+'</div>':'')+'</div>'+
+      return '<div class="gp'+(p.custom?' ultra':star?' star':'')+(cur?' cur':'')+'"><div class="gp-top"><div class="gp-nm">'+esc(p.name||tierNm(p.k))+'</div>'+(!app?'<div class="gp-pr">'+(paid?pr+'<small>/'+(d.period==="month"?tr("മാസം","माह","mo"):esc(perTxt(d.period)))+'</small>':(p.k==="lite"?'Free':''))+'</div>':'')+'</div>'+(p.price&&p.price.was&&!app?'<div class="gp-off">'+offTag(p.price)+'</div>':'')+
         '<div style="margin:6px 0">'+limLines(p.limits)+'</div>'+(p.note?'<div class="small muted">'+esc(p.note)+'</div>':'')+
         (cur?'<div class="pill good" style="margin-top:6px">✓ '+tr("നിന്റെ plan","आपका plan","Current")+'</div>':'<button class="btn '+(p.k==="pro"||p.custom?'gold':'')+' sm block" style="margin-top:6px" data-buy="tier:'+p.k+'">'+(app?tr("Ma\'am-നോട് ചോദിക്കൂ","Ma\'am से पूछें","Ask Ma\'am"):tr("ഇത് എടുക്കൂ","यह लें","Choose"))+'</button>')+'</div>'; }).join("")+'</div>';
     if(d.addons.length) h+='<h3 style="margin:14px 0 6px">🎁 '+tr("Extras","Extras","Extras")+'</h3>'+d.addons.map(function(a){ var pr=moneyTxt(a.price);
@@ -2250,7 +2259,7 @@ function payLinkPage(t){ var w=document.createElement("div"); w.id="plPage"; doc
     var amt=d.price? (d.price.currency==="INR"?"₹":d.price.currency+" ")+d.price.amount : "", B=d.biz||{}, P=d.pay||{};
     var done=function(msg){ box('<div style="text-align:center"><div style="font-size:54px">✅</div><h2 style="margin:6px 0">'+tr("Payment കിട്ടി — നന്ദി!","Payment मिल गया — धन्यवाद!","Payment received — thank you!")+'</h2><div class="small">'+esc(msg||"")+'</div><div class="small muted" style="margin-top:10px">'+tr(esc(d.first)+"-ന്റെ Ekanthi app തുറക്കൂ — ഇപ്പോൾ തന്നെ തുടങ്ങാം.","अब "+esc(d.first)+" का Ekanthi app खोलें।","Open "+esc(d.first)+"'s Ekanthi app — it is ready now.")+'</div></div>'); };
     if(d.paid) return done(d.label);
-    var h='<div class="small muted">'+tr("Plan for","Plan for","Plan for")+' <b>'+esc(d.first)+'</b>'+(d.cls?' · '+esc(d.cls):'')+'</div><div class="pl-top"><div class="pl-nm">'+esc(d.label)+'</div><div class="pl-pr">'+esc(amt)+(d.period?'<small>/'+esc(perTxt(d.period))+'</small>':'')+'</div></div>'+(B.gstIncl!==false?'<div class="small muted" style="text-align:right;margin-top:-4px">incl. GST</div>':'')+
+    var h='<div class="small muted">'+tr("Plan for","Plan for","Plan for")+' <b>'+esc(d.first)+'</b>'+(d.cls?' · '+esc(d.cls):'')+'</div><div class="pl-top"><div class="pl-nm">'+esc(d.label)+'</div><div class="pl-pr">'+esc(amt)+(d.period?'<small>/'+esc(perTxt(d.period))+'</small>':'')+'</div></div>'+offTag(d.price)+(B.gstIncl!==false?'<div class="small muted" style="text-align:right;margin-top:-4px">incl. GST</div>':'')+
       (d.limits?'<div style="margin:10px 0">'+limLines(d.limits)+'</div>':'')+
       '<div class="small" style="margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(240,249,255,.8);border:1px solid #bae6fd">✅ '+tr("Pay ചെയ്ത ഉടൻ app-ൽ on ആകും.","Pay करते ही app में चालू हो जाएगा।","It switches on in the app as soon as you pay.")+'</div>';
     if(d.online) h+='<button class="btn gold block" id="plPay" style="font-size:17px;padding:15px;margin-top:6px">💳 '+tr("Pay ചെയ്യൂ","Pay करें","Pay")+' '+esc(amt)+'</button><div class="small muted" style="text-align:center;margin-top:6px">UPI · card · netbanking · Razorpay</div>';
@@ -2353,7 +2362,7 @@ function regOpen(kind){ var d=REGI; if(!d) return; if(!d.open){ window.open(waLi
       '<input id="rgWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">'+
       '<label class="row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="rgOk" style="width:auto;margin-top:3px"> <span>'+(cand?tr("എനിക്ക് 18 വയസ്സ് കഴിഞ്ഞു (അല്ലെങ്കിൽ parent സമ്മതിച്ചു). ","मेरी उम्र 18+ है (या parent ने अनुमति दी)। ","I am 18 or older (or my parent agrees). "):tr("ഞാൻ parent ആണ് / parent സമ്മതിച്ചു. ","मैं parent हूँ / parent ने अनुमति दी। ","I am the parent, or my parent agrees. "))+'<a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span></label>'+
       '<div class="err" id="rgErr"></div><button class="btn block" id="rgGo">'+tr("Register ചെയ്യൂ","Register करें","Register")+'</button></div>';
-    function plans(){ $("rgPlans").innerHTML=d.plans.map(function(p){ var pp=p.in, pr=IN_PLAY? "" : moneyTxt(pp); return '<button type="button" class="card" data-want="'+p.k+'" style="margin:0;text-align:left;padding:8px;cursor:pointer;'+(want===p.k?'border:2px solid var(--brand2);background:#eef6ff':'')+'"><b>'+esc(p.name||tierNm(p.k))+'</b>'+(pr&&pp&&Number(pp.amount)>0?'<div class="small"><b>'+pr+'</b>/'+esc(perTxt(d.period))+'</div>':(!IN_PLAY&&p.k==="lite"&&d.plans.some(function(x){ return x.in; })?'<div class="small" style="color:#166534"><b>'+tr("Free","Free","Free")+'</b></div>':''))+'<div class="small muted" style="margin-top:3px;line-height:1.45">'+planLine(p.limits.practice||0,"practice")+'<br>'+planLine(p.limits.chat||0,"chat")+(p.sup?'<br>👩‍🏫 <b>'+p.sup+'</b> '+tr("Ma\'am session / മാസം","Ma\'am session / महीना","Ma\'am session"+(p.sup>1?"s":"")+" a month"):'')+(p.pro?'<br><b style="color:#a16207">⭐ '+tr("Pro features ഉണ്ട്","Pro features शामिल","Pro features included")+'</b>':'')+'</div></button>'; }).join("")+'<button type="button" class="btn ghost sm" id="rgCmp" style="grid-column:1/-1;margin-top:2px">📋 '+tr("ഓരോ plan-ലും എന്തൊക്കെ? — compare ചെയ്യൂ","हर plan में क्या है? — compare करें","What is in each plan? — compare")+'</button>'; $("rgCmp").onclick=function(){ planCompare(d); };
+    function plans(){ $("rgPlans").innerHTML=d.plans.map(function(p){ var pp=p.in, pr=IN_PLAY? "" : moneyTxt(pp), ofr=!IN_PLAY&&pp&&pp.was? '<div class="small"><s style="opacity:.55">'+moneyTxt({amount:pp.was,currency:pp.currency})+'</s> <b style="color:#fff;background:#dc2626;border-radius:999px;padding:0 6px;font-size:11px">-'+pp.off+'%</b></div>' : ''; return '<button type="button" class="card" data-want="'+p.k+'" style="margin:0;text-align:left;padding:8px;cursor:pointer;'+(want===p.k?'border:2px solid var(--brand2);background:#eef6ff':'')+'"><b>'+esc(p.name||tierNm(p.k))+'</b>'+(pr&&pp&&Number(pp.amount)>0?'<div class="small"><b>'+pr+'</b>/'+esc(perTxt(d.period))+'</div>'+ofr:(!IN_PLAY&&p.k==="lite"&&d.plans.some(function(x){ return x.in; })?'<div class="small" style="color:#166534"><b>'+tr("Free","Free","Free")+'</b></div>':''))+'<div class="small muted" style="margin-top:3px;line-height:1.45">'+planLine(p.limits.practice||0,"practice")+'<br>'+planLine(p.limits.chat||0,"chat")+(p.sup?'<br>👩‍🏫 <b>'+p.sup+'</b> '+tr("Ma\'am session / മാസം","Ma\'am session / महीना","Ma\'am session"+(p.sup>1?"s":"")+" a month"):'')+(p.pro?'<br><b style="color:#a16207">⭐ '+tr("Pro features ഉണ്ട്","Pro features शामिल","Pro features included")+'</b>':'')+'</div></button>'; }).join("")+'<button type="button" class="btn ghost sm" id="rgCmp" style="grid-column:1/-1;margin-top:2px">📋 '+tr("ഓരോ plan-ലും എന്തൊക്കെ? — compare ചെയ്യൂ","हर plan में क्या है? — compare करें","What is in each plan? — compare")+'</button>'; $("rgCmp").onclick=function(){ planCompare(d); };
       $("rgPlans").querySelectorAll("[data-want]").forEach(function(b){ b.onclick=function(){ want=b.dataset.want; plans(); }; }); }
     var dialTouched=false, dl=$("rgBody").querySelector(".rgDial"); if(dl) dl.onchange=function(){ dialTouched=true; };
     plans(); $("rgCty").onchange=function(){ var v=this.value; if(dl && !dialTouched){ var o=dl.querySelector('option[data-c="'+v+'"]'); if(o) dl.value=o.value, o.selected=true; } plans(); };
@@ -2384,7 +2393,7 @@ function planLine(n, k){ var W={practice:["practice test","practice tests","prac
 function planCompare(d){ var P=d.plans||[], K=d.keys||[], cell=function(x){ return '<td style="text-align:center">'+x+'</td>'; };
   var h='<div class="row between"><h2 style="margin:0">📋 '+tr("Plans compare ചെയ്യൂ","Plans की तुलना","Compare plans")+'</h2><button class="btn ghost sm" data-x>✕</button></div><div class="small muted" style="margin:4px 0 8px">'+tr("എണ്ണം ഓരോ ദിവസത്തേക്കുമാണ് — എല്ലാ ദിവസവും രാവിലെ വീണ്ടും പുതുക്കും. പഠനം എത്ര ദിവസം വേണമെങ്കിലും.","संख्या हर दिन की है — हर सुबह फिर से भर जाती है। पढ़ाई जितने दिन चाहें।","Numbers are per day — they refill every morning. You can study every day of the month.")+'</div>'+
     '<div class="scroll"><table style="font-size:13px;min-width:100%"><thead><tr><th></th>'+P.map(function(p){ return '<th style="text-align:center">'+esc(p.name||tierNm(p.k))+'</th>'; }).join("")+'</tr></thead><tbody>'+
-    (IN_PLAY?'':'<tr><td><b>'+tr("വില","कीमत","Price")+'</b></td>'+P.map(function(p){ var pr=p.in; return cell('<b>'+(pr&&Number(pr.amount)>0? moneyTxt(pr)+'<div class="small muted">/ '+esc(perTxt(d.period))+'</div>' : p.k==="lite"?'Free':'—')+'</b>'); }).join("")+'</tr>')+
+    (IN_PLAY?'':'<tr><td><b>'+tr("വില","कीमत","Price")+'</b></td>'+P.map(function(p){ var pr=p.in; return cell('<b>'+(pr&&Number(pr.amount)>0? (pr.was?'<s class="small muted" style="font-weight:500">'+moneyTxt({amount:pr.was,currency:pr.currency})+'</s><br>':'')+moneyTxt(pr)+(pr.was?' <span class="small" style="color:#b91c1c">-'+pr.off+'%</span>':'')+'<div class="small muted">/ '+esc(perTxt(d.period))+'</div>' : p.k==="lite"?'Free':'—')+'</b>'); }).join("")+'</tr>')+
     K.map(function(k){ return '<tr><td>'+k[1]+' '+esc(k[2])+' <span class="muted small">/ '+tr("ദിവസം","दिन","day")+'</span></td>'+P.map(function(p){ var n=(p.limits||{})[k[0]]||0; return cell(n?'<b>'+n+'</b>':'—'); }).join("")+'</tr>'; }).join("")+
     (P.some(function(p){ return p.sup; })?'<tr><td>👩‍🏫 '+tr("Ma\'am-നോടൊപ്പം session","Ma\'am के साथ session","Sessions with Ma\'am")+' <span class="muted small">/ '+tr("മാസം","महीना","month")+'</span></td>'+P.map(function(p){ return cell(p.sup?'<b>'+p.sup+'</b>':'—'); }).join("")+'</tr>':'')+
     (P.some(function(p){ return p.wa; })?'<tr><td>💬 '+tr("WhatsApp-ൽ Ma\'am-നോട് doubts","WhatsApp पर Ma\'am से doubts","WhatsApp doubt help from Ma\'am")+'</td>'+P.map(function(p){ return cell(p.wa?'✅':'—'); }).join("")+'</tr>':'')+
@@ -2397,6 +2406,8 @@ function planCompare(d){ var P=d.plans||[], K=d.keys||[], cell=function(x){ retu
     (d.planNote?'<div class="small" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.55);border:1px dashed rgba(11,34,57,.2);color:#475569">ℹ️ '+esc(d.planNote)+' <a target="_blank" rel="noopener" href="'+esc(waLink(SUPPORT_WA(),"Hi Ma\'am, I have a question about my Ekanthi plan."))+'">💬 WhatsApp</a></div>':'')+
     '<button class="btn block" data-x style="margin-top:12px">OK</button>';
   ekSheet(h,"cmpSheet"); }
+// 🏷️ offer price: strike-through regular price + "Save x%" + label / end date
+function offTag(pr, dark){ if(!pr||!pr.was) return ''; return '<div class="off-tag'+(dark?' dk':'')+'"><s>'+moneyTxt({amount:pr.was,currency:pr.currency})+'</s> <b>'+tr("ലാഭം "+pr.off+"%","बचत "+pr.off+"%","Save "+pr.off+"%")+'</b>'+(pr.label||pr.until?'<span>'+(pr.label?esc(pr.label):'')+(pr.until?(pr.label?' · ':'')+tr("വരെ ","तक ","till ")+fmtDate(pr.until):'')+'</span>':'')+'</div>'; }
 function lnPlanCard(p, prev, d){ var pr=p.in, L=p.limits||{}, paid=pr&&Number(pr.amount)>0, nm=String(p.name||tierNm(p.k)), pnm=prev? String(prev.name||tierNm(prev.k)).replace(/^\W+\s*/,"") : "";
   var stat=function(n,ic,l){ return '<div><b>'+(n||0)+'</b><span>'+ic+' '+l+'</span></div>'; };
   var x=[]; if(!prev) x.push(tr("Daily quiz, notes, study plan","Daily quiz, notes और study plan","Daily quiz, notes &amp; study plan"));
@@ -2406,7 +2417,7 @@ function lnPlanCard(p, prev, d){ var pr=p.in, L=p.limits||{}, paid=pr&&Number(pr
   if(p.wa && !(prev && prev.wa)) x.push('💬 '+tr("WhatsApp-ൽ Ma\'am-നോട് doubts","WhatsApp पर Ma\'am से doubts","WhatsApp doubt help from Ma\'am"));
   if(p.smart && !(prev && prev.smart)) x.push('🧠 '+tr("കൂടുതൽ മിടുക്കുള്ള Ekanthi Tutor","और समझदार Ekanthi Tutor","Smarter Ekanthi Tutor"));
   if(p.pro&&(d.proFeats||[]).length&&!(prev&&prev.pro)) x.push('⭐ '+esc(d.proFeats.map(function(f){ return f.replace(/^\S+\s/,""); }).join(", ")));
-  return '<div class="pc'+(p.k==="pro"?' pro loved':p.custom||p.pro?' pro top':'')+'"><div class="pc-h"><h3>'+esc(nm)+'</h3><div class="pr">'+(paid?moneyTxt(pr)+'<small>/ '+esc(d.period==="month"?tr("മാസം","माह","month"):d.period||"month")+'</small>':'Free')+'</div></div>'+(p.note?'<div class="pc-note">'+esc(p.note)+'</div>':'')+
+  return '<div class="pc'+(p.k==="pro"?' pro loved':p.custom||p.pro?' pro top':'')+'"><div class="pc-h"><h3>'+esc(nm)+'</h3><div class="pr">'+(paid?moneyTxt(pr)+'<small>/ '+esc(d.period==="month"?tr("മാസം","माह","month"):d.period||"month")+'</small>':'Free')+'</div>'+offTag(pr, p.k==="pro"||p.custom||p.pro)+'</div>'+(p.note?'<div class="pc-note">'+esc(p.note)+'</div>':'')+
     '<div class="pc-stats">'+stat(L.practice,"🧪",tr("practice","practice","practice"))+stat(L.mock,"📄",tr("mock","mock","mock"))+stat(L.chat,"🤖",tr("doubts","doubts","doubts"))+'</div><div class="pc-per">'+tr("ഓരോ ദിവസവും — എല്ലാ ദിവസവും","हर दिन — रोज़","every day — refills each morning")+'</div>'+
     '<div class="pc-plus">'+(prev? tr(pnm+"-ലുള്ളതെല്ലാം, കൂടാതെ:","सब कुछ "+pnm+" जैसा, साथ में:","Everything in "+pnm+", plus:") : tr("ഇതിൽ ഉണ്ട്:","इसमें है:","Includes:"))+'</div><ul>'+x.map(function(t){ return '<li>'+t+'</li>'; }).join("")+(prev&&!x.length?'<li>'+tr("കൂടുതൽ ദിവസ limits","ज़्यादा daily limits","Higher daily limits")+'</li>':'')+'</ul>'+
     '<button class="'+(p.k==="pro"?'b1':'b2 dk')+'" style="margin-top:16px;width:100%" data-go="reg">'+tr(nm.replace(/^\W+\s*/,"")+" തിരഞ്ഞെടുക്കൂ",nm.replace(/^\W+\s*/,"")+" चुनें","Choose "+nm.replace(/^\W+\s*/,""))+'</button></div>'; }
@@ -2430,7 +2441,7 @@ function landDraw(d){ var cls=d.classes||[], exams=cls.filter(function(c){ retur
   var tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){} var c=tz==="Asia/Muscat"?"om":"in";
   var pl=(d.plans||[]), priced=!IN_PLAY && pl.some(function(p){ return p.in||p.om; });
   $("lnPlansWrap").classList.toggle("hidden", !priced); [].forEach.call(document.querySelectorAll(".ln-pl-nav,#lnSeePl"), function(x){ x.classList.toggle("hidden", !priced); });
-  if(priced) $("lnPlChips").innerHTML=pl.map(function(p,ix){ var pr=p.in; return '<button type="button" class="'+(ix===0?'on':'')+(p.k!=="pro"&&(p.custom||p.pro)?' u':'')+'" data-plj="'+ix+'"><b>'+esc(String(p.name||tierNm(p.k)))+'</b><span>'+(pr&&Number(pr.amount)>0?moneyTxt(pr):'Free')+'</span></button>'; }).join("");
+  if(priced) $("lnPlChips").innerHTML=pl.map(function(p,ix){ var pr=p.in; return '<button type="button" class="'+(ix===0?'on':'')+(p.k!=="pro"&&(p.custom||p.pro)?' u':'')+'" data-plj="'+ix+'"><b>'+esc(String(p.name||tierNm(p.k)))+(pr&&pr.was?' <i class="chip-off">-'+pr.off+'%</i>':'')+'</b><span>'+(pr&&Number(pr.amount)>0?moneyTxt(pr):'Free')+'</span></button>'; }).join("");
   if(priced) $("lnPlans").innerHTML=pl.map(function(p,ix){ return lnPlanCard(p, ix? pl[ix-1] : null, d); }).join("")+(d.planNote?'<p class="sub" style="grid-column:1/-1;text-align:center;font-size:14px;margin:6px auto 0;max-width:640px">ℹ️ '+esc(d.planNote)+'</p>':'')+'<div style="grid-column:1/-1;text-align:center;margin-top:6px"><button class="b2 dk" type="button" id="lnCmp">📋 '+tr("എല്ലാ plans-ഉം compare ചെയ്യൂ","सभी plans compare करें","Compare all plans")+'</button></div>'; if($("lnCmp")) $("lnCmp").onclick=function(){ planCompare(d); };
   lnPlWire();
   var B=d.biz||{}; $("lnBiz").innerHTML=B.name? 'Ekanthi is a brand of <b>'+esc(B.name)+'</b>'+(B.gstin?' · GSTIN '+esc(B.gstin):'')+(B.address?' · '+esc(B.address):'')+(B.email?' · <a href="mailto:'+esc(B.email)+'">'+esc(B.email)+'</a>':'')+' · WhatsApp <a target="_blank" rel="noopener" href="'+esc(waLink(SUPPORT_WA(),"Hi, I have a question about Ekanthi."))+'">+'+esc(SUPPORT_WA())+'</a>' : '';
