@@ -905,6 +905,8 @@ th{background:#f8f4ea;color:#7a6a45}
 .lb-p{flex:0 1 120px;text-align:center;border-radius:16px 16px 6px 6px;padding:10px 6px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(241,245,249,.9));border:1px solid var(--line);box-shadow:0 8px 20px rgba(11,34,57,.08)}
 .lb-p.p1{min-height:132px;background:linear-gradient(180deg,#fff7d6,#fde68a);border-color:#f2c14e}.lb-p.p2{min-height:112px;background:linear-gradient(180deg,#f8fafc,#e2e8f0)}.lb-p.p3{min-height:98px;background:linear-gradient(180deg,#fff1e6,#fed7aa)}
 .lb-p .m{font-size:30px}.lb-p .n{font-weight:800;margin-top:2px}.lb-p .x{font-size:12px;color:#475569}
+
+@media(max-width:480px){#landing .ln-pl-nav{display:none}}
 </style>
 </head>
 <body>
@@ -913,14 +915,14 @@ th{background:#f8f4ea;color:#7a6a45}
 <section id="landing" class="hidden">
   <div class="hero">
     <div class="lw">
-      <nav><a class="lg" href="#" data-go="top"><i>E</i>Ekanthi</a><div class="nb"><span id="lnLangBox"></span><button class="b2" data-go="login">Log in</button><button class="b1" data-go="reg" id="lnRegTop">Register</button></div></nav>
+      <nav><a class="lg" href="#" data-go="top"><i>E</i>Ekanthi</a><div class="nb"><span id="lnLangBox"></span><button class="b2 hidden ln-pl-nav" type="button" data-seeplans>💰 Plans</button><button class="b2" data-go="login">Log in</button><button class="b1" data-go="reg" id="lnRegTop">Register</button></div></nav>
       <div class="hg">
         <div>
           <span class="ey">CBSE · Kerala PSC · Railway</span>
           <h1 class="serif"><span data-i="h1">Learn daily.<br><em>Grow daily.</em></span></h1>
           <p class="ml"><span data-i="mlline">പഠിക്കാം, മുന്നേറാം — every single day.</span></p>
           <p class="lead"><span data-i="lead">A personal study coach for school students and exam candidates. Short daily practice, real exam-style tests, instant doubt help and a teacher who watches your progress.</span></p>
-          <div class="ctas"><button class="b1" data-go="reg" id="lnRegHero">Start learning — register</button><button class="b2" data-go="login"><span data-i="havelogin">I already have a login</span></button></div>
+          <div class="ctas"><button class="b1" data-go="reg" id="lnRegHero">Start learning — register</button><button class="b2" data-go="login"><span data-i="havelogin">I already have a login</span></button></div><div class="hidden" id="lnSeePl" style="margin-top:10px"><a href="#" data-seeplans style="color:inherit;font-weight:700;text-decoration:underline">💰 See plans &amp; prices ↓</a></div>
           <div class="trust"><span><span data-i="noads">No ads</span></span><span>Malayalam · English · हिन्दी</span><span>Parent dashboard</span></div>
         </div>
         <div class="ph" aria-hidden="true"><div class="sc">
@@ -952,15 +954,15 @@ th{background:#f8f4ea;color:#7a6a45}
       <div class="st"><span data-i="s3"><b>Study daily</b><span>Open Ekanthi every day for your plan, quiz and tests. Watch your marks climb.</span></span></div>
     </div>
   </div></section>
+  <section class="s" id="lnPlansWrap"><div class="lw">
+    <div class="kick">Plans</div><h2 class="h2 serif"><span data-i="plh2">Simple plans. Start free.</span></h2><p class="sub"><span data-i="plsub">Begin on Lite and move up when you are ready. Exam-time boosts are available.</span></p>
+    <div class="pl" id="lnPlans"></div>
+  </div></section>
   <section class="s dark hidden" id="lnStoriesWrap"><div class="lw">
     <div class="kick" style="color:var(--gd)">Young Authors · Our Stories</div><h2 class="h2 serif">📚 Stories by Ekanthi students &amp; parents</h2><p class="sub">Our readers write too. Every book is checked by Ma'am, then published in the Ekanthi library — and the best ones appear here.</p>
     <div class="aus" id="lnStories"></div>
     <div class="au-shelf"></div>
     <div class="au-steps"><div><b>✍️ Write</b><span>Students and parents write a short book in the Ekanthi app — up to 20 pages.</span></div><div><b>👩‍🏫 Ma'am checks</b><span>Every page is read and checked before anything is published.</span></div><div><b>🎉 Published</b><span id="lnAuRw">It joins the Ekanthi library shelf for everyone to read.</span></div></div>
-  </div></section>
-  <section class="s" id="lnPlansWrap"><div class="lw">
-    <div class="kick">Plans</div><h2 class="h2 serif"><span data-i="plh2">Simple plans. Start free.</span></h2><p class="sub"><span data-i="plsub">Begin on Lite and move up when you are ready. Exam-time boosts are available.</span></p>
-    <div class="pl" id="lnPlans"></div>
   </div></section>
   <section class="s" style="padding-top:0"><div class="lw"><div class="par">
     <div><div class="kick"><span data-i="pakick">For parents</span></div><h2 class="h2 serif"><span data-i="pah2">Know how your child is doing — without asking.</span></h2><p class="sub" style="margin-bottom:0"><span data-i="pasub">A separate parent login, in English, Malayalam or Hindi.</span></p></div>
@@ -1095,7 +1097,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 145; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 146; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2354,6 +2356,7 @@ function planCompare(d){ var P=d.plans||[], K=d.keys||[], cell=function(x){ retu
     (d.planNote?'<div class="small" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.55);border:1px dashed rgba(11,34,57,.2);color:#475569">ℹ️ '+esc(d.planNote)+' <a target="_blank" rel="noopener" href="'+esc(waLink(SUPPORT_WA(),"Hi Ma\'am, I have a question about my Ekanthi plan."))+'">💬 WhatsApp</a></div>':'')+
     '<button class="btn block" data-x style="margin-top:12px">OK</button>';
   ekSheet(h,"cmpSheet"); }
+document.addEventListener("click", function(e){ var x=e.target.closest&&e.target.closest("[data-seeplans]"); if(!x) return; e.preventDefault(); var w=$("lnPlansWrap"); if(w) w.scrollIntoView({behavior:"smooth", block:"start"}); });
 function landDraw(d){ var cls=d.classes||[], exams=cls.filter(function(c){ return EXAM_RE.test((c.board||"")+" "+c.name); }), school=cls.filter(function(c){ return exams.indexOf(c)<0; });
   var has=function(re){ return exams.some(function(c){ return re.test((c.board||"")+" "+c.name); }); };
   var nums=school.map(function(c){ return Number((c.name.match(/\d+/)||[])[0]); }).filter(Boolean), rng=nums.length? "Class "+Math.min.apply(null,nums)+(Math.max.apply(null,nums)>Math.min.apply(null,nums)?"–"+Math.max.apply(null,nums):"") : "Classes 3–12";
@@ -2365,7 +2368,7 @@ function landDraw(d){ var cls=d.classes||[], exams=cls.filter(function(c){ retur
   ["lnRegTop","lnRegHero","lnRegEnd"].forEach(function(id){ var b=$(id); if(!b) return; b.textContent= d.open===false? (id==="lnRegTop"? tr("ബന്ധപ്പെടുക","संपर्क","Contact") : "💬 "+tr("ചേരാൻ Ma\'am-നോട് സംസാരിക്കൂ","जुड़ने के लिए Ma\'am से बात करें","Talk to Ma\'am to join")) : id==="lnRegTop"? "Register" : id==="lnRegHero"? tr("പഠനം തുടങ്ങാം — Register","पढ़ाई शुरू करें — Register","Start learning — register") : tr("ഇപ്പോൾ Register ചെയ്യൂ","अभी Register करें","Register now"); });
   var tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){} var c=tz==="Asia/Muscat"?"om":"in";
   var pl=(d.plans||[]), priced=!IN_PLAY && pl.some(function(p){ return p.in||p.om; });
-  $("lnPlansWrap").classList.toggle("hidden", !priced);
+  $("lnPlansWrap").classList.toggle("hidden", !priced); [].forEach.call(document.querySelectorAll(".ln-pl-nav,#lnSeePl"), function(x){ x.classList.toggle("hidden", !priced); });
   if(priced) $("lnPlans").innerHTML=pl.map(function(p){ var pr=p.in, L=p.limits||{};
     return '<div class="pc'+(p.k==="pro"||p.custom?' pro':'')+'"><h3>'+esc(p.name||tierNm(p.k))+'</h3><div class="pr">'+(pr?(Number(pr.amount)===0?'Free':moneyTxt(pr)):(p.k==="lite"?'Free':'—'))+(pr&&Number(pr.amount)>0?' <small>/ '+esc(d.period||"month")+'</small>':'')+'</div><ul><li>'+tr("Daily quiz, notes, study plan","Daily quiz, notes और study plan","Daily quiz, notes &amp; study plan")+'</li><li>'+tr("ദിവസം "+(L.practice||0)+" practice test","रोज़ "+(L.practice||0)+" practice test",(L.practice||0)+" practice test"+(L.practice===1?"":"s")+" a day")+'</li>'+(L.mock?'<li>'+tr("ദിവസം "+L.mock+" mock exam","रोज़ "+L.mock+" mock exam",L.mock+" mock exam"+(L.mock===1?"":"s")+" a day")+'</li>':'')+'<li>'+tr("ദിവസം "+(L.chat||0)+" Ekanthi Agent സംശയങ്ങൾ","रोज़ "+(L.chat||0)+" Ekanthi Agent doubts",(L.chat||0)+" doubts answered a day by Ekanthi Tutor")+'</li>'+(L.check?'<li>'+tr("ദിവസം "+L.check+" answer checks","रोज़ "+L.check+" answer checks",L.check+" answer checks a day")+'</li>':'')+(p.sup?'<li>👩‍🏫 '+tr("മാസം "+p.sup+" session Ma\'am-നോടൊപ്പം","महीने में "+p.sup+" session Ma\'am के साथ",p.sup+" session"+(p.sup>1?"s":"")+" with Ma\'am a month")+'</li>':'')+(p.wa?'<li>💬 '+tr("WhatsApp-ൽ Ma\'am-നോട് doubts","WhatsApp पर Ma\'am से doubts","WhatsApp doubt help from Ma\'am")+'</li>':'')+(p.smart?'<li>🧠 '+tr("കൂടുതൽ മിടുക്കുള്ള Ekanthi Tutor","और समझदार Ekanthi Tutor","Smarter Ekanthi Tutor")+'</li>':'')+(p.pro&&(d.proFeats||[]).length?'<li>⭐ '+esc(d.proFeats.map(function(f){ return f.replace(/^\S+\s/,""); }).join(", "))+'</li>':'')+'</ul><button class="'+(p.k==="pro"?'b1':'b2 dk')+'" style="margin-top:16px;width:100%" data-go="reg">'+tr(String(p.name||tierNm(p.k)).replace(/^\W+\s*/,"")+" തിരഞ്ഞെടുക്കൂ",String(p.name||tierNm(p.k)).replace(/^\W+\s*/,"")+" चुनें","Choose "+String(p.name||tierNm(p.k)).replace(/^\W+\s*/,""))+'</button></div>'; }).join("")+(d.planNote?'<p class="sub" style="grid-column:1/-1;text-align:center;font-size:14px;margin:6px auto 0;max-width:640px">ℹ️ '+esc(d.planNote)+'</p>':'')+'<div style="grid-column:1/-1;text-align:center;margin-top:6px"><button class="b2 dk" type="button" id="lnCmp">📋 '+tr("എല്ലാ plans-ഉം compare ചെയ്യൂ","सभी plans compare करें","Compare all plans")+'</button></div>'; if($("lnCmp")) $("lnCmp").onclick=function(){ planCompare(d); };
   var B=d.biz||{}; $("lnBiz").innerHTML=B.name? 'Ekanthi is a brand of <b>'+esc(B.name)+'</b>'+(B.gstin?' · GSTIN '+esc(B.gstin):'')+(B.address?' · '+esc(B.address):'')+(B.email?' · <a href="mailto:'+esc(B.email)+'">'+esc(B.email)+'</a>':'')+' · WhatsApp <a target="_blank" rel="noopener" href="'+esc(waLink(SUPPORT_WA(),"Hi, I have a question about Ekanthi."))+'">+'+esc(SUPPORT_WA())+'</a>' : '';
