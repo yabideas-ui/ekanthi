@@ -175,11 +175,15 @@ body.bk-open{overflow:hidden}
 .days span.today{outline:2px solid var(--brand2);outline-offset:1px}
 .q{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
 .q .qt{font-weight:700;margin-bottom:10px}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:7px;cursor:pointer;background:#fff}
-.opt.sel{border-color:var(--brand2);background:var(--soft)}
+.opt{position:relative;display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:11px 44px 11px 12px;margin-top:8px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s,transform .08s;-webkit-tap-highlight-color:transparent}
+.opt:active{transform:scale(.985)}
+.opt.sel{border:2px solid #0b2239;background:linear-gradient(135deg,#f2f6fc,#fffdf6);box-shadow:0 6px 18px rgba(11,34,57,.10);padding:10.5px 43.5px 10.5px 11.5px}
+.opt.sel::after{content:"✓";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#f2b632;color:#0b2239;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(242,182,50,.45)}
 .opt.right{border-color:var(--ok);background:var(--okbg)}
 .opt.wrong{border-color:var(--bad);background:var(--badbg)}
-.opt .l{font-weight:800;color:var(--muted);width:18px;flex:none}
+.opt .l{font-weight:800;color:#475569;width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:13px;background:#fff;transition:all .15s}
+.opt.sel .l{background:#0b2239;border-color:#0b2239;color:#fff}
+.opt.right .l{background:#16a34a;border-color:#16a34a;color:#fff}.opt.wrong .l{background:#dc2626;border-color:#dc2626;color:#fff}
 .explain{margin-top:10px;font-size:14px;background:#f7f6f2;border-radius:10px;padding:10px 12px}
 .score{font-size:42px;font-weight:800;color:var(--brand)}
 /* chat */
@@ -396,10 +400,8 @@ body.in-test .tb-link{display:none!important}
 .exam-paper .q{background:transparent;border:0;border-radius:0;padding:8px 0;box-shadow:none;border-bottom:1px dotted #ccc}
 .exam-paper .q .pill{background:transparent;color:#111;font-weight:700;border:0}.exam-paper .q .muted{color:#444}
 .exam-paper .qt{font-size:15.5px;line-height:1.55}.exam-paper .opt{background:#fff;border:1px solid #cfc8b6;font-family:inherit}
-/* selected answer must stay clearly visible on the exam paper (the line above used to hide it) */
-.exam-paper .opt.sel{background:#e8f0ff;border:2px solid #1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.12);font-weight:700}
-.exam-paper .opt.sel .l{background:#1d4ed8;color:#fff;border-radius:6px;text-align:center}
-.opt.sel{position:relative}.opt.sel::after{content:"✓";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:800;color:#1d4ed8}
+/* selected answer on the exam paper: same look as everywhere (this beats the plain .exam-paper .opt line above) */
+.exam-paper .opt.sel{border:2px solid #0b2239;background:linear-gradient(135deg,#f2f6fc,#fffdf6);font-weight:700}
 .exam-paper .ep-end{text-align:center;font-size:12px;letter-spacing:.1em;margin-top:16px}
 #appGate,#lockScr{position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#1e293b,#7f1d1d);color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
 #appGate .box,#lockScr .box{max-width:420px;width:100%;text-align:center}
