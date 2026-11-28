@@ -396,6 +396,10 @@ body.in-test .tb-link{display:none!important}
 .exam-paper .q{background:transparent;border:0;border-radius:0;padding:8px 0;box-shadow:none;border-bottom:1px dotted #ccc}
 .exam-paper .q .pill{background:transparent;color:#111;font-weight:700;border:0}.exam-paper .q .muted{color:#444}
 .exam-paper .qt{font-size:15.5px;line-height:1.55}.exam-paper .opt{background:#fff;border:1px solid #cfc8b6;font-family:inherit}
+/* selected answer must stay clearly visible on the exam paper (the line above used to hide it) */
+.exam-paper .opt.sel{background:#e8f0ff;border:2px solid #1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.12);font-weight:700}
+.exam-paper .opt.sel .l{background:#1d4ed8;color:#fff;border-radius:6px;text-align:center}
+.opt.sel{position:relative}.opt.sel::after{content:"✓";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:800;color:#1d4ed8}
 .exam-paper .ep-end{text-align:center;font-size:12px;letter-spacing:.1em;margin-top:16px}
 #appGate,#lockScr{position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#1e293b,#7f1d1d);color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
 #appGate .box,#lockScr .box{max-width:420px;width:100%;text-align:center}
@@ -1089,7 +1093,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 142; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 143; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
