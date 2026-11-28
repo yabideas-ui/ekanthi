@@ -1,4 +1,4 @@
-/*EKA 144*/
+/*EKA 145*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -45,6 +45,15 @@ function lbDraw(){ var b=$("lbBox"), d=LB.d; if(!b||!d) return; var L=d.list||[]
   b.querySelectorAll("[data-lbp]").forEach(function(x){ x.onclick=function(){ LB.period=x.dataset.lbp; b.innerHTML='<span class="spinner"></span>'; lbCard(); }; });
   b.querySelectorAll("[data-lbs]").forEach(function(x){ x.onclick=function(){ loadDetail(Number(x.dataset.lbs)); }; }); }
 function lbHonest(x){ var w=[]; if(x.isus) w.push('<span class="pill bad" title="Exam guard marked these tests suspicious">🔴 '+x.isus+' suspicious</span>'); if(x.ichk) w.push('<span class="pill warn" title="Exam guard: worth a look">🟡 '+x.ichk+' to check</span>'); if(x.mquick) w.push('<span class="pill warn" title="Mock sent in under 10 min with under 25% — no XP for these">⚡ '+x.mquick+' quick mock</span>'); if(x.plow>=3) w.push('<span class="pill warn" title="Practice tests rushed or under 40%">🏃 '+x.plow+' low practice</span>'); return w.length? w.join(" ") : '<span class="pill good">🟢 OK</span>'; }
+// 📝 tutor change requests (owner approves) / my requests (staff)
+function srqCard(){ api("/api/admin/staff-requests").then(function(d){ var b=$("srqBox"); if(!b) return; var it=d.items||[], pend=it.filter(function(x){ return x.status==="pending"; });
+  if(!it.length){ b.style.display="none"; return; } b.style.display="";
+  var st=function(x){ return x.status==="pending"?'<span class="pill warn">⏳ Waiting</span>':x.status==="approved"?'<span class="pill good">✅ Approved</span>':'<span class="pill bad">✖ Not approved</span>'; };
+  var h='<div class="row between"><h2>'+(d.owner?'📝 Tutor requests':'📨 My requests to the owner')+'</h2>'+(pend.length?'<span class="pill warn">'+pend.length+' waiting</span>':'')+'</div><div class="small muted" style="margin:2px 0 8px">'+(d.owner?'Plan changes, extra features and student details that tutors asked for. Nothing changes until you approve.':'Plan changes, extras and student details go to the owner first. You will get a notification when they decide.')+'</div>';
+  h+=it.slice(0,20).map(function(x){ return '<div class="row between" style="gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap"><div style="flex:1;min-width:220px"><div><b>'+esc(x.summary||"")+'</b></div><div class="small muted">'+(d.owner?'by '+esc(x.tutor_name||"")+' · ':'')+fmtDT(x.created_at)+(x.result&&x.status!=="pending"&&x.result!=="Done"&&x.result!=="Rejected"?' · '+esc(x.result):'')+'</div></div><div class="row" style="gap:4px">'+(d.owner&&x.status==="pending"?'<button class="btn sm" data-srok="'+x.id+'">✅ Approve</button><button class="btn ghost sm" data-srno="'+x.id+'">✖</button>':st(x))+'</div></div>'; }).join("");
+  b.innerHTML=h;
+  b.querySelectorAll("[data-srok],[data-srno]").forEach(function(x){ x.onclick=function(){ var ok=!!x.dataset.srok; x.disabled=true; api("/api/admin/staff-request/decide",{id:Number(x.dataset.srok||x.dataset.srno), approve:ok}).then(function(){ toast(ok?"✅ Approved — done":"✖ Not approved"); srqCard(); }).catch(function(e){ x.disabled=false; toast(e.message); }); }; });
+}).catch(function(){ var b=$("srqBox"); if(b) b.style.display="none"; }); }
 // 👩‍🏫 Ma'am support included in each plan
 function spCard(){ api("/api/admin/support-cfg").then(function(d){ SPC=d; spDraw(); }).catch(function(){ var b=$("spBox"); if(b) b.innerHTML='<div class="muted small">Could not load.</div>'; }); }
 var SPC=null;
@@ -233,7 +242,7 @@ function playbook(){ var tips=[
 // 🗂️ admin home in sections: the same cards as before, grouped so the page is short; "All" shows everything like before
 var OV={sec:(function(){ try{ return localStorage.getItem("ek_ovsec")||"home"; }catch(e){ return "home"; } })(), load:{}};
 var OV_SECS=[["home","🏠 Home"],["students","👦 Students"],["parents","👨‍👩‍👧 Parents"],["learn","📚 Learning & books"],["money","💳 Money"],["settings","⚙️ Settings"],["all","☰ All"]];
-var OV_MAP={bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
+var OV_MAP={bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", srqBox:"home", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
 function ovTabs(){ return '<div class="ov-tabs">'+OV_SECS.map(function(x){ return '<button class="chip'+(OV.sec===x[0]?' on':'')+'" data-ovs="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
 function ovLater(id, fn){ OV.load[id]=fn; }
 function ovApply(){ var sec=OV.sec;
@@ -254,6 +263,7 @@ function renderOverview(){
   OV.load={}; h+=ovTabs();
   h+='<div id="bkAskTop"></div><div class="card" style="margin-top:14px" id="bkBoxA"><span class="spinner"></span></div>'; ovLater("bkBoxA", bkCardA);
   h+='<div class="card" style="margin-top:14px" id="rwBox"><span class="spinner"></span></div>'; h+='<div class="card" style="margin-top:14px" id="lbBox"><span class="spinner"></span></div>'; ovLater("lbBox", lbCard); ovLater("rwBox", rewardsCard);
+  h+='<div class="card" style="margin-top:14px;display:none" id="srqBox"></div>'; ovLater("srqBox", srqCard);
   h+='<div class="card" style="margin-top:14px" id="tdBox"><span class="spinner"></span></div>'; ovLater("tdBox", todayCard);
   h+='<div class="card" style="margin-top:14px" id="usBox"><span class="spinner"></span></div>'; ovLater("usBox", usageCard);
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="rgBox"><span class="spinner"></span></div>'; ovLater("rgBox", regCard); h+='<div class="card" style="margin-top:14px" id="pyBox"><span class="spinner"></span></div>'; ovLater("pyBox", payCard); }
@@ -2290,4 +2300,4 @@ function startTutor(){ setTimeout(function(){ tHead(); if(!WX.at || Date.now()-W
   if(!isStandalone && !$("tInstall")){ var lo=document.querySelector("#tutor .t-head .btn.ghost"); if(lo){ var bi=document.createElement("button"); bi.id="tInstall"; bi.className="btn ghost sm"; bi.style.marginRight="8px"; bi.textContent="📲 Install app"; bi.onclick=function(){ showSetup(null,true); }; lo.parentNode.insertBefore(bi, lo); } } }
 
 
-;({bkLibA:bkLibA, ibPanel:ibPanel, loading:loading, pc:pc, sc:sc, startTutor:startTutor, tGo:tGo, tcOpen:tcOpen, tm:tm})
+;({bkLibA:bkLibA, ibPanel:ibPanel, loading:loading, pc:pc, sc:sc, srqCard:srqCard, startTutor:startTutor, tGo:tGo, tcOpen:tcOpen, tm:tm})

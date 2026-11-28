@@ -1095,7 +1095,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 144; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 145; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -1142,6 +1142,7 @@ function api(path, body){
       if(r.status===402 && d.feature && role==="student"){ premiumSheet(d.feature); }
       if(r.status===403 && d.pending && role==="student"){ setTimeout(pendingSheet, 50); }
       if(r.status===402 && d.buy && role==="student"){ setTimeout(function(){ shopOpen(); }, 50); }
+      if(r.status===202 && d.requested){ var q=new Error(d.error||"Sent to the owner for approval"); q.requested=true; q.status=202; try{ if(typeof srqCard==="function" && $("srqBox")) setTimeout(srqCard, 300); }catch(x){} throw q; }
       if(!r.ok){ var e=new Error(d.error||("Error "+r.status)); e.status=r.status; e.data=d; if(r.status===429 && d && d.limit && role==="student") setTimeout(function(){ limitSheet(d.limit); }, 50); throw e; }
       if(body!==undefined) draftSent(path);
       return d;
@@ -3726,7 +3727,7 @@ function parentLoad(){ if(parentLoad_P) return parentLoad_P;
     startParent=X.startParent;
   }).catch(function(e){ parentLoad_P=null; throw e; }); return parentLoad_P; }
 // 🧩 admin.js is loaded only when needed (keeps the student app small)
-var bkLibA, ibPanel, loading, pc, sc, startTutor, tGo, tcOpen, tm;
+var bkLibA, ibPanel, loading, pc, sc, srqCard, startTutor, tGo, tcOpen, tm;
 var adminLoad_P=null;
 function adminLoad(){ if(adminLoad_P) return adminLoad_P;
   adminLoad_P=fetch("/admin.js?v="+APP_VERSION, {cache:"no-cache"}).then(function(r){ if(!r.ok) throw new Error("admin.js "+r.status); return r.text(); }).then(function(t){
@@ -3737,6 +3738,7 @@ function adminLoad(){ if(adminLoad_P) return adminLoad_P;
     loading=X.loading;
     pc=X.pc;
     sc=X.sc;
+    srqCard=X.srqCard;
     startTutor=X.startTutor;
     tGo=X.tGo;
     tcOpen=X.tcOpen;
