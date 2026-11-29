@@ -1,4 +1,4 @@
-/*EKA 164*/
+/*EKA 167*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 function pBooksLoad(child){ var box=$("pBooks"); if(!box) return; api("/api/parent/books?child="+child).then(function(d){ if(!d.state||d.state.state==="off"){ box.innerHTML=""; return; } BK.p=d; BK.pc=child; pBooksDraw(); }).catch(function(){ box.innerHTML=""; }); }
@@ -31,7 +31,7 @@ function pBooksArrange(){ var d=BK.p, picks=d.books.filter(function(x){ return x
 
 // ===================== 👨‍👩‍👧 PARENT PORTAL =====================
 function startParent(){ show("parent"); LANG=lsGet("ek_plang")||"en"; $("pMain").innerHTML='<div class="card empty"><span class="spinner"></span></div>';
-  api("/api/parent/me").then(function(d){ PH=d; setTimeout(function(){ try{ bkPop(); }catch(e){} }, 2200); if(d.lang){ LANG=d.lang; lsSet("ek_plang", LANG); } pHead(); if(!lsGet("ek_plang_set")) pLangPick(); else setTimeout(function(){ dykShow(); }, 1200); if(!d.children.length){ $("pMain").innerHTML='<div class="card empty">'+tr("കുട്ടിയെ ചേർത്തിട്ടില്ല — Ma\'am-നെ അറിയിക്കൂ.","बच्चा जुड़ा नहीं है — Ma\'am को बताइए।","No child is linked yet — please tell Ma\'am.")+'</div>'; return; }
+  api("/api/parent/me").then(function(d){ PH=d; if(d.mustChange && !VA) setTimeout(pFirstPw, 600); setTimeout(function(){ try{ bkPop(); }catch(e){} }, 2200); if(d.lang){ LANG=d.lang; lsSet("ek_plang", LANG); } pHead(); if(!lsGet("ek_plang_set")) pLangPick(); else setTimeout(function(){ dykShow(); }, 1200); if(!d.children.length){ $("pMain").innerHTML='<div class="card empty">'+tr("കുട്ടിയെ ചേർത്തിട്ടില്ല — Ma\'am-നെ അറിയിക്കൂ.","बच्चा जुड़ा नहीं है — Ma\'am को बताइए।","No child is linked yet — please tell Ma\'am.")+'</div>'; return; }
     pLoad(PC.id && d.children.some(function(c){ return c.id===PC.id; })? PC.id : d.children[0].id); })
   .catch(function(e){ if(e.status===401) return logout(true); $("pMain").innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
   api("/api/parent/weather").then(function(w){ if(w && w.ok){ WX.w=w; pHead(); } }).catch(function(){});
@@ -39,9 +39,9 @@ function startParent(){ show("parent"); LANG=lsGet("ek_plang")||"en"; $("pMain")
 function pLangPick(){ var w=document.createElement("div"); w.className="m-sheet"; w.id="pLangPick"; w.innerHTML='<div class="in" style="text-align:center"><div style="font-size:40px">🌐</div><h2>Choose your language</h2><div class="muted" style="margin-bottom:12px">ഭാഷ തിരഞ്ഞെടുക്കൂ · भाषा चुनिए</div><div class="stack" style="gap:8px">'+[["en","English"],["ml","മലയാളം"],["hi","हिंदी"]].map(function(x){ return '<button class="btn block" data-l="'+x[0]+'" style="font-size:18px">'+x[1]+'</button>'; }).join("")+'</div></div>';
   w.onclick=function(e){ var b=e.target.closest("[data-l]"); if(!b) return; pSetLang(b.dataset.l); w.remove(); setTimeout(function(){ dykShow(); }, 600); }; document.body.appendChild(w); }
 function pSetLang(l){ LANG=l; lsSet("ek_plang", l); lsSet("ek_plang_set","1"); if(PH) PH.lang=l; api("/api/parent/lang",{lang:l}).catch(function(){}); pHead(); if(PC.d) pDraw(); }
-function pHead(){ if(!PH) return; var now=new Date(), h=now.getHours(), first=String(PH.name||"").split(" ")[0];
+function pHead(){ if(!PH) return; var now=new Date(), h=now.getHours(), first=/^parent\b/i.test(String(PH.name||"").trim())? "" : String(PH.name||"").trim().split(" ")[0]; if(PH.first_name) first=PH.first_name; if(first) first=first+(LANG==="hi"?" जी":"")+" 🙏"; else first="";
   var greet= h<12? tr("സുപ്രഭാതം","सुप्रभात","Good morning") : h<17? tr("നമസ്കാരം","नमस्ते","Good afternoon") : tr("ശുഭ സന്ധ്യ","शुभ संध्या","Good evening");
-  $("pHi").textContent=greet+(first? ", "+first : "");
+  $("pHi").textContent=greet+(first? ", "+first : " 🙏");
   $("pSub").textContent=now.toLocaleDateString([], {weekday:"long", day:"numeric", month:"long"})+" · "+now.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
   var chips=[]; if(WX.w && WX.w.temp!==undefined && WX.w.temp!==null){ var wi=WXI[WX.w.code]||["🌡️","🌡️",""], ic=WX.w.day===false? wi[1] : wi[0]; chips.push('<span class="hchip">'+ic+' '+WX.w.temp+'°'+(WX.w.city?' · '+esc(WX.w.city):'')+'</span>'); }
   var di=dayInfo(); chips=chips.concat(dayChips(di)); $("pChips").innerHTML=chips.join("");
