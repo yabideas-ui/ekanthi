@@ -1,4 +1,4 @@
-/*EKA 169*/
+/*EKA 170*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -867,7 +867,7 @@ function detailClick(b){
   if(act==="edit"){ a.subjChoice=d.subjChoice; stuEdit(a); return; }
   if(act==="viewas"){ viewAs("student", a.id, b); return; }
   if(act==="plogin"){ api("/api/admin/student/parentlogin",{id:a.id}).then(function(r){ parentLoginSheet(r.parent); }).catch(function(e){ toast(e.message); }); return; }
-  if(act==="reset"){ if(!confirm("Make a new PIN for "+a.name+"? The old PIN stops working and they are signed out.")) return; api("/api/admin/student/update",{id:a.id, reset_pin:true}).then(function(r){ T.newCreds={name:a.name, username:r.username, pin:r.pin}; renderDetail(); window.scrollTo(0,0); }).catch(function(e){toast(e.message);}); }
+  if(act==="reset"){ stuPinSheet(a); return; }
   if(act==="logout"){ api("/api/admin/student/update",{id:a.id, logout:true}).then(function(){ toast("Signed out from all devices"); }).catch(function(e){toast(e.message);}); }
   if(act==="fee"){ var fd=prompt("Next fee due date (YYYY-MM-DD) — leave empty for none", a.fee_due||""); if(fd===null) return; var fn=prompt("Fee note shown to the parent (optional), e.g. “₹1500 for December — paid ✅”", a.fee_note||""); if(fn===null) return;
     api("/api/admin/student/fee",{id:a.id, fee_due:fd.trim(), fee_note:fn.trim()}).then(function(){ toast("✅ Saved"); loadDetail(a.id); }).catch(function(e){ toast(e.message); }); return; }
@@ -939,6 +939,13 @@ function parentLoginSheet(p){ if(!p) return;
   var upd=function(){ $("plSave").style.display=dirty()?"":"none"; var a=$("plWa"); if(a){ a.href=waLink(p.phone, msg()); a.style.opacity=dirty()?.5:1; a.style.pointerEvents=dirty()?"none":""; } };
   ["plU","plP","plF"].forEach(function(id){ $(id).addEventListener("input",upd); $(id).addEventListener("change",upd); }); upd();
   $("plSave").onclick=function(){ var b=this; b.disabled=true; $("plErr").textContent=""; api("/api/admin/parent/creds",{id:p.id, username:$("plU").value.trim(), password:$("plP").value.trim(), keepFirst:$("plF").checked}).then(function(r){ b.disabled=false; orig={u:r.username, p:r.password, f:$("plF").checked}; $("plU").value=r.username; toast("✅ Saved"); upd(); }).catch(function(e){ b.disabled=false; $("plErr").textContent=e.message; }); }; }
+
+// 🔑 new PIN for a student who forgot — owner, or a tutor with the 🔑 PIN permission; sent on WhatsApp
+function stuPinSheet(a){ var w=ekSheet('<h2 style="margin:0 0 6px">🔑 New PIN for '+esc(a.name)+'</h2><div class="small muted" style="margin-bottom:8px">The old PIN stops working and their phones are signed out. Type a 6-digit PIN they asked for, or leave it empty for a random one.</div><input id="spP" type="text" inputmode="numeric" maxlength="6" placeholder="6 digits (optional)"><div class="err" id="spErr"></div><button class="btn block" id="spGo" style="margin-top:8px">🔑 Set new PIN</button><button class="btn ghost block" data-x style="margin-top:6px">Cancel</button>',"spSheet");
+  $("spGo").onclick=function(){ var b=this; b.disabled=true; $("spErr").textContent=""; api("/api/admin/student/pin",{id:a.id, pin:$("spP").value.trim()}).then(function(r){
+      var msg="Ekanthi login for "+r.name+"\nUsername: "+r.username+"\nNew PIN: "+r.pin+"\n\nOpen "+SITE_URL+" → Log in → Student. Please don't share the PIN.";
+      w.querySelector(".in").innerHTML='<h2 style="margin:0 0 6px">✅ New PIN set</h2><div class="small muted">Shown only now — send it, then close.</div><div class="creds" style="margin:8px 0"><div>Username: <b>'+esc(r.username)+'</b></div><div>New PIN: <b style="letter-spacing:.12em;font-size:20px">'+esc(r.pin)+'</b></div></div>'+(r.parent_phone?'<a class="btn block" target="_blank" rel="noopener" href="'+waLink(r.parent_phone,msg)+'" style="background:#128C7E;border-color:#128C7E">💬 Send to parent on WhatsApp</a>':'')+(r.phone?'<a class="btn ghost block" target="_blank" rel="noopener" href="'+waLink(r.phone,msg)+'" style="margin-top:6px">💬 Send to student</a>':'')+'<button class="btn ghost block" data-x style="margin-top:6px">Close</button>'; })
+    .catch(function(e){ b.disabled=false; $("spErr").textContent=e.message; }); }; }
 
 // 📥 Reports, feedback, details updates & class requests from students / parents / tutors + 📡 parent live alerts
 var IBX=null;
