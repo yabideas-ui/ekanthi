@@ -1095,7 +1095,7 @@ th{background:#f8f4ea;color:#7a6a45}
         <div class="msgs" id="chMsgs"></div>
         <div class="chips" id="chChips" style="margin:6px 0 8px;flex-wrap:nowrap;overflow-x:auto"></div>
         <div id="chPh" class="hidden" style="display:flex;gap:8px;align-items:center;margin:0 0 6px"></div>
-        <input type="file" accept="image/*" id="chPhoto" hidden>
+        <input type="file" accept="image/*" capture="environment" id="chPhoto" hidden><input type="file" accept="image/*" multiple id="chGallery" hidden>
         <div class="composer">
           <button id="chMic" title="Speak" aria-label="Speak">🎤</button>
           <button id="chCam" title="Photo of a textbook page or question" aria-label="Add a photo">📷</button>
@@ -1154,7 +1154,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 163; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 164; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2308,12 +2308,12 @@ function pAnswers(){ var w=ekSheet('<div class="row between"><h2 style="margin:0
           return h+'</div>'; }).join("")+'</div></details>'; }).join(""); })
   .catch(function(e){ var b=$("paxB"); if(b) b.innerHTML='<div class="muted">'+esc(e.message)+'</div>'; }); }
 function paAskWire(){ var img=null, ph=$("paPh");
-  var show=function(){ ph.innerHTML= img? '<img src="data:image/jpeg;base64,'+img+'" style="height:56px;border-radius:8px;vertical-align:middle"> <a href="#" id="paPhX">✕</a>' : ""; var x=$("paPhX"); if(x) x.onclick=function(e){ e.preventDefault(); img=null; show(); }; };
-  $("paCam").onclick=function(){ $("paPhoto").click(); };
-  $("paPhoto").onchange=function(){ var f=this.files[0]; this.value=""; if(!f) return; compressImage(f).then(function(d){ img=d; show(); }).catch(function(e){ toast(e.message); }); };
+  var show=function(){ ph.innerHTML= img&&img.length? img.map(function(d){ return '<img src="data:image/jpeg;base64,'+d+'" style="height:56px;border-radius:8px;vertical-align:middle;margin-right:4px">'; }).join("")+' <a href="#" id="paPhX">✕</a>' : ""; var x=$("paPhX"); if(x) x.onclick=function(e){ e.preventDefault(); img=null; show(); }; };
+  $("paCam").onclick=function(){ $("paPhoto").click(); }; $("paGalB").onclick=function(){ $("paGal").click(); };
+  ["paPhoto","paGal"].forEach(function(id){ $(id).onchange=function(){ var fs=this.files; addPhotos(fs, function(ds){ img=(img||[]).concat(ds).slice(0,3); show(); }); this.value=""; }; });
   $("paGo").onclick=function(){ var q=$("paQ").value.trim(), b=this; if(!q&&!img){ toast(tr("ചോദ്യം type ചെയ്യൂ അല്ലെങ്കിൽ ഫോട്ടോ ചേർക്കൂ","सवाल लिखिए या फ़ोटो जोड़िए","Type a question or add a photo")); return; }
     b.disabled=true; $("paA").innerHTML='<span class="spinner"></span> '+tr("ആലോചിക്കുന്നു…","सोच रहा है…","Thinking…");
-    api("/api/parent/ask", img?{child:PC.id, text:q, image:img}:{child:PC.id, text:q}).then(function(r){ b.disabled=false; $("paA").innerHTML='<div class="msg m" style="max-width:100%">'+md(r.text)+'</div>'+(r.left<=3?'<div class="small muted">'+r.left+' '+tr("ചോദ്യം കൂടി ഇന്ന്","सवाल और आज","more today")+'</div>':''); img=null; show(); }).catch(function(e){ b.disabled=false; $("paA").innerHTML='<div class="small" style="color:#b91c1c">'+esc(e.message)+'</div>'; }); }; }
+    api("/api/parent/ask", img?{child:PC.id, text:q, images:img}:{child:PC.id, text:q}).then(function(r){ b.disabled=false; $("paA").innerHTML='<div class="msg m" style="max-width:100%">'+md(r.text)+'</div>'+(r.left<=3?'<div class="small muted">'+r.left+' '+tr("ചോദ്യം കൂടി ഇന്ന്","सवाल और आज","more today")+'</div>':''); img=null; show(); }).catch(function(e){ b.disabled=false; $("paA").innerHTML='<div class="small" style="color:#b91c1c">'+esc(e.message)+'</div>'; }); }; }
 function ekSheet(html, id){ if(id && $(id)) $(id).remove(); var w=document.createElement("div"); w.className="m-sheet"; if(id) w.id=id; w.innerHTML='<div class="in">'+html+'</div>'; w.onclick=function(e){ if(e.target===w||e.target.closest("[data-x]")) w.remove(); }; document.body.appendChild(w); return w; }
 var TIER_NM={lite:"Lite", basic:"Basic", pro:"⭐ Pro"};
 function tierNm(k){ if(!k) return "Basic"; if(TIER_NM[k]) return TIER_NM[k]; var L=[]; try{ L=(T&&T.overview&&T.overview.tiers)||(T&&T.lim&&T.lim.custom&&T.lim.custom.map(function(c){ return {k:c.k, name:c.icon+" "+c.name}; }))||(S&&S.plan2&&S.plan2.custom)||[]; }catch(e){} for(var i=0;i<L.length;i++) if(L[i].k===k) return L[i].name; return k.charAt(0).toUpperCase()+k.slice(1); }
@@ -3695,15 +3695,21 @@ function chatViz(topic){
   api("/api/visual",{topic:topic}).then(function(v){ w.remove(); var d=bubble("sys",vizHtml(v)+(v.left!==undefined&&v.left<=2?'<div class="small muted">'+tr("ഇന്ന് "+v.left+" ചിത്രം കൂടി","आज "+v.left+" चित्र और",v.left+" pictures left today")+'</div>':'')); d.style.maxWidth="100%"; d.style.width="100%"; mountViz(d); d.scrollIntoView({behavior:"smooth",block:"end"}); })
    .catch(function(e){ w.remove(); bubble("sys", vizErr(e)); }).then(function(){ vizBusy=false; });
 }
-var CHP=null;   // 📷 photo waiting to be sent with the next question
-function chPhShow(){ var b=$("chPh"); if(!b) return; b.classList.toggle("hidden", !CHP); b.innerHTML= CHP? '<img src="data:image/jpeg;base64,'+CHP+'" style="height:56px;border-radius:8px;border:1px solid var(--line)"><span class="small muted">'+tr("ഫോട്ടോ ചേർത്തു — ചോദ്യം type ചെയ്യൂ (അല്ലെങ്കിൽ Send)","फ़ोटो जुड़ गई — सवाल लिखो (या Send)","Photo added — type your question (or just Send)")+'</span><button type="button" class="btn ghost sm" id="chPhX">✕</button>' : ""; var x=$("chPhX"); if(x) x.onclick=function(){ CHP=null; chPhShow(); }; }
-$("chCam").addEventListener("click",function(){ $("chPhoto").click(); });
-$("chPhoto").addEventListener("change",function(){ var f=this.files[0]; this.value=""; if(!f) return; compressImage(f).then(function(d){ CHP=d; chPhShow(); $("chInput").focus(); }).catch(function(e){ toast(e.message); }); });
+var CHP=null;   // 📷 up to 3 photos waiting to be sent with the next question
+function chPhShow(){ var b=$("chPh"); if(!b) return; var L=CHP||[]; b.classList.toggle("hidden", !L.length); b.innerHTML= L.length? L.map(function(d,i){ return '<span style="position:relative;display:inline-block"><img src="data:image/jpeg;base64,'+d+'" style="height:56px;border-radius:8px;border:1px solid var(--line)"><a href="#" data-chpx="'+i+'" style="position:absolute;top:-6px;right:-6px;background:#fff;border-radius:50%;padding:0 5px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.2)">✕</a></span>'; }).join("")+'<span class="small muted">'+(L.length<3?'<a href="#" id="chPhMore">＋</a> ':'')+tr("ചോദ്യം type ചെയ്യൂ (അല്ലെങ്കിൽ Send)","सवाल लिखो (या Send)","Type your question (or just Send)")+'</span>' : "";
+  b.querySelectorAll("[data-chpx]").forEach(function(x){ x.onclick=function(e){ e.preventDefault(); CHP.splice(Number(x.dataset.chpx),1); if(!CHP.length) CHP=null; chPhShow(); }; }); var m=$("chPhMore"); if(m) m.onclick=function(e){ e.preventDefault(); photoMenu($("chCam"), "chPhoto", "chGallery"); }; }
+function photoMenu(anchor, camId, galId){ var o=$("sMenu"); if(o) o.remove(); var m=document.createElement("div"); m.className="smenu"; m.id="sMenu";
+  m.innerHTML='<button type="button" data-pm="cam">📷 '+tr("ക്യാമറ","कैमरा","Camera")+'</button><button type="button" data-pm="gal">🖼 '+tr("ഗാലറി","गैलरी","Gallery")+'</button>';
+  m.onclick=function(e){ var x=e.target.closest("[data-pm]"); if(!x) return; e.stopPropagation(); m.remove(); $(x.dataset.pm==="cam"?camId:galId).click(); };
+  menuPlace(m, anchor); }
+function addPhotos(files, cb){ var L=[].slice.call(files||[]).slice(0,3); if(!L.length) return; Promise.all(L.map(function(f){ return compressImage(f); })).then(cb).catch(function(e){ toast(e.message); }); }
+$("chCam").addEventListener("click",function(e){ e.stopPropagation(); photoMenu(this, "chPhoto", "chGallery"); });
+["chPhoto","chGallery"].forEach(function(id){ $(id).addEventListener("change",function(){ var fs=this.files; addPhotos(fs, function(ds){ CHP=(CHP||[]).concat(ds).slice(0,3); chPhShow(); $("chInput").focus(); }); this.value=""; }); });
 function sendChat(text){
   text=(text||"").trim(); var img=CHP; if((!text&&!img)||chatBusy) return;
-  chatMsgs.push({role:"user",text:(img?"📷 ":"")+text}); var ub=bubble("u",text||tr("ഈ ഫോട്ടോ വിശദീകരിക്കൂ","इस फ़ोटो को समझाओ","Explain this photo")); if(img){ var im=document.createElement("img"); im.src="data:image/jpeg;base64,"+img; im.style.cssText="display:block;max-width:180px;border-radius:10px;margin-bottom:6px"; ub.insertBefore(im, ub.firstChild); } $("chInput").value=""; CHP=null; chPhShow();
+  chatMsgs.push({role:"user",text:(img?"📷 ":"")+text}); var ub=bubble("u",text||tr("ഈ ഫോട്ടോ വിശദീകരിക്കൂ","इस फ़ोटो को समझाओ","Explain this photo")); if(img){ var wrap=document.createElement("div"); wrap.style.cssText="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px"; img.forEach(function(d){ var im=document.createElement("img"); im.src="data:image/jpeg;base64,"+d; im.style.cssText="max-width:120px;max-height:140px;border-radius:10px"; wrap.appendChild(im); }); ub.insertBefore(wrap, ub.firstChild); } $("chInput").value=""; CHP=null; chPhShow();
   chatBusy=true; var w=bubble("sys",'<span class="spinner"></span> '+tr("Ekanthi ആലോചിക്കുന്നു…","Ekanthi सोच रहा है…","Ekanthi is thinking…"));
-  api("/api/chat",img?{text:text, image:img}:{text:text}).then(function(d){
+  api("/api/chat",img?{text:text, images:img}:{text:text}).then(function(d){
     w.remove(); chatMsgs.push({role:"model",text:d.text}); bubble("m",d.text,chatMsgs.length-1);
     if(d.hint) bubble("sys",tr("📝 ഇത് homework ചോദ്യമാണ് — hint മാത്രം. സ്വന്തമായി notebook-ൽ ചെയ്തു നോക്കൂ 💪","📝 यह homework का सवाल है — सिर्फ hint मिलेगा। खुद notebook में करके देखो 💪","📝 This is a homework question — hint only. Try it yourself in your notebook 💪"));
     if(d.left!==undefined && d.left<=3) bubble("sys",tr("ഇന്ന് "+d.left+" ചോദ്യങ്ങൾ കൂടി ബാക്കി.","आज "+d.left+" सवाल और बाकी हैं।",d.left+" questions left today."));
