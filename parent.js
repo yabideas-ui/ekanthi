@@ -1,4 +1,4 @@
-/*EKA 185*/
+/*EKA 189*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 function pBooksLoad(child){ var box=$("pBooks"); if(!box) return; api("/api/parent/books?child="+child).then(function(d){ if(!d.state||d.state.state==="off"){ box.innerHTML=""; return; } BK.p=d; BK.pc=child; pBooksDraw(); }).catch(function(){ box.innerHTML=""; }); }
@@ -112,7 +112,7 @@ function pDraw(){ var d=PC.d, r=d.report||{}, P=PH.perms||{}, first=d.name.split
   if(P.message===true) h+='<div class="card"><h2>💬 '+tr("Ekanthi Team-ന് സന്ദേശം","Ekanthi Team को संदेश","Message Ekanthi Team")+'</h2><textarea id="pMsgT" rows="3" maxlength="600" placeholder="'+tr("ഉദാ: ഈ ആഴ്ച കുട്ടിക്ക് സുഖമില്ലായിരുന്നു","जैसे: इस हफ्ते बच्चा बीमार था","e.g. "+first+" was unwell this week")+'"></textarea><button class="btn sm" id="pMsgS" style="margin-top:6px">'+tr("അയയ്ക്കൂ","भेजिए","Send")+'</button></div>';
   h+='<div class="small muted" style="text-align:center;margin:10px 0 30px">Ekanthi · '+tr("എല്ലാ വിവരങ്ങളും live ആണ്","सारी जानकारी live है","All details are live")+' · <a href="#" id="pRef">↻ '+tr("പുതുക്കൂ","रीफ़्रेश","Refresh")+'</a></div>';
   h+='<div class="card row between" style="gap:8px"><span>⭐ '+tr("Plans & extras","Plans और extras","Plans & extras")+' <span class="small muted">— '+esc(first)+'</span></span><button class="btn sm" data-shop="'+PC.id+'">'+tr("കാണൂ","देखें","Open")+'</button></div>';
-  $("pMain").innerHTML=h; pKidsWire(); pBooksLoad(PC.id); pLibLoad(); if($("pSL")) pSLLoad(); if($("pAnsBtn")) $("pAnsBtn").onclick=pAnswers; if($("paGo")) paAskWire();
+  $("pMain").innerHTML=h; pKidsWire(); pBooksLoad(PC.id); pLibLoad(); pBuddyMaybe(); if($("pSL")) pSLLoad(); if($("pAnsBtn")) $("pAnsBtn").onclick=pAnswers; if($("paGo")) paAskWire();
   $("pRef").onclick=function(e){ e.preventDefault(); pLoad(PC.id); };
   document.querySelectorAll("[data-goal]").forEach(function(b){ b.onclick=function(){ var m=Number(b.dataset.goal); api("/api/parent/goal",{child:PC.id, minutes:m}).then(function(){ PC.d.goal.min=m; pDraw(); toast("✅ "+tr("ലക്ഷ്യം സേവ് ചെയ്തു","लक्ष्य सेव हुआ","Goal saved")); }).catch(function(e){ toast(e.message); }); }; });
   if($("pPush")) $("pPush").onclick=function(){ enablePush(this); };
