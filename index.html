@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://ekanthi-tutor.yabideas.workers.dev" crossorigin>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="index, follow">
@@ -1154,7 +1155,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 200; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 201; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2597,7 +2598,7 @@ function regOpen(kind){ var d=REGI; if(!d) return; if(!d.open){ window.open(waLi
   $("rgKind").querySelectorAll("[data-k]").forEach(function(b){ b.onclick=function(){ K=b.dataset.k; body(); }; });
   body(); }
 // ----- 🌐 public landing page -----
-function landShow(){ show("landing"); setTimeout(lnStories, 300); if($("lnLangBox") && !$("lnLangBox").innerHTML) $("lnLangBox").innerHTML=langSel(); pubI18n(); if(REGI) landDraw(REGI); api("/api/register/info").then(function(d){ REGI=d; brandApply(d); landDraw(d); }).catch(function(){ if(!REGI) landDraw({classes:[]}); }); }
+function landShow(){ show("landing"); setTimeout(lnStories, 300); if($("lnLangBox") && !$("lnLangBox").innerHTML) $("lnLangBox").innerHTML=langSel(); pubI18n(); if(!REGI){ try{ var c0=JSON.parse(localStorage.getItem("ek_regi")||"null"); if(c0&&c0.d&&Date.now()-c0.t<7*864e5) REGI=c0.d; }catch(e){} } if(REGI){ try{ brandApply(REGI); }catch(e){} landDraw(REGI); } api("/api/register/info").then(function(d){ var same=REGI&&JSON.stringify(REGI)===JSON.stringify(d); REGI=d; try{ localStorage.setItem("ek_regi", JSON.stringify({t:Date.now(), d:d})); }catch(e){} if(!same){ brandApply(d); landDraw(d); } }).catch(function(){ if(!REGI) landDraw({classes:[]}); }); }
 // 📚 website: stories written by our readers (first pages only)
 function lnStories(){ var w=$("lnStoriesWrap"); if(!w || w.dataset.done) return; w.dataset.done="1"; fetch(API_URL+"/api/public/stories").then(function(r){ return r.json(); }).then(function(d){ var L=(d&&d.items)||[]; if(!d||!d.show) return; w.classList.remove("hidden"); if(d.reward){ var rw=$("lnAuRw"); if(rw) rw.textContent="It joins the library shelf — and young authors get "+d.reward+" days of Pro as a gift."; }
   if(!L.length){ $("lnStories").innerHTML=[["📖","Your story here","Be one of our first Young Authors"],["✍️","Write in the app","Up to 20 pages, in any language"],["🌟","Published here","After Ekanthi Team checks it"]].map(function(x){ return '<div class="au-bk blank"><div class="e">'+x[0]+'</div><div class="t">'+x[1]+'</div><div class="a">'+x[2]+'</div></div>'; }).join("")+'<div class="au-cta" style="grid-column:1/-1"><button class="b1" type="button" onclick="var g=document.querySelector(\'[data-go=reg]\'); if(g) g.click();">Join free &amp; start writing</button></div>'; return; }
