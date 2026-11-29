@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;background:#faf9f6}
 tr.click{cursor:pointer}tr.click:hover td{background:#f7f9fc}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2230;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2230;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:100000;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid #c9d6e5;border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
 .empty{padding:28px;text-align:center;color:var(--muted)}
@@ -1154,7 +1154,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 167; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 169; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ma'am (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2319,7 +2319,7 @@ function pFirstPw(){ if($("pfpSheet")) return; var w=ekSheet('<div style="text-a
   $("pfpGo").onclick=function(){ var a=$("pfp1").value, b2=$("pfp2").value, b=this; if(a!==b2){ $("pfpErr").textContent=tr("രണ്ടും ഒരുപോലെ അല്ല","दोनों एक जैसे नहीं","The two are not the same"); return; } b.disabled=true;
     api("/api/parent/pin/first",{new:a}).then(function(r){ w.remove(); PH.mustChange=false; toast(r.msg); }).catch(function(e){ b.disabled=false; $("pfpErr").textContent=e.message; }); }; }
 // 🪪 name in 3 boxes (first / middle / last) + gender — used for students and parents
-function nmFields(pfx, v, gender){ v=v||{}; var sp=String(v.name||"").trim().split(/\s+/).filter(Boolean), has=!!v.first_name, f=has? v.first_name : (sp[0]||""), m=has? (v.middle_name||"") : "", l=has? (v.last_name||"") : sp.slice(1).join(" ");
+function nmFields(pfx, v, gender){ v=v||{}; var sp=String(v.name||"").replace(/\s*\([^)]*\)\s*/g," ").trim().split(/\s+/).filter(Boolean), has=!!v.first_name, f=has? v.first_name : (sp[0]||""), m=has? (v.middle_name||"") : "", l=has? (v.last_name||"") : sp.slice(1).join(" ");
   return '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input id="'+pfx+'F" maxlength="40" placeholder="'+tr("ആദ്യ പേര്","पहला नाम","First name")+'" value="'+esc(f)+'"><input id="'+pfx+'M" maxlength="40" placeholder="'+tr("നടുവിലെ","बीच का","Middle")+'" value="'+esc(m)+'"><input id="'+pfx+'L" maxlength="40" placeholder="'+tr("അവസാന പേര്","आख़िरी नाम","Last name")+'" value="'+esc(l)+'"></div>'+
     (gender? '<select id="'+pfx+'G" style="margin-top:6px"><option value="">'+tr("ആൺ / പെൺ","लड़का / लड़की","Gender")+'</option><option value="M"'+(v.gender==="M"?' selected':'')+'>'+tr("ആൺ","पुरुष","Male")+'</option><option value="F"'+(v.gender==="F"?' selected':'')+'>'+tr("പെൺ","महिला","Female")+'</option></select>' : ''); }
 function nmVal(pfx, pre){ pre=pre||""; var g=function(k){ var e=$(pfx+k); return e? e.value.trim().replace(/\s+/g," ") : ""; }, o={}; o[pre+"first_name"]=g("F"); o[pre+"middle_name"]=g("M"); o[pre+"last_name"]=g("L"); var ge=$(pfx+"G"); if(ge) o[pre+"gender"]=ge.value; o._full=[g("F"),g("M"),g("L")].filter(Boolean).join(" "); return o; }
