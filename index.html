@@ -1155,7 +1155,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 226; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 227; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2920,15 +2920,16 @@ document.addEventListener("click", function(e){ var b=e.target.closest && e.targ
 var NCERT_BOOKS={"9|mathematics":"https://ncert.nic.in/textbook.php?iemh1=0-8","9|science":"https://ncert.nic.in/textbook.php?iesc1=0-13","9|english":"https://ncert.nic.in/textbook.php?iebe1=0-8","10|mathematics":"https://ncert.nic.in/textbook.php?jemh1=0-14","10|science":"https://ncert.nic.in/textbook.php?jesc1=0-13"};
 function bookUrl(subj){ if(subj && subj.book_url) return subj.book_url; var cn=(S&&S.cls&&String(S.cls.name).match(/\d+/)||[""])[0], k=cn+"|"+String(subj&&subj.name||"").toLowerCase().trim(); return NCERT_BOOKS[k]||"https://ncert.nic.in/textbook.php"; }
 function bookBtn(subj){ if(!subj || subj.set_id || !(S&&S.proFeats&&S.proFeats.ncert===true)) return ''; return '<a class="btn ghost sm tb-link" href="'+esc(bookUrl(subj))+'" target="_blank" rel="noopener">📖 '+tr("NCERT പാഠപുസ്തകം","NCERT पाठ्यपुस्तक","NCERT textbook")+'</a>'; }
-function segHtml(){ return '<div class="seg seg4" style="margin:0">'+[["daily","Daily quiz"],["practice","Practice"],["imp","Important Qs"],["mock","Mock exam"]].map(function(x){ var lk=(x[0]==="practice"||x[0]==="mock")&&!feat(x[0]); return '<button data-m="'+x[0]+'" class="'+(qMode===x[0]?"on":"")+'"'+(lk?' style="opacity:.6"':'')+'>'+(lk?'🔒 ':'')+x[1]+'</button>';}).join("")+'</div>'; }
-function loadQuiz(){ if(qMode==="practice") return renderPractice(); if(qMode==="imp") return renderImp(); if(qMode==="mock") return renderMock();
+function qImg(q){ return q&&q.img? '<img src="data:image/jpeg;base64,'+q.img+'" alt="Figure" style="display:block;max-width:100%;border-radius:8px;margin:6px 0;border:1px solid var(--line)">' : ''; }
+function segHtml(){ return '<div class="seg seg4" style="margin:0">'+[["daily","Daily quiz"],["practice","Practice"],["imp","PYQ & Q-Bank"],["mock","Mock exam"]].map(function(x){ var lk=(x[0]==="practice"||x[0]==="mock")&&!feat(x[0]); return '<button data-m="'+x[0]+'" class="'+(qMode===x[0]?"on":"")+'"'+(lk?' style="opacity:.6"':'')+'>'+(lk?'🔒 ':'')+x[1]+'</button>';}).join("")+'</div>'; }
+function loadQuiz(){ if(qMode==="practice") return renderPractice(); if(qMode==="imp") return renderQB(); if(qMode==="mock") return renderMock();
   $("sv-quiz").innerHTML=segHtml()+'<div class="card empty"><span class="spinner"></span> Preparing today\'s quiz…</div>';
   api("/api/quiz/today",{}).then(function(d){ Q=d; qAns=d.questions.map(function(){return -1;}); if(!d.completed){ qAns=ansLoad("ek_qa_"+d.id, qAns); igStart("quiz", d.id); } renderQuiz(); })
   .catch(function(e){ $("sv-quiz").innerHTML=segHtml()+'<div class="card empty">'+(e.status===429? "Quiz server is busy. Try again in a minute." : esc(e.message))+'<br><br><button class="btn sm" id="qRetry">Try again</button></div>'; });
 }
 function qBlock(qs, ans, done, k){
   return qs.map(function(q,i){
-    var h='<div class="q"><div class="muted small">Q'+(i+1)+(q.chapter?' · '+esc(q.chapter):'')+'</div><div class="qt">'+esc(q.q).replace(/\n/g,"<br>")+'</div>';
+    var h='<div class="q"><div class="muted small">Q'+(i+1)+(q.chapter?' · '+esc(q.chapter):'')+'</div><div class="qt">'+esc(q.q).replace(/\n/g,"<br>")+'</div>'+qImg(q);
     q.options.forEach(function(o,j){ var c='opt'; if(done){ if(j===q.answer) c+=' right'; else if(j===q.chosen) c+=' wrong'; } else if(ans[i]===j) c+=' sel';
       h+='<div class="'+c+'" data-k="'+k+'" data-q="'+i+'" data-o="'+j+'"><span class="l">'+"ABCD"[j]+'</span><span>'+esc(o)+'</span></div>'; });
     if(done && q.explain) h+='<div class="explain">'+(q.chosen===q.answer?'✓ ':'✗ ')+esc(q.explain)+'</div>';
@@ -2981,7 +2982,7 @@ function startPractice(){
 }
 $("sv-quiz").addEventListener("click", function(e){
   var m=e.target.closest(".seg button"); if(m){ qMode=m.dataset.m; clearInterval(pTimer); clearInterval(mTimer); loadQuiz(); return; }
-  if(qMode==="imp" && impClick(e)) return;
+  if(qMode==="imp" && (qbClick(e) || impClick(e))) return;
   if(qMode==="mock" && mockClick(e)) return;
   if(e.target.id==="qRetry"){ loadQuiz(); return; }
   var o=e.target.closest(".opt[data-k]");
@@ -3010,6 +3011,7 @@ $("sv-quiz").addEventListener("click", function(e){
 });
 $("sv-quiz").addEventListener("change", function(e){
   if(e.target.type==="file"){ addPhotos(e.target); return; }
+  if(e.target.id==="qbChap"){ QB.chapter=Number(e.target.value)||null; renderQB(); return; }
   if(e.target.id==="impChap"){ I.chapter=Number(e.target.value)||null; I.data=null; renderImp(); return; }
   var cb=e.target; if(cb.type!=="checkbox" || !cb.dataset.id) return;
   var id=Number(cb.dataset.id), i=pSel.chapters.indexOf(id);
@@ -3867,14 +3869,89 @@ function phLoad(k){ if(!phKeep(k) || (photoStore[k]||[]).length) return; phDb().
 function photoPicker(key,max,label){ setTimeout(function(){ phLoad(key); },50);  return '<div class="row" style="gap:6px;flex-wrap:wrap"><label class="btn ghost sm upl">📷 '+tr("ക്യാമറ","Camera","Camera")+'<input type="file" accept="image/*" capture="environment" data-key="'+key+'" data-max="'+max+'" hidden></label><label class="btn ghost sm upl">🖼 '+(label||tr("ഗാലറി","Gallery","Gallery"))+'<input type="file" accept="image/*" '+(max>1?'multiple ':'')+'data-key="'+key+'" data-max="'+max+'" hidden></label><span class="small muted" style="align-self:center">'+tr("പരമാവധി "+max,"max "+max,"up to "+max)+'</span></div><div class="thumbs" data-key="'+key+'" style="margin-top:8px">'+thumbsHtml(key)+'</div>'; }
 document.addEventListener("click",function(e){ var b=e.target.closest("[data-delphoto]"); if(!b) return; var k=b.dataset.delphoto; (photoStore[k]||[]).splice(Number(b.dataset.i),1); (photoMeta[k]||[]).splice(Number(b.dataset.i),1); refreshThumbs(k); });
 
+
+// ----- 📝 PYQ & Question Bank: real past papers (with year), most repeated, full timed papers + ⭐ board-style (AI) -----
+var QB={tab:null, home:null, homeErr:null, subject:null, chapter:null, list:null, listKey:"", open:{}, res:{}};
+function qbTabs(){ var H=QB.home, c=H&&H.cfg||{}, t=[];
+  if(H){ if(c.chapter) t.push(["pyq","📝 PYQ"]); if(c.repeated) t.push(["rep","🔁 Most repeated"]); if(c.papers) t.push(["paper","⏱️ Full papers"]); }
+  if(!H || c.boardStyle!==false) t.push(["ai","⭐ Board-style"]);
+  if(t.length<2) return '';
+  return '<div class="chips" style="margin:10px 0 0">'+t.map(function(x){ return '<button class="chip'+(QB.tab===x[0]?' on':'')+'" data-qbt="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
+function renderQB(){
+  if(QB.home===null && !QB.homeErr){ $("sv-quiz").innerHTML=segHtml()+'<div class="card empty"><span class="spinner"></span> Loading…</div>';
+    api("/api/pyq").then(function(d){ QB.home=d; renderQB(); }).catch(function(e){ QB.homeErr=e.message||"x"; QB.home=null; QB.tab="ai"; renderQB(); }); return; }
+  var H=QB.home, c=H?H.cfg:{};
+  if(!QB.tab) QB.tab= H&&c.chapter&&H.chapters.length? "pyq" : H&&c.papers&&H.papers.length? "paper" : "ai";
+  if(QB.tab==="ai" || !H) return renderImp();
+  var h=segHtml()+qbTabs(), subs=S.subjects;
+  if(!QB.subject && subs[0]) QB.subject=subs[0].id;
+  var subjChips='<div class="chips" id="qbSubj">'+subs.map(function(x){ return '<button class="chip'+(x.id===QB.subject?' on':'')+'" data-id="'+x.id+'">'+esc(x.name)+'</button>'; }).join("")+'</div>';
+  if(QB.tab==="paper"){
+    h+='<div class="card stack"><h2>⏱️ Full past papers</h2><div class="muted">Write the real paper with a timer, like the exam day. Ekanthi marks it like the board. This month: <b>'+H.papersUsed+' / '+H.papersMonth+'</b> papers ('+esc(H.plan||"")+').</div></div>';
+    if(!H.papers.length) h+='<div class="card empty">No full papers yet for your class. Ekanthi Team adds them soon.</div>';
+    H.papers.forEach(function(p){ var m=p.mine;
+      h+='<div class="card row between" style="gap:10px;flex-wrap:wrap"><div><b>'+esc(p.exam)+' '+p.year+'</b>'+(p.sname?' · '+esc(p.sname):'')+(p.title?' · '+esc(p.title):'')+'<div class="small muted">'+p.n+' questions'+(p.minutes?' · '+p.minutes+' min':'')+'</div></div>'+
+        (m&&m.status==="open"? '<button class="btn sm" data-qbpaper="'+p.id+'">▶ Continue</button>' : m&&m.status==="graded"? '<button class="btn ghost sm" data-mid="'+m.id+'">📊 '+m.score+' / '+m.total+'</button>' : m? '<button class="btn ghost sm" data-mid="'+m.id+'">⏳ Being marked</button>' : '<button class="btn sm" data-qbpaper="'+p.id+'">⏱️ Start</button>')+'</div>'; });
+    $("sv-quiz").innerHTML=h; return; }
+  var key, url;
+  if(QB.tab==="rep"){ key="rep-"+QB.subject; url="/api/pyq/repeated?subject_id="+QB.subject;
+    h+='<div class="card stack"><h2>🔁 Most repeated</h2><div class="muted">Questions asked again and again in past papers — learn these first before the exam.</div>'+subjChips+'</div>'; }
+  else { var per={}; H.chapters.forEach(function(x){ per[x.chapter_id]=x; });
+    var chs=S.chapters.filter(function(x){ return x.subject_id===QB.subject; });
+    if(!QB.chapter || !chs.some(function(x){ return x.id===QB.chapter; })){ var pre=chs.filter(function(x){ return per[x.id]; })[0]||chs[0]; QB.chapter=pre?pre.id:null; }
+    h+='<div class="card stack"><h2>📝 Past year questions</h2><div class="muted">Real questions from past exams, chapter by chapter. 🔁 = asked in more than one year.</div>'+subjChips+
+      (chs.length? '<select id="qbChap">'+chs.map(function(x){ var P=per[x.id]; return '<option value="'+x.id+'"'+(x.id===QB.chapter?' selected':'')+'>'+esc(x.name)+(P?' — '+P.n+' PYQ'+(P.n>1?'s':'')+(P.r?' · 🔁 '+P.r:''):' — none yet')+'</option>'; }).join("")+'</select>' : '<div class="muted">No chapters yet.</div>')+'</div>';
+    if(!QB.chapter){ $("sv-quiz").innerHTML=h; return; }
+    key="ch-"+QB.chapter; url="/api/pyq/chapter?chapter_id="+QB.chapter; }
+  if(QB.listKey!==key){ QB.listKey=key; QB.list=null; QB.open={}; QB.res={};
+    api(url).then(function(d){ if(QB.listKey===key){ QB.list=d.questions; renderQB(); } }).catch(function(e){ if(QB.listKey===key){ QB.list=[]; toast(e.message); renderQB(); } }); }
+  if(QB.list===null){ $("sv-quiz").innerHTML=h+'<div class="card empty"><span class="spinner"></span> Loading questions…</div>'; return; }
+  if(!QB.list.length){ $("sv-quiz").innerHTML=h+'<div class="card empty">'+(QB.tab==="rep"?'No repeated questions found yet for this subject.':'No past questions for this chapter yet. Try ⭐ Board-style for this chapter.')+'</div>'; return; }
+  var tot=0, got=0; QB.list.forEach(function(q){ if(q.last){ tot+=q.last.max_marks; got+=q.last.marks; } });
+  if(tot) h+='<div class="card row between"><span>My marks here</span><b>'+got+' / '+tot+' ('+pct(got,tot)+'%)</b></div>';
+  QB.list.forEach(function(q,i){ var o=QB.open[q.id]||"", r=QB.res[q.id], pk="pyq-"+q.id;
+    h+='<div class="qcard"><div class="qh"><div><span class="pill good">'+esc((q.exam||"").replace(/ Board$/,""))+' '+q.year+'</span> <span class="pill p3">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span>'+(q.rep>1?' <span class="pill warn">🔁 asked in '+q.rep+' years</span>':'')+(QB.tab==="rep"&&q.chapter?' <span class="small muted">'+esc(q.chapter)+'</span>':'')+
+      '<div style="margin-top:6px"><b>Q'+(i+1)+'.</b> '+esc(q.q).replace(/\n/g,"<br>")+'</div>'+qImg(q)+'</div></div>';
+    if(q.kind==="mcq"){ var done=r||(q.last&&q.answer!==undefined); var ans=r?r.answer:q.answer, mine=r?r.choice:(q.last?q.last.choice:null);
+      h+=(q.options||[]).map(function(op,j){ var cls= done? (j===ans?' style="border-color:#2e9d5b;background:#e7f6ec"':(j===mine?' style="border-color:#d64545;background:#fde8e8"':'')) : ''; return '<div class="opt"'+cls+(done?'':' data-qbmcq="'+q.id+'" data-o="'+j+'"')+'><span class="l">'+"ABCDEF"[j]+'</span><span>'+esc(op)+'</span></div>'; }).join("");
+      if(done) h+='<div class="small" style="margin-top:6px">'+(mine===ans?'✅ Correct':'❌ Correct answer: <b>'+"ABCDEF"[ans]+'</b>')+(r&&r.model||q.model?' — '+esc(r?r.model:q.model):'')+(done&&!r?' <button class="btn ghost sm" data-qbretry="'+q.id+'">Try again</button>':'')+'</div>';
+    } else {
+      if(q.last && !r) h+='<div class="small" style="margin-top:6px">Last try: <span class="pill '+(q.last.marks>=q.last.max_marks?'good':q.last.marks>=q.last.max_marks/2?'p1':'alert')+'">'+q.last.marks+'/'+q.last.max_marks+'</span></div>';
+      h+='<div class="row" style="margin-top:10px;gap:6px"><button class="btn ghost sm" data-qb="answer" data-id="'+q.id+'">✍️ Answer & check</button><button class="btn ghost sm" data-qb="model" data-id="'+q.id+'">'+(o==="model"?'Hide':'Show')+' model answer</button></div>';
+      if(o==="model") h+='<div class="model"><b>Model answer</b><br>'+esc(q.model||"").replace(/\n/g,"<br>")+((q.points||[]).length?'<div style="margin-top:8px"><b>Marking scheme</b><br>• '+q.points.map(esc).join("<br>• ")+'</div>':'')+'</div>';
+      if(o==="answer" && !r) h+='<div class="stack" style="margin-top:10px"><div class="muted small">Write on paper and add a clear photo — or type below.</div>'+photoPicker(pk,3)+'<textarea data-qbtext="'+q.id+'" placeholder="Or type your answer here"></textarea><button class="btn sm" data-qb="check" data-id="'+q.id+'">Check my answer</button></div>';
+      if(r) h+='<div class="card '+(r.marks>=r.max?'good':'')+'" style="text-align:center;margin-top:8px"><div class="score" style="font-size:28px">'+r.marks+' / '+r.max+'</div></div><div class="explain">'+md("- "+(r.feedback||""))+'</div>';
+    }
+    h+='</div>'; });
+  h+='<div class="small muted" style="margin:8px 4px">Questions © the exam boards — shown here for your practice only.</div>';
+  $("sv-quiz").innerHTML=h;
+}
+function qbClick(e){
+  var t=e.target.closest("[data-qbt]"); if(t){ QB.tab=t.dataset.qbt; QB.listKey=""; if(QB.tab==="ai"){ I.data=null; } renderQB(); return true; }
+  var sb=e.target.closest("#qbSubj button"); if(sb){ QB.subject=Number(sb.dataset.id); QB.chapter=null; renderQB(); return true; }
+  var mo=e.target.closest("[data-mid]"); if(mo){ api("/api/mock/open?id="+mo.dataset.mid).then(function(d){ QB.home=null; qMode="mock"; openMock(d); }).catch(function(er){ toast(er.message); }); return true; }
+  var pp=e.target.closest("[data-qbpaper]"); if(pp){ pp.disabled=true; pp.innerHTML='<span class="spinner"></span>';
+    api("/api/pyq/paper",{id:Number(pp.dataset.qbpaper)}).then(function(d){ QB.home=null; qMode="mock"; openMock(d.mock); }).catch(function(er){ pp.disabled=false; pp.textContent="⏱️ Start"; toast(er.message==="limit"? "You have used this month's full papers for your plan." : er.message); }); return true; }
+  var mc=e.target.closest("[data-qbmcq]"); if(mc){ var id=Number(mc.dataset.qbmcq), j=Number(mc.dataset.o);
+    api("/api/pyq/check",{id:id, choice:j}).then(function(r){ r.choice=j; QB.res[id]=r; renderQB(); }).catch(function(er){ toast(er.message); }); return true; }
+  var rt=e.target.closest("[data-qbretry]"); if(rt){ var q=QB.list.filter(function(x){ return x.id===Number(rt.dataset.qbretry); })[0]; if(q){ q.last=null; delete q.answer; delete QB.res[q.id]; } renderQB(); return true; }
+  var b=e.target.closest("[data-qb]"); if(!b) return false; var a=b.dataset.qb, qid=Number(b.dataset.id);
+  if(a==="model"||a==="answer"){ QB.open[qid]= QB.open[qid]===a? "" : a; renderQB(); return true; }
+  if(a==="check"){ var key="pyq-"+qid, txt=(document.querySelector('[data-qbtext="'+qid+'"]')||{}).value||"", imgs=photoStore[key]||[];
+    if(!txt.trim() && !imgs.length){ toast("Add a photo or type your answer"); return true; }
+    b.disabled=true; b.innerHTML='<span class="spinner"></span> Checking…'; igStart("pyq", qid);
+    api("/api/pyq/check",{id:qid, text:txt, images:imgs, integ:igGet("pyq", qid)}).then(function(r){ igDone("pyq", qid); liveEv("submit","Checked a PYQ ("+r.marks+"/"+r.max+")"); photoStore[key]=[]; QB.res[qid]=r; var q=QB.list.filter(function(x){ return x.id===qid; })[0]; if(q) q.last={marks:r.marks, max_marks:r.max}; renderQB(); })
+    .catch(function(er){ toast(er.status===429?(er.message==="limit"?"Today's check limit reached.":"Ekanthi Agent is busy. Try again."):er.message); b.disabled=false; b.textContent="Check my answer"; }); return true; }
+  return false;
+}
 // ----- important questions -----
 var I={subject:null, chapter:null, data:null, open:{}};
 function renderImp(){
-  var h=segHtml();
+  var h=segHtml()+qbTabs();
   if(!I.subject && S.subjects[0]) I.subject=S.subjects[0].id;
   var chs=S.chapters.filter(function(c){return c.subject_id===I.subject;});
   if(!I.chapter){ var pre=chs.filter(function(c){return c.status===1;})[0]||chs[0]; I.chapter=pre?pre.id:null; }
-  h+='<div class="card stack"><h2>Important questions</h2><div class="muted">Board-exam favourites with model answers. Write your answer on paper, add a photo (or type) and get CBSE-style marks + tips.</div>'+
+  h+='<div class="card stack"><h2>⭐ Board-style questions</h2><div class="muted">Made by Ekanthi in the board-exam style (not real past questions), with model answers. Write your answer on paper, add a photo (or type) and get CBSE-style marks + tips.</div>'+
     '<div class="chips" id="impSubj">'+S.subjects.map(function(x){return '<button class="chip'+(x.id===I.subject?' on':'')+'" data-id="'+x.id+'">'+esc(x.name)+'</button>';}).join("")+'</div>'+
     (chs.length? '<select id="impChap">'+chs.map(function(c){return '<option value="'+c.id+'"'+(c.id===I.chapter?' selected':'')+'>'+esc(c.name)+'</option>';}).join("")+'</select>' : '<div class="muted">No chapters yet.</div>')+'</div>';
   if(!I.chapter){ $("sv-quiz").innerHTML=h; return; }
@@ -3934,7 +4011,7 @@ function renderMock(){
         '<div class="ep-gi"><b>General Instructions:</b><ol>'+'<li>This question paper contains '+M.questions.length+' questions. All questions are compulsory.</li>'+Object.keys(secs).map(function(k){ var qs=secs[k], m=qs[0].marks; return '<li>Section '+esc(k)+' has '+qs.length+' question'+(qs.length>1?'s':'')+' (Q'+qs[0].n+'–Q'+qs[qs.length-1].n+') of '+m+' mark'+(m>1?'s':'')+' each'+(qs[0].type==="mcq"?' — tap your answer':'')+'.</li>'; }).join("")+'<li>Write answers to Sections B onwards in your answer sheet with the question number, then upload clear photos.</li></ol></div>'; }
     M.questions.forEach(function(q){
       if(q.section!==sec){ sec=q.section; h+= paper? '<div class="ep-sec">SECTION '+esc(sec)+'</div>' : '<div class="sec-h">Section '+esc(sec)+'</div>'; }
-      h+='<div class="q"><div class="row between"><span class="muted small">Q'+q.n+' · '+esc(q.chapter||"")+'</span><span class="pill p0">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span></div><div class="qt">'+esc(q.q).replace(/\n/g,"<br>")+'</div>';
+      h+='<div class="q"><div class="row between"><span class="muted small">Q'+q.n+' · '+esc(q.chapter||"")+'</span><span class="pill p0">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span></div><div class="qt">'+esc(q.q).replace(/\n/g,"<br>")+'</div>'+qImg(q);
       if(q.type==="mcq") q.options.forEach(function(o,j){ h+='<div class="opt'+(mAns[q.n]===j?' sel':'')+'" data-mq="'+q.n+'" data-o="'+j+'"><span class="l">'+"ABCD"[j]+'</span><span>'+esc(o)+'</span></div>'; });
       else h+= (q.marks<=1 && /which of (the )?(following|these)|choose the (correct|right|odd)|select the (correct|right)|which one of (the|these)/i.test(q.q))? '<div class="small" style="color:#8a5a00">✍️ '+tr("ഓപ്ഷനുകൾ ചേർക്കുന്നു — ഇപ്പോൾ ഉത്തരം ഒന്നോ രണ്ടോ വാക്കിൽ notebook-ൽ എഴുതൂ","Options जोड़े जा रहे हैं — अभी जवाब एक-दो शब्द में notebook में लिखो","Options are being added — for now write the answer in one or two words in your notebook")+'</div>' : '<div class="muted small">✍️ Write this answer in your notebook</div>';
       h+='</div>';

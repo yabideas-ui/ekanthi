@@ -1,4 +1,4 @@
-/*EKA 226*/
+/*EKA 227*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -333,7 +333,7 @@ function playbook(){ var tips=[
 // 🗂️ admin home in sections: the same cards as before, grouped so the page is short; "All" shows everything like before
 var OV={sec:(function(){ try{ return localStorage.getItem("ek_ovsec")||"home"; }catch(e){ return "home"; } })(), load:{}};
 var OV_SECS=[["home","🏠 Home"],["students","👦 Students"],["parents","👨‍👩‍👧 Parents"],["learn","📚 Learning & books"],["money","💳 Money"],["settings","⚙️ Settings"],["health","🩺 Health"],["all","☰ All"]];   // 🩺 Health: owner only
-var OV_MAP={hlBox:"health",srwBox:"home students",bdBox:"home students",tcBox:"settings",bsBox:"home learn",wtBox:"home students", brBox:"settings", ibxBox:"home parents settings", vaBox:"settings", secBox:"home settings", bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", srqBox:"home", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
+var OV_MAP={hlBox:"health",pqBox:"learn",srwBox:"home students",bdBox:"home students",tcBox:"settings",bsBox:"home learn",wtBox:"home students", brBox:"settings", ibxBox:"home parents settings", vaBox:"settings", secBox:"home settings", bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", srqBox:"home", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
 function ovTabs(){ if(OV.sec==="health" && lsGet("ek_owner")==="0") OV.sec="home"; return '<div class="ov-tabs">'+OV_SECS.filter(function(x){ return x[0]!=="health" || lsGet("ek_owner")!=="0"; }).map(function(x){ return '<button class="chip'+(OV.sec===x[0]?' on':'')+'" data-ovs="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
 function ovLater(id, fn){ OV.load[id]=fn; }
 function ovApply(){ var sec=OV.sec;
@@ -354,6 +354,7 @@ function renderOverview(){
   OV.load={}; h+=ovTabs();
   h+='<div id="bkAskTop"></div><div class="card" style="margin-top:14px" id="bkBoxA"><span class="spinner"></span></div>'; ovLater("bkBoxA", bkCardA);
   h+='<div class="card" style="margin-top:14px" id="srwBox"><span class="spinner"></span></div>'; ovLater("srwBox", srwCard);
+  h+='<div class="card" style="margin-top:14px" id="pqBox"><span class="spinner"></span></div>'; ovLater("pqBox", pqCard);
   h+='<div class="card" style="margin-top:14px" id="rwBox"><span class="spinner"></span></div>'; h+='<div class="card" style="margin-top:14px" id="lbBox"><span class="spinner"></span></div>'; ovLater("lbBox", lbCard); ovLater("rwBox", rewardsCard);
   h+='<div class="card" style="margin-top:14px;display:none" id="srqBox"></div>'; ovLater("srqBox", srqCard);
   h+='<div class="card" style="margin-top:14px" id="tdBox"><span class="spinner"></span></div>'; ovLater("tdBox", todayCard);
@@ -1206,6 +1207,94 @@ function ibxDraw(){ var b=$("ibxBox"); if(!b||!IBX) return; var d=IBX, c=d.cfg, 
 
 // 🔑 PIN & password security: forgot-PIN requests, every change, admin settings
 var SEC=null;
+// 📝 PYQ & Question Bank (admin): add past papers → 📖 Read → 🧠 Solve → check → ✅ Publish. Settings (owner): parts on/off, AI, plan limits
+var PQ={d:null, cls:0, cfg:false, P:null, edit:null};
+function pqCard(){ api("/api/admin/pyq",{}).then(function(d){ PQ.d=d; pqDraw(); }).catch(function(e){ var b=$("pqBox"); if(b) b.innerHTML='<div class="small muted">PYQ could not load: '+esc(e.message)+'</div>'; }); }
+function pqDraw(){ var b=$("pqBox"), d=PQ.d; if(!b||!d) return; var c=d.cfg;
+  var list=d.papers.filter(function(p){ return !PQ.cls || p.class_id===PQ.cls; });
+  var h='<div class="row between" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">📝 PYQ & Question Bank</h2><div class="row" style="gap:4px"><button class="btn sm" id="pqAdd">+ Add past paper</button>'+(d.owner?'<button class="btn ghost sm" id="pqCfgB">⚙️</button>':'')+'</div></div>'+
+    '<div class="small muted" style="margin:4px 0 8px">'+(c.on?'':'<b style="color:#d64545">Off for students.</b> ')+'Last 30 days: <b>'+d.used.answers+'</b> PYQ answers by <b>'+d.used.students+'</b> students · <b>'+d.used.papers+'</b> full papers written. Real papers show their source (e.g. “CBSE 2024”) and stay inside the app.</div>'+
+    '<select id="pqCls" style="width:auto;margin-bottom:6px"><option value="0">All classes</option>'+d.classes.map(function(x){ return '<option value="'+x.id+'"'+(PQ.cls===x.id?' selected':'')+'>'+esc(x.name)+(x.board&&x.name.indexOf(x.board)<0?' · '+esc(x.board):'')+'</option>'; }).join("")+'</select>';
+  if(!list.length) h+='<div class="small muted">No past papers yet. Press <b>+ Add past paper</b>, add photos / PDF of a real paper, and Ekanthi types out the questions for you to check.</div>';
+  else h+='<div class="scroll"><table><thead><tr><th>Paper</th><th>Class</th><th>Questions</th><th>Status</th><th></th></tr></thead><tbody>'+list.map(function(p){
+    return '<tr><td><b>'+esc(p.exam)+' '+p.year+'</b>'+(p.sname?' · '+esc(p.sname):' · <span class="muted">all subjects</span>')+(p.title?'<div class="small muted">'+esc(p.title)+'</div>':'')+'</td><td>'+esc(p.cname||"")+'</td><td>'+p.n+(p.unsolved?' <span class="pill warn">'+p.unsolved+' to solve</span>':'')+(p.nofig?' <span class="pill alert">'+p.nofig+' need figure</span>':'')+'</td><td>'+(p.status==="live"?'<span class="pill good">✅ Live</span>':'<span class="pill p0">Draft</span>')+'</td><td><button class="btn ghost sm" data-pqo="'+p.id+'">Open</button></td></tr>'; }).join("")+'</tbody></table></div>';
+  if(PQ.cfg && d.owner){ var ck=function(id,on,lb){ return '<label class="small" style="display:inline-flex;gap:4px;align-items:center;margin:3px 12px 3px 0"><input type="checkbox" id="'+id+'" style="width:auto"'+(on?' checked':'')+'> '+lb+'</label>'; };
+    h+='<div class="card" style="margin:10px 0 0;padding:10px"><b>⚙️ PYQ settings</b><div>'+ck("pqOn",c.on,"On for students")+ck("pqCh",c.chapter,"📝 Chapter-wise")+ck("pqRp",c.repeated,"🔁 Most repeated")+ck("pqPa",c.papers,"⏱️ Full papers (timed)")+ck("pqBs",c.boardStyle,"⭐ Board-style (AI) tab")+ck("pqHf",c.hideFigNoImg,"Hide questions that need a figure until you add it")+'</div>'+
+      '<div class="small" style="margin:6px 0">Read papers with <select id="pqAi" style="width:auto"><option value="gemini"'+(c.ai==="gemini"?' selected':'')+'>Gemini</option><option value="claude"'+(c.ai==="claude"?' selected':'')+'>Claude</option></select> · “Most repeated” = asked in at least <input type="number" id="pqRm" value="'+c.repeatMin+'" min="2" max="10" style="width:56px"> years · keep paper photos <input type="number" id="pqKd" value="'+c.keepDays+'" min="1" max="365" style="width:64px"> days after publishing</div>'+
+      '<div class="small"><b>By plan</b> — written answers use the plan’s daily “check” limit (shared with Board-style). MCQs are free.</div><table><thead><tr><th>Plan</th><th>PYQ on</th><th>Full papers / month</th></tr></thead><tbody>'+c.planNames.map(function(x){ var P=c.plans[x.k]||{}; return '<tr><td>'+esc(x.name)+'</td><td><input type="checkbox" data-pqpon="'+x.k+'" style="width:auto"'+(P.on?' checked':'')+'></td><td><input type="number" data-pqpp="'+x.k+'" value="'+(P.papers||0)+'" min="0" max="100" style="width:70px"></td></tr>'; }).join("")+'</tbody></table>'+
+      '<button class="btn sm" id="pqCfgSave" style="margin-top:6px">Save settings</button></div>'; }
+  b.innerHTML=h;
+  $("pqCls").onchange=function(){ PQ.cls=Number(this.value); pqDraw(); };
+  $("pqAdd").onclick=function(){ pqPaperSheet(null); };
+  if($("pqCfgB")) $("pqCfgB").onclick=function(){ PQ.cfg=!PQ.cfg; pqDraw(); };
+  b.querySelectorAll("[data-pqo]").forEach(function(x){ x.onclick=function(){ pqOpen(Number(x.dataset.pqo)); }; });
+  if($("pqCfgSave")) $("pqCfgSave").onclick=function(){ var plans={}; c.planNames.forEach(function(x){ plans[x.k]={on:b.querySelector('[data-pqpon="'+x.k+'"]').checked, papers:Number(b.querySelector('[data-pqpp="'+x.k+'"]').value)||0}; });
+    api("/api/admin/pyq/cfg",{save:{on:$("pqOn").checked, chapter:$("pqCh").checked, repeated:$("pqRp").checked, papers:$("pqPa").checked, boardStyle:$("pqBs").checked, hideFigNoImg:$("pqHf").checked, ai:$("pqAi").value, repeatMin:$("pqRm").value, keepDays:$("pqKd").value, plans:plans}}).then(function(r){ PQ.d.cfg=r.cfg; PQ.cfg=false; pqDraw(); toast("📝 PYQ settings saved"); }).catch(function(e){ toast(e.message); }); };
+}
+function pqOpen(id){ api("/api/admin/pyq/detail",{id:id}).then(function(r){ PQ.P=r; PQ.edit=null; pqSheet(); }).catch(function(e){ toast(e.message); }); }
+function pqPaperSheet(P){ var d=PQ.d, cls=P?P.class_id:(PQ.cls||(d.classes[0]||{}).id);
+  var subOpts=function(cid, sel){ return '<option value="0">All subjects (PSC / Railway / mixed paper)</option>'+d.subjects.filter(function(x){ return x.class_id===cid; }).map(function(x){ return '<option value="'+x.id+'"'+(sel===x.id?' selected':'')+'>'+esc(x.name)+'</option>'; }).join(""); };
+  var w=ekSheet('<h2 style="margin:0 0 6px">'+(P?'✏️ Paper details':'📝 Add a past paper')+'</h2><div class="stack">'+
+    '<label class="small">Class<select id="ppCls">'+d.classes.map(function(x){ return '<option value="'+x.id+'"'+(x.id===cls?' selected':'')+'>'+esc(x.name)+'</option>'; }).join("")+'</select></label>'+
+    '<label class="small">Subject<select id="ppSub">'+subOpts(cls, P?P.subject_id:0)+'</select></label>'+
+    '<div class="row" style="gap:6px"><label class="small" style="flex:2">Exam name<input id="ppEx" value="'+esc(P?P.exam:"")+'" placeholder="CBSE Board / Kerala PSC LDC / RRB NTPC"></label><label class="small" style="flex:1">Year<input id="ppYr" type="number" value="'+(P?P.year:new Date().getFullYear()-1)+'"></label></div>'+
+    '<div class="row" style="gap:6px"><label class="small" style="flex:1">Time (min)<input id="ppMin" type="number" value="'+(P&&P.minutes||"")+'" placeholder="180"></label><label class="small" style="flex:1">Total marks<input id="ppTot" type="number" value="'+(P&&P.total||"")+'" placeholder="80"></label></div>'+
+    '<label class="small">Name (optional)<input id="ppTi" value="'+esc(P&&P.title||"")+'" placeholder="e.g. Set 1 / Delhi / Shift 2"></label>'+
+    '<label class="small">Source (optional, for you)<input id="ppSrc" value="'+esc(P&&P.source||"")+'" placeholder="e.g. cbse.gov.in question paper 2024"></label>'+
+    '<button class="btn" id="ppSave">'+(P?'Save':'Create paper')+'</button></div>');
+  $("ppCls").onchange=function(){ $("ppSub").innerHTML=subOpts(Number(this.value),0); };
+  $("ppSave").onclick=function(){ api("/api/admin/pyq/paper",{id:P?P.id:undefined, class_id:Number($("ppCls").value), subject_id:Number($("ppSub").value)||null, exam:$("ppEx").value, year:Number($("ppYr").value), minutes:Number($("ppMin").value)||null, total:Number($("ppTot").value)||null, title:$("ppTi").value, source:$("ppSrc").value})
+    .then(function(r){ w.remove(); PQ.P=r; PQ.edit=null; pqSheet(); pqCard(); }).catch(function(e){ toast(e.message); }); };
+}
+function pqSheet(){ var R=PQ.P; if(!R) return; var P=R.paper, qs=R.qs, live=P.status==="live", unsolved=qs.filter(function(q){ return !q.solved && q.status==="on"; }).length, nofig=qs.filter(function(q){ return q.fig && !q.img && q.status==="on"; }).length;
+  var chOpt=function(sel){ return '<option value="0">— chapter —</option>'+R.chapters.map(function(c){ return '<option value="'+c.id+'"'+(sel===c.id?' selected':'')+'>'+esc((P.subject_id?'':c.subject+' › ')+c.name)+'</option>'; }).join(""); };
+  var h='<div class="row between" style="gap:6px;flex-wrap:wrap"><h2 style="margin:0">📝 '+esc(P.exam)+' '+P.year+(P.sname?' · '+esc(P.sname):'')+'</h2><div class="row" style="gap:4px"><button class="btn ghost sm" id="pqEd">✏️ Details</button>'+(live?'<button class="btn ghost sm" id="pqUnpub">⏸ Unpublish</button>':'<button class="btn sm" id="pqPub"'+(unsolved||!qs.length?' disabled':'')+'>✅ Publish</button>')+(PQ.d.owner?'<button class="btn ghost sm" id="pqDel">🗑</button>':'')+'</div></div>'+
+    '<div class="small muted">'+esc(P.cname||"")+' · '+qs.length+' questions'+(P.minutes?' · '+P.minutes+' min':'')+' · '+(live?'<b style="color:#2e9d5b">Live for students</b>':'Draft — students can’t see it yet')+'</div>';
+  if(!live) h+='<div class="card" style="padding:10px;margin-top:8px"><b>1. 📖 Read the paper</b><div class="small muted">Photos (one page each, straight & bright), a PDF, or paste the text. Ekanthi types out each question exactly — it doesn’t change or solve anything.</div>'+photoPicker("pqAdm",20)+
+    '<label class="small" style="display:block;margin-top:6px">PDF <input type="file" id="pqPdf" accept="application/pdf" style="width:auto"></label><textarea id="pqTxt" placeholder="…or paste the paper text here" style="min-height:70px;margin-top:6px"></textarea>'+
+    '<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="pqRepl" style="width:auto"'+(qs.length?'':' checked')+'> Replace the questions already here</label> <button class="btn sm" id="pqRead">📖 Read</button>'+(R.pages?' <button class="btn ghost sm" id="pqReread">↻ Read saved photos again ('+R.pages+')</button>':'')+'</div>';
+  if(qs.length && !live) h+='<div class="card" style="padding:10px;margin-top:8px"><b>2. 🧠 Solve & tag</b><div class="small muted">Adds the answer, marking points, chapter and the “idea” used to find repeated questions. Check them below.</div>'+(unsolved?'<button class="btn sm" id="pqSolve">🧠 Solve '+unsolved+' question'+(unsolved>1?'s':'')+'</button>':'<span class="pill good">All solved ✓</span>')+'</div>';
+  if(nofig) h+='<div class="small" style="margin:8px 0;padding:8px;border-radius:8px;background:#fff4d6">🖼️ '+nofig+' question(s) need a figure from the paper. Add a cropped photo of the figure (✏️ Edit) — '+(R.cfg.hideFigNoImg?'until then students don’t see them.':'students see them without the figure.')+'</div>';
+  h+='<div style="margin-top:8px"><b>3. ✔️ Check the questions</b> <button class="btn ghost sm" id="pqAddQ">+ Add a question</button></div>';
+  h+=qs.map(function(q){ var ed=PQ.edit===q.id;
+    if(ed) return pqEditor(q, chOpt);
+    return '<div class="card" style="padding:8px 10px;margin:6px 0'+(q.status==="off"?';opacity:.5':'')+'"><div class="row between" style="gap:6px"><div class="small"><b>Q'+esc(q.num||"")+'</b>'+(q.section?' · Sec '+esc(q.section):'')+' · '+q.marks+' m · '+(q.kind==="mcq"?'MCQ':'Written')+(q.chapter?' · '+esc(q.chapter):' · <span style="color:#d64545">no chapter</span>')+(q.rep>1?' · <span class="pill warn">🔁 '+q.rep+' years</span>':'')+(q.status==="off"?' · hidden':'')+(!q.solved?' · <span class="pill warn">not solved</span>':'')+(q.fig&&!q.img?' · <span class="pill alert">needs figure</span>':'')+'</div><button class="btn ghost sm" data-pqe="'+q.id+'">✏️</button></div>'+
+      '<div style="margin-top:4px">'+esc(q.q).replace(/\n/g,"<br>")+'</div>'+qImg(q)+(q.kind==="mcq"&&q.options?'<div class="small">'+q.options.map(function(o,j){ return (j===q.answer?'<b style="color:#2e9d5b">✓ ':'')+"ABCDEF"[j]+') '+esc(o)+(j===q.answer?'</b>':''); }).join(" &nbsp; ")+'</div>':'')+
+      (q.model?'<details class="small"><summary>Answer</summary>'+esc(q.model).replace(/\n/g,"<br>")+(q.points&&q.points.length?'<br>• '+q.points.map(esc).join("<br>• "):'')+(q.concept?'<div class="muted">Idea: '+esc(q.concept)+'</div>':'')+'</details>':'')+'</div>'; }).join("");
+  if(PQ.edit==="new") h+=pqEditor({id:0, kind:"written", marks:1, q:"", options:null, points:[], status:"on"}, chOpt);
+  var w=ekSheet(h, "pqSheetW");
+  var reload=function(r){ if(r && r.paper){ PQ.P=r; } pqSheet(); pqCard(); }, fail=function(e){ toast(e.message); };
+  $("pqEd").onclick=function(){ pqPaperSheet(P); };
+  if($("pqPub")) $("pqPub").onclick=function(){ if(!confirm("Publish "+P.exam+" "+P.year+" for students?")) return; api("/api/admin/pyq/publish",{id:P.id, live:true}).then(function(r){ toast("✅ Live for students"); reload(r); }).catch(fail); };
+  if($("pqUnpub")) $("pqUnpub").onclick=function(){ api("/api/admin/pyq/publish",{id:P.id, live:false}).then(function(r){ toast("⏸ Hidden from students"); reload(r); }).catch(fail); };
+  if($("pqDel")) $("pqDel").onclick=function(){ if(!confirm("Delete this paper and all its questions? This can't be undone.")) return; api("/api/admin/pyq/delete",{id:P.id}).then(function(){ w.remove(); toast("Deleted"); pqCard(); }).catch(fail); };
+  if($("pqRead")) $("pqRead").onclick=function(){ var bt=this, imgs=photoStore["pqAdm"]||[], txt=$("pqTxt").value.trim(), f=$("pqPdf").files[0];
+    var go=function(pdf){ if(!imgs.length && !txt && !pdf){ toast("Add photos, a PDF or the text"); return; } bt.disabled=true; bt.innerHTML='<span class="spinner"></span> Reading… (up to 1–2 min)';
+      api("/api/admin/pyq/read",{id:P.id, images:imgs, text:txt, pdf:pdf||undefined, replace:$("pqRepl").checked?1:0}).then(function(r){ photoStore["pqAdm"]=[]; toast("📖 "+r.read+" questions read — now 🧠 Solve"); reload(r); }).catch(function(e){ bt.disabled=false; bt.textContent="📖 Read"; fail(e); }); };
+    if(f){ if(f.size>9*1048576){ toast("PDF is over 9 MB — use photos instead"); return; } var fr=new FileReader(); fr.onload=function(){ go(String(fr.result).split(",")[1]||""); }; fr.readAsDataURL(f); } else go(null); };
+  if($("pqReread")) $("pqReread").onclick=function(){ var bt=this; bt.disabled=true; bt.innerHTML='<span class="spinner"></span> Reading…'; api("/api/admin/pyq/read",{id:P.id, again:1, replace:$("pqRepl").checked?1:0}).then(function(r){ toast("📖 "+r.read+" questions read"); reload(r); }).catch(function(e){ bt.disabled=false; fail(e); }); };
+  if($("pqSolve")) $("pqSolve").onclick=function(){ var bt=this; bt.disabled=true; var step=function(){ bt.innerHTML='<span class="spinner"></span> Solving… '+unsolved+' left';
+      api("/api/admin/pyq/solve",{id:P.id}).then(function(r){ if(r.left){ unsolved=r.left; step(); } else { toast("🧠 All solved — please check the answers"); pqOpen(P.id); pqCard(); } }).catch(function(e){ bt.disabled=false; bt.textContent="🧠 Solve again"; fail(e); }); }; step(); };
+  $("pqAddQ").onclick=function(){ PQ.edit="new"; pqSheet(); };
+  w.querySelectorAll("[data-pqe]").forEach(function(x){ x.onclick=function(){ PQ.edit=Number(x.dataset.pqe); pqSheet(); }; });
+  var ef=w.querySelector("[data-pqform]"); if(ef){ var qid=Number(ef.dataset.pqform), img;
+    ef.querySelector(".pqImg").onchange=function(){ var f=this.files[0]; if(f) readPhoto(f).then(function(r){ img=r.data; toast("🖼️ Figure added — press Save"); }); };
+    ef.querySelector(".pqCancel").onclick=function(){ PQ.edit=null; pqSheet(); };
+    if(ef.querySelector(".pqImgDel")) ef.querySelector(".pqImgDel").onclick=function(){ img=null; toast("Figure will be removed — press Save"); };
+    if(ef.querySelector(".pqQDel")) ef.querySelector(".pqQDel").onclick=function(){ if(confirm("Delete this question?")) api("/api/admin/pyq/q/delete",{paper_id:P.id, id:qid}).then(function(r){ PQ.edit=null; reload(r); }).catch(fail); };
+    ef.querySelector(".pqKind").onchange=function(){ ef.querySelector(".pqMcq").style.display=this.value==="mcq"?"":"none"; };
+    ef.querySelector(".pqSave").onclick=function(){ var g=function(c){ return ef.querySelector(c); }, opts=g(".pqOpts").value.split("\n").map(function(x){ return x.trim(); }).filter(Boolean);
+      var body={paper_id:P.id, q:{id:qid||undefined, num:g(".pqNum").value, section:g(".pqSec").value, kind:g(".pqKind").value, marks:Number(g(".pqMarks").value)||1, q:g(".pqQ").value, options:opts, answer:Number(g(".pqAns").value), chapter_id:Number(g(".pqCh").value)||null, model:g(".pqModel").value, points:g(".pqPts").value, fig:g(".pqFig").checked, status:g(".pqHide").checked?"off":"on"}};
+      if(img!==undefined) body.q.img=img; api("/api/admin/pyq/q",body).then(function(r){ PQ.edit=null; toast("Saved"); reload(r); }).catch(fail); }; }
+}
+function pqEditor(q, chOpt){ var o=q.options||[];
+  return '<div class="card" data-pqform="'+q.id+'" style="padding:10px;margin:6px 0;border:2px solid var(--brand2)"><div class="row" style="gap:6px;flex-wrap:wrap"><label class="small" style="width:70px">No.<input class="pqNum" value="'+esc(q.num||"")+'"></label><label class="small" style="width:70px">Section<input class="pqSec" value="'+esc(q.section||"")+'"></label><label class="small" style="width:80px">Marks<input class="pqMarks" type="number" step="0.5" value="'+q.marks+'"></label><label class="small" style="width:120px">Type<select class="pqKind"><option value="written">Written</option><option value="mcq"'+(q.kind==="mcq"?' selected':'')+'>MCQ</option></select></label></div>'+
+    '<label class="small">Question (exactly as in the paper)<textarea class="pqQ" style="min-height:80px">'+esc(q.q||"")+'</textarea></label>'+
+    '<div class="pqMcq" style="'+(q.kind==="mcq"?'':'display:none')+'"><label class="small">Options — one per line<textarea class="pqOpts" style="min-height:70px">'+esc(o.join("\n"))+'</textarea></label><label class="small">Correct option<select class="pqAns">'+[0,1,2,3,4,5].map(function(j){ return '<option value="'+j+'"'+(q.answer===j?' selected':'')+'>'+"ABCDEF"[j]+'</option>'; }).join("")+'</select></label></div>'+
+    '<label class="small">Chapter<select class="pqCh">'+chOpt(q.chapter_id)+'</select></label>'+
+    '<label class="small">Model answer / reason<textarea class="pqModel" style="min-height:70px">'+esc(q.model||"")+'</textarea></label><label class="small">Marking points — one per line<textarea class="pqPts" style="min-height:50px">'+esc((q.points||[]).join("\n"))+'</textarea></label>'+
+    '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="pqFig" style="width:auto"'+(q.fig?' checked':'')+'> Needs a figure</label><label class="small">🖼️ Figure photo <input type="file" class="pqImg" accept="image/*" style="width:auto"></label>'+(q.img?'<button class="btn ghost sm pqImgDel">Remove figure</button>':'')+'<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" class="pqHide" style="width:auto"'+(q.status==="off"?' checked':'')+'> Hide from students</label></div>'+qImg(q)+
+    '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm pqSave">Save</button><button class="btn ghost sm pqCancel">Cancel</button>'+(q.id&&PQ.d&&PQ.d.owner?'<button class="btn ghost sm pqQDel">🗑 Delete</button>':'')+'</div></div>'; }
 // 🩺 System health (owner): busiest pages by database queries, errors, requests, AI spend, database size — every limit editable
 var HL={days:1, d:null, cfg:false};
 var HL_NAME={"/api/me":"🎒 Student app — home","/api/admin/student":"🛠️ Admin — student page","/api/parent/child":"👨‍👩‍👧 Parent — child page","/api/login":"🔑 Login","/api/register/info":"🌐 Website plans","/api/admin/overview":"🏠 Admin home","/api/chat":"🤖 Ekanthi Agent chat","/api/admin/bookset":"📚 Book sets","/api/admin/buddy":"🤝 Buddy","/api/achievements":"🏆 Achievements","/api/skills":"🧮 Skills"};
@@ -2320,7 +2409,7 @@ function bxFormHtml(){
     '<div class="row"><button class="btn" data-bx="make">✨ Make board paper</button><button class="btn ghost sm" data-bx="cancel">Cancel</button><span class="err" id="bfErr"></span></div></div>';
 }
 function bxQ(q, i, withAns){
-  var h='<div class="paper-q"><div><b>'+(i+1)+'.</b> '+(q.case?'<span class="pill p3">Case-based</span> ':'')+(q.map?'<span class="pill p3">Map</span> ':'')+md(q.q)+' <span class="pill p0">'+q.marks+'</span></div>';
+  var h='<div class="paper-q"><div><b>'+(i+1)+'.</b> '+(q.case?'<span class="pill p3">Case-based</span> ':'')+(q.map?'<span class="pill p3">Map</span> ':'')+md(q.q)+qImg(q)+' <span class="pill p0">'+q.marks+'</span></div>';
   if(q.options) h+='<ol type="a" class="small" style="margin:6px 0 0 20px">'+q.options.map(function(o,k){ return '<li'+(withAns&&k===q.answer?' style="color:var(--ok);font-weight:700"':'')+'>'+esc(o)+(withAns&&k===q.answer?' ✓':'')+'</li>'; }).join("")+'</ol>';
   if(withAns && q.model) h+='<details class="small" style="margin-top:4px"><summary style="cursor:pointer;color:var(--brand2);font-weight:700">Answer &amp; marking scheme</summary><div class="notes" style="margin-top:4px">'+md(q.model)+'</div>'+(q.points&&q.points.length?'<ul>'+q.points.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>':'')+'</details>';
   return h+'</div>';
