@@ -1,4 +1,4 @@
-/*EKA 209*/
+/*EKA 226*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -332,9 +332,9 @@ function playbook(){ var tips=[
   return '<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">📘 Tutor playbook — 10 proven ways to raise marks</summary><div class="stack" style="gap:8px;margin-top:10px">'+tips.map(function(t){ return '<div><b>'+t[0]+'</b><div class="small">'+t[1]+'</div></div>'; }).join("")+'</div></details>'; }
 // 🗂️ admin home in sections: the same cards as before, grouped so the page is short; "All" shows everything like before
 var OV={sec:(function(){ try{ return localStorage.getItem("ek_ovsec")||"home"; }catch(e){ return "home"; } })(), load:{}};
-var OV_SECS=[["home","🏠 Home"],["students","👦 Students"],["parents","👨‍👩‍👧 Parents"],["learn","📚 Learning & books"],["money","💳 Money"],["settings","⚙️ Settings"],["all","☰ All"]];
-var OV_MAP={srwBox:"home students",bdBox:"home students",tcBox:"settings",bsBox:"home learn",wtBox:"home students", brBox:"settings", ibxBox:"home parents settings", vaBox:"settings", secBox:"home settings", bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", srqBox:"home", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
-function ovTabs(){ return '<div class="ov-tabs">'+OV_SECS.map(function(x){ return '<button class="chip'+(OV.sec===x[0]?' on':'')+'" data-ovs="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
+var OV_SECS=[["home","🏠 Home"],["students","👦 Students"],["parents","👨‍👩‍👧 Parents"],["learn","📚 Learning & books"],["money","💳 Money"],["settings","⚙️ Settings"],["health","🩺 Health"],["all","☰ All"]];   // 🩺 Health: owner only
+var OV_MAP={hlBox:"health",srwBox:"home students",bdBox:"home students",tcBox:"settings",bsBox:"home learn",wtBox:"home students", brBox:"settings", ibxBox:"home parents settings", vaBox:"settings", secBox:"home settings", bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", srqBox:"home", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
+function ovTabs(){ if(OV.sec==="health" && lsGet("ek_owner")==="0") OV.sec="home"; return '<div class="ov-tabs">'+OV_SECS.filter(function(x){ return x[0]!=="health" || lsGet("ek_owner")!=="0"; }).map(function(x){ return '<button class="chip'+(OV.sec===x[0]?' on':'')+'" data-ovs="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
 function ovLater(id, fn){ OV.load[id]=fn; }
 function ovApply(){ var sec=OV.sec;
   Object.keys(OV_MAP).forEach(function(id){ var e=$(id); if(!e) return; var on= sec==="all" || OV_MAP[id].split(" ").indexOf(sec)>=0; e.style.display= on? "" : "none";
@@ -367,6 +367,7 @@ function renderOverview(){
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="bdBox"><span class="spinner"></span></div>'; ovLater("bdBox", bdCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="ibxBox"><span class="spinner"></span></div>'; ovLater("ibxBox", ibxCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="secBox"><span class="spinner"></span></div>'; ovLater("secBox", secCard); }
+  if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="hlBox"><span class="spinner"></span></div>'; ovLater("hlBox", hlCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="brBox"><span class="spinner"></span></div>'; ovLater("brBox", brCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="vaBox"><span class="spinner"></span></div>'; ovLater("vaBox", vaCard); }
   h+='<div class="card" style="margin-top:14px" id="skBoxA"><span class="spinner"></span></div>'; ovLater("skBoxA", skAdminCard);
@@ -1205,6 +1206,40 @@ function ibxDraw(){ var b=$("ibxBox"); if(!b||!IBX) return; var d=IBX, c=d.cfg, 
 
 // 🔑 PIN & password security: forgot-PIN requests, every change, admin settings
 var SEC=null;
+// 🩺 System health (owner): busiest pages by database queries, errors, requests, AI spend, database size — every limit editable
+var HL={days:1, d:null, cfg:false};
+var HL_NAME={"/api/me":"🎒 Student app — home","/api/admin/student":"🛠️ Admin — student page","/api/parent/child":"👨‍👩‍👧 Parent — child page","/api/login":"🔑 Login","/api/register/info":"🌐 Website plans","/api/admin/overview":"🏠 Admin home","/api/chat":"🤖 Ekanthi Agent chat","/api/admin/bookset":"📚 Book sets","/api/admin/buddy":"🤝 Buddy","/api/achievements":"🏆 Achievements","/api/skills":"🧮 Skills"};
+function hlCard(){ var b=$("hlBox"); if(!b) return; api("/api/admin/health",{days:HL.days}).then(function(d){ HL.d=d; hlDraw(); }).catch(function(e){ b.innerHTML='<div class="small muted">🩺 Health could not load: '+esc(e.message)+'</div>'; }); }
+function hlDraw(){ var b=$("hlBox"), d=HL.d; if(!b||!d) return; var c=d.cfg;
+  var bar=function(v,max,warnAt){ var p=Math.min(100,Math.round(100*(v||0)/(max||1))), col=v>=max?"#d64545":(v>=warnAt?"#e0a100":"#2e9d5b"); return '<div class="bar" style="margin-top:4px"><div style="height:100%;width:'+p+'%;background:'+col+'"></div></div>'; };
+  var tile=function(t,big,sub,barH){ return '<div class="card" style="flex:1;min-width:140px;padding:10px;margin:0"><div class="small muted">'+t+'</div><b style="font-size:20px">'+big+'</b><div class="small muted">'+sub+'</div>'+(barH||'')+'</div>'; };
+  var h='<div class="row between" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">🩺 System health</h2><div class="row" style="gap:4px">'+
+    [[1,"Today"],[7,"7 days"]].map(function(x){ return '<button class="btn sm '+(HL.days===x[0]?'':'ghost')+'" data-hld="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'<button class="btn ghost sm" id="hlRe" title="Refresh">↻</button><button class="btn ghost sm" id="hlCfgB">⚙️</button></div></div>';
+  if(!c.on) h+='<div class="small muted" style="margin:6px 0">Health tracking is off. Turn it on in ⚙️.</div>';
+  h+= d.warn.length ? d.warn.map(function(w){ return '<div class="small" style="margin:6px 0;padding:8px 10px;border-radius:10px;background:'+(w.lvl==="red"?"#fde8e8":"#fff4d6")+'">'+(w.lvl==="red"?"🔴 ":"🟠 ")+esc(w.txt)+'</div>'; }).join("") : '<div class="small" style="margin:6px 0;padding:8px 10px;border-radius:10px;background:#e7f6ec">✅ All good — no page near the limits, no warnings.</div>';
+  h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0">'+
+    tile("Requests today", (d.todayReq||0).toLocaleString(), "limit "+Number(c.reqLimit).toLocaleString()+" a day", bar(d.todayReq, c.reqLimit, c.reqLimit*0.7))+
+    tile("Server errors", d.err, HL.days>1?"last 7 days":"today", d.err? '<div class="small" style="color:#d64545">see list below</div>':'')+
+    tile("AI this month", "$"+d.ai.spent, d.ai.budget>0? "budget $"+d.ai.budget : "no budget set", d.ai.budget>0? bar(d.ai.spent, d.ai.budget, d.ai.budget*c.aiWarnPct/100):'')+
+    tile("Database", d.dbMb===null?"—":d.dbMb+" MB", "limit "+c.dbLimitMb+" MB", d.dbMb===null?'':bar(d.dbMb, c.dbLimitMb, c.dbLimitMb*c.dbWarnPct/100))+'</div>';
+  if(d.pages.length){ h+='<div class="small muted" style="margin-top:6px">Busiest pages — database queries per opening (limit <b>'+c.qLimit+'</b> on the '+(c.plan==="paid"?"Paid":"Free")+' plan)</div><div class="scroll"><table><thead><tr><th>Page</th><th>Opened</th><th>Avg</th><th>Most</th><th>Avg time</th></tr></thead><tbody>'+
+    d.pages.slice(0,8).map(function(p){ var col=p.qMax>=c.qLimit?"#d64545":(p.qMax>=c.qWarn?"#e0a100":"inherit"); return '<tr><td>'+(HL_NAME[p.path]? HL_NAME[p.path]+' <span class="small muted">'+esc(p.path)+'</span>' : esc(p.path))+(p.err?' <span class="pill bad">'+p.err+' err</span>':'')+'</td><td>'+p.n+'</td><td>'+p.qAvg+'</td><td style="color:'+col+';font-weight:600">'+p.qMax+(p.over?' ⚠️':'')+'</td><td>'+p.msAvg+' ms</td></tr>'; }).join("")+'</tbody></table></div>'; }
+  else h+='<div class="small muted" style="margin-top:6px">No numbers yet — they appear a few minutes after people use the app.</div>';
+  if(d.errs.length) h+='<details style="margin-top:8px"'+(d.err?' open':'')+'><summary class="small"><b>Latest errors ('+d.errs.length+')</b></summary>'+d.errs.slice(0,8).map(function(e){ return '<div class="small" style="padding:4px 0;border-bottom:1px solid var(--line)">'+fmtDT(e.at)+' · <b>'+esc(e.path)+'</b> · '+e.st+' <span class="muted">'+esc(e.msg||"")+'</span></div>'; }).join("")+'</details>';
+  h+='<div class="small muted" style="margin-top:6px">Numbers are collected by the server every '+c.flushMin+' min'+(d.since?' · since '+fmtDT(d.since):'')+'. Cloudflare dashboard shows the exact daily totals.</div>';
+  if(HL.cfg){ var num=function(id,v,lb,w){ return '<label class="small" style="display:inline-flex;gap:4px;align-items:center;margin:3px 10px 3px 0">'+lb+' <input type="number" id="'+id+'" value="'+v+'" style="width:'+(w||70)+'px"></label>'; }, ck=function(id,on,lb){ return '<label class="small" style="display:inline-flex;gap:4px;align-items:center;margin-right:10px"><input type="checkbox" id="'+id+'" style="width:auto"'+(on?' checked':'')+'> '+lb+'</label>'; };
+    h+='<div class="card" style="margin:10px 0 0;padding:10px;background:var(--bg2,#f7f7f4)"><b>⚙️ Health settings</b><div style="margin:6px 0">'+ck("hlOn",c.on,"Track health")+ck("hlPush",c.push,"Notify me (1 a day) when a page goes over the limit or errors pile up")+'</div>'+
+      '<div class="small" style="margin:4px 0">Cloudflare plan: <select id="hlPlan" style="width:auto"><option value="free"'+(c.plan==="free"?' selected':'')+'>Free (50 queries, 500 MB, 100k requests)</option><option value="paid"'+(c.plan==="paid"?' selected':'')+'>Workers Paid (1000 queries, 10 GB, 10M requests)</option></select> <span class="muted">— choosing a plan fills the limits below</span></div>'+
+      num("hlQW",c.qWarn,"Warn at queries")+num("hlQL",c.qLimit,"Query limit")+num("hlEW",c.errWarn,"Warn at errors")+num("hlAW",c.aiWarnPct,"AI warn %")+num("hlDW",c.dbWarnPct,"DB warn %")+num("hlDL",c.dbLimitMb,"DB limit MB",80)+num("hlRL",c.reqLimit,"Requests a day",100)+num("hlFM",c.flushMin,"Collect every (min)")+
+      '<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" id="hlSave">Save</button><button class="btn ghost sm" id="hlDef">Reset to defaults</button></div></div>'; }
+  b.innerHTML=h;
+  b.querySelectorAll("[data-hld]").forEach(function(x){ x.onclick=function(){ HL.days=Number(x.dataset.hld); hlCard(); }; });
+  $("hlRe").onclick=hlCard; $("hlCfgB").onclick=function(){ HL.cfg=!HL.cfg; hlDraw(); };
+  if(HL.cfg){ $("hlPlan").onchange=function(){ var P=d.plans[$("hlPlan").value]; if(P){ $("hlQL").value=P.qLimit; $("hlDL").value=P.dbLimitMb; $("hlRL").value=P.reqLimit; $("hlQW").value=Math.round(P.qLimit*0.8); } };
+    var sv=function(o){ api("/api/admin/health",{days:HL.days, save:o}).then(function(r){ HL.d=r; HL.cfg=false; hlDraw(); toast("🩺 Health settings saved"); }).catch(function(e){ toast(e.message); }); };
+    $("hlSave").onclick=function(){ sv({on:$("hlOn").checked, push:$("hlPush").checked, plan:$("hlPlan").value, qWarn:$("hlQW").value, qLimit:$("hlQL").value, errWarn:$("hlEW").value, aiWarnPct:$("hlAW").value, dbWarnPct:$("hlDW").value, dbLimitMb:$("hlDL").value, reqLimit:$("hlRL").value, flushMin:$("hlFM").value}); };
+    $("hlDef").onclick=function(){ if(confirm("Reset health settings to the defaults (Free plan)?")) sv({on:true, push:true, plan:"free", qWarn:40, qLimit:50, errWarn:5, aiWarnPct:80, dbWarnPct:70, dbLimitMb:500, reqLimit:100000, flushMin:5}); }; }
+}
 function secCard(){ api("/api/admin/security").then(function(d){ SEC=d; secDraw(); }).catch(function(e){ var b=$("secBox"); if(b) b.innerHTML='<div class="muted small">Security could not load: '+esc(e.message)+'</div>'; }); }
 function secDraw(){ var b=$("secBox"); if(!b||!SEC) return; var c=SEC.cfg, K={changed:"🔑 Changed own",change_fail:"⚠️ Wrong old PIN",parent_reset:"👨‍👩‍👧 Parent set child's PIN",forgot:"📨 Forgot request",forgot_unknown:"❓ Forgot — unknown username",forgot_flood:"🚨 Many forgot requests",admin_set:"🛠️ You set",staff_set:"👩‍🏫 Tutor set"}, R={student:"🎒",parent:"👨‍👩‍👧",tutor:"👩‍🏫"};
   var ck=function(id,on,lb){ return '<label class="small" style="display:inline-flex;gap:4px;align-items:center;margin-right:10px"><input type="checkbox" id="'+id+'" style="width:auto"'+(on?' checked':'')+'> '+lb+'</label>'; };
