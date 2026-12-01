@@ -3873,7 +3873,8 @@ document.addEventListener("click",function(e){ var b=e.target.closest("[data-del
 // ----- 📝 PYQ & Question Bank: real past papers (with year), most repeated, full timed papers + ⭐ board-style (AI) -----
 var QB={tab:null, home:null, homeErr:null, subject:null, chapter:null, list:null, listKey:"", open:{}, res:{}};
 function qbTabs(){ var H=QB.home, c=H&&H.cfg||{}, t=[];
-  if(H){ if(c.chapter) t.push(["pyq","📝 PYQ"]); if(c.repeated) t.push(["rep","🔁 Most repeated"]); if(c.papers) t.push(["paper","⏱️ Full papers"]); }
+  var any=H&&(H.chapters.length||H.papers.length);   // no published past paper for this class yet → only ⭐ Board-style (no empty screens)
+  if(H&&any){ if(c.chapter) t.push(["pyq","📝 PYQ"]); if(c.repeated) t.push(["rep","🔁 Most repeated"]); if(c.papers) t.push(["paper","⏱️ Full papers"]); }
   if(!H || c.boardStyle!==false) t.push(["ai","⭐ Board-style"]);
   if(t.length<2) return '';
   return '<div class="chips" style="margin:10px 0 0">'+t.map(function(x){ return '<button class="chip'+(QB.tab===x[0]?' on':'')+'" data-qbt="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
@@ -3882,6 +3883,7 @@ function renderQB(){
     api("/api/pyq").then(function(d){ QB.home=d; renderQB(); }).catch(function(e){ QB.homeErr=e.message||"x"; QB.home=null; QB.tab="ai"; renderQB(); }); return; }
   var H=QB.home, c=H?H.cfg:{};
   if(!QB.tab) QB.tab= H&&c.chapter&&H.chapters.length? "pyq" : H&&c.papers&&H.papers.length? "paper" : "ai";
+  if(H && !H.chapters.length && !H.papers.length) QB.tab="ai";
   if(QB.tab==="ai" || !H) return renderImp();
   var h=segHtml()+qbTabs(), subs=S.subjects;
   if(!QB.subject && subs[0]) QB.subject=subs[0].id;

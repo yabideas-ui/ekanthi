@@ -1265,7 +1265,7 @@ function pqSheet(){ var R=PQ.P; if(!R) return; var P=R.paper, qs=R.qs, live=P.st
   var w=ekSheet(h, "pqSheetW");
   var reload=function(r){ if(r && r.paper){ PQ.P=r; } pqSheet(); pqCard(); }, fail=function(e){ toast(e.message); };
   $("pqEd").onclick=function(){ pqPaperSheet(P); };
-  if($("pqPub")) $("pqPub").onclick=function(){ if(!confirm("Publish "+P.exam+" "+P.year+" for students?")) return; api("/api/admin/pyq/publish",{id:P.id, live:true}).then(function(r){ toast("✅ Live for students"); reload(r); }).catch(fail); };
+  if($("pqPub")) $("pqPub").onclick=function(){ var noCh=qs.filter(function(q){ return q.status==="on" && !q.chapter_id; }).length; if(!confirm("Publish "+P.exam+" "+P.year+" for students?"+(noCh?"\n\n⚠️ "+noCh+" question(s) have no chapter — they show only in the full paper, not in chapter-wise PYQ. Fix them with ✏️ first if you can.":""))) return; api("/api/admin/pyq/publish",{id:P.id, live:true}).then(function(r){ toast("✅ Live for students"); reload(r); }).catch(fail); };
   if($("pqUnpub")) $("pqUnpub").onclick=function(){ api("/api/admin/pyq/publish",{id:P.id, live:false}).then(function(r){ toast("⏸ Hidden from students"); reload(r); }).catch(fail); };
   if($("pqDel")) $("pqDel").onclick=function(){ if(!confirm("Delete this paper and all its questions? This can't be undone.")) return; api("/api/admin/pyq/delete",{id:P.id}).then(function(){ w.remove(); toast("Deleted"); pqCard(); }).catch(fail); };
   if($("pqRead")) $("pqRead").onclick=function(){ var bt=this, imgs=photoStore["pqAdm"]||[], txt=$("pqTxt").value.trim(), f=$("pqPdf").files[0];
