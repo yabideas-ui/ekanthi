@@ -1,4 +1,4 @@
-/*EKA 229*/
+/*EKA 230*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -1553,13 +1553,14 @@ function bkRulesA(){ var d=BKA.d, c=JSON.parse(JSON.stringify(d.cfg)), w=ekSheet
     '<label class="row" style="gap:8px;margin:12px 0"><input type="checkbox" id="brPP"'+(c.parentPick?' checked':'')+'> Parents can arrange the shelf (pick order, hide books)</label>'+
     '<div class="small" style="font-weight:700;margin-top:4px">⏱️ Minutes a day for each book (default — each book can change it)</div><div class="row" style="gap:8px;margin:6px 0;flex-wrap:wrap">'+[["brLS","limS","👦 School students"],["brLA","limA","🎓 18+ students (PSC / Railway)"],["brLP","limP","👨‍👩‍👧 Parents"],["brLT","limT","👩‍🏫 Tutors"]].map(function(x){ return '<label style="flex:1;min-width:130px"><div class="small">'+x[2]+'</div><input class="input" type="number" min="0" max="240" id="'+x[0]+'" value="'+(c[x[1]]||0)+'"></label>'; }).join("")+'</div><div class="small muted" style="margin-bottom:10px">0 = no limit. When the minutes are used, the book closes for that day and opens again tomorrow where they stopped.</div>'+
     '<label class="row" style="gap:8px;margin:0 0 8px"><input type="checkbox" id="brRV"'+(c.reviews!==false?' checked':'')+'> ⭐ Readers can rate and review a book after finishing it</label>'+
+    '<label class="row" style="gap:8px;margin:0 0 8px"><input type="checkbox" id="brSR"'+(c.staffRev!==false?' checked':'')+'> 👩‍🏫 Owner and tutors can rate and give feedback on any book they read</label>'+
     '<label class="row" style="gap:8px;margin:0 0 12px"><input type="checkbox" id="brTG"'+(c.tutorGive?' checked':'')+'> 👩‍🏫 All tutors can give books to their students (✅ on requests, 👥, 👤 Give)</label>'+
     '<div class="small muted">🎁 To open books for one student outside these rules, give a “📚 Story books” reward in Rewards (the number = extra books that day).</div>'+
     '<button class="btn block" id="brSave" style="margin-top:12px">Save rules</button><button class="btn ghost block" data-x style="margin-top:8px">Cancel</button>';
   bkPickWire(w);
   w.querySelectorAll("[data-who]").forEach(function(x){ x.onclick=function(){ c.who=x.dataset.who; w.querySelectorAll("[data-who]").forEach(function(y){ y.classList.toggle("on",y===x); }); $("brPickW").classList.toggle("hidden", c.who!=="picked"); }; });
   w.querySelectorAll("[data-dow]").forEach(function(x){ x.onclick=function(){ var i=+x.dataset.dow, k=c.days.indexOf(i); if(k>=0) c.days.splice(k,1); else c.days.push(i); x.classList.toggle("on", k<0); }; });
-  $("brSave").onclick=function(){ c.on=$("brOn").checked; c.picked=bkPicked("brPick"); c.blocked=bkPicked("brBlock"); c.from=$("brFrom").value||"06:00"; c.to=$("brTo").value||"21:30"; c.perDay=+$("brPer").value||0; c.mins=+$("brMin").value||0; c.parentPick=$("brPP").checked; c.tutorGive=$("brTG").checked; c.reviews=$("brRV").checked; c.limS=+$("brLS").value||0; c.limA=+$("brLA").value||0; c.limP=+$("brLP").value||0; c.limT=+$("brLT").value||0; c.days.sort();
+  $("brSave").onclick=function(){ c.on=$("brOn").checked; c.picked=bkPicked("brPick"); c.blocked=bkPicked("brBlock"); c.from=$("brFrom").value||"06:00"; c.to=$("brTo").value||"21:30"; c.perDay=+$("brPer").value||0; c.mins=+$("brMin").value||0; c.parentPick=$("brPP").checked; c.tutorGive=$("brTG").checked; c.reviews=$("brRV").checked; c.staffRev=$("brSR").checked; c.limS=+$("brLS").value||0; c.limA=+$("brLA").value||0; c.limP=+$("brLP").value||0; c.limT=+$("brLT").value||0; c.days.sort();
     if(c.who==="picked"&&!c.picked.length) return toast("Pick at least one student");
     if(!c.days.length) return toast("Choose at least one day");
     api("/api/admin/books/cfg",{cfg:c}).then(function(){ w.remove(); toast("✅ Book rules saved"); bkCardA(); }).catch(function(e){ toast(e.message); }); }; }
