@@ -49,8 +49,9 @@ self.addEventListener("push", function (e) {
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || "/";
+  // 🔔 the open app is told to show what came (the notifications list); a new window opens with ?note=1 for the same
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
-    for (var i = 0; i < list.length; i++) { if ("focus" in list[i]) return list[i].focus(); }
-    return self.clients.openWindow(url);
+    for (var i = 0; i < list.length; i++) { if ("focus" in list[i]) { try { list[i].postMessage({ type: "ekanthi-note", url: url }); } catch (x) {} return list[i].focus(); } }
+    return self.clients.openWindow(url + (url.indexOf("?") >= 0 ? "&" : "?") + "note=1");
   }));
 });
