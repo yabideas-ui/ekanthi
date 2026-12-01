@@ -1,4 +1,4 @@
-/*EKA 227*/
+/*EKA 228*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -333,7 +333,7 @@ function playbook(){ var tips=[
 // 🗂️ admin home in sections: the same cards as before, grouped so the page is short; "All" shows everything like before
 var OV={sec:(function(){ try{ return localStorage.getItem("ek_ovsec")||"home"; }catch(e){ return "home"; } })(), load:{}};
 var OV_SECS=[["home","🏠 Home"],["students","👦 Students"],["parents","👨‍👩‍👧 Parents"],["learn","📚 Learning & books"],["money","💳 Money"],["settings","⚙️ Settings"],["health","🩺 Health"],["all","☰ All"]];   // 🩺 Health: owner only
-var OV_MAP={hlBox:"health",pqBox:"learn",smpBox:"settings",srwBox:"home students",bdBox:"home students",tcBox:"settings",bsBox:"home learn",wtBox:"home students", brBox:"settings", ibxBox:"home parents settings", vaBox:"settings", secBox:"health", bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", srqBox:"home", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
+var OV_MAP={hlBox:"health",pqBox:"learn",smpBox:"settings",funBox:"settings",srwBox:"home students",bdBox:"home students",tcBox:"settings",bsBox:"home learn",wtBox:"home students", brBox:"settings", ibxBox:"home parents settings", vaBox:"settings", secBox:"health", bkAskTop:"home learn", tdBox:"home", coachBoard:"home students", stuCard:"home students", usBox:"students", lkBox2:"students", devBox:"students", paBox:"parents", bkBoxA:"learn", skBoxA:"learn", gfBoxA:"learn", rwBox:"learn", lbBox:"learn students", rgBox:"money", pyBox:"money", plBox:"money", spBox:"money", srqBox:"home", shBox:"money", sfBox:"settings", holBox:"settings", lgBox:"settings", slBoxA:"students settings", aiBoxA:"settings learn", dyBoxA:"home", dyCfgA:"settings", auBoxA:"learn"};
 function ovTabs(){ if(OV.sec==="health" && lsGet("ek_owner")==="0") OV.sec="home"; return '<div class="ov-tabs">'+OV_SECS.filter(function(x){ return x[0]!=="health" || lsGet("ek_owner")!=="0"; }).map(function(x){ return '<button class="chip'+(OV.sec===x[0]?' on':'')+'" data-ovs="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
 function ovLater(id, fn){ OV.load[id]=fn; }
 function ovApply(){ var sec=OV.sec;
@@ -370,6 +370,7 @@ function renderOverview(){
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="secBox"><span class="spinner"></span></div>'; ovLater("secBox", secCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="hlBox"><span class="spinner"></span></div>'; ovLater("hlBox", hlCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="smpBox"><span class="spinner"></span></div>'; ovLater("smpBox", smpCard); }
+  if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="funBox"><span class="spinner"></span></div>'; ovLater("funBox", funAdmCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="brBox"><span class="spinner"></span></div>'; ovLater("brBox", brCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="vaBox"><span class="spinner"></span></div>'; ovLater("vaBox", vaCard); }
   h+='<div class="card" style="margin-top:14px" id="skBoxA"><span class="spinner"></span></div>'; ovLater("skBoxA", skAdminCard);
@@ -1323,6 +1324,17 @@ function smpCard(){ api("/api/admin/simple",{}).then(function(d){ var b=$("smpBo
       '<button class="btn sm" id="smSave" style="margin-top:6px">Save</button>';
     $("smSave").onclick=function(){ api("/api/admin/simple",{save:{on:$("smOn").checked, maxGrade:Number($("smMax").value)||5, big:$("smBig").checked, tour:$("smTour").checked, canOff:$("smOff").checked, hide:{progress:$("smHp").checked, assist:$("smHa").checked, study:$("smHs").checked, skills:$("smHk").checked}}}).then(function(){ toast("👶 Simple mode saved"); }).catch(function(e){ toast(e.message); }); };
   }).catch(function(e){ var b=$("smpBox"); if(b) b.innerHTML='<div class="small muted">Simple mode could not load: '+esc(e.message)+'</div>'; }); }
+// 🎮 Fun Zone settings (owner): on/off, tree, sticker sets, tree sizes (study days in a month)
+function funAdmCard(){ api("/api/admin/fun",{}).then(function(d){ var b=$("funBox"); if(!b) return; var c=d.cfg, ck=function(id,on,lb){ return '<label class="small" style="display:inline-flex;gap:4px;align-items:center;margin:3px 12px 3px 0"><input type="checkbox" id="'+id+'" style="width:auto"'+(on?' checked':'')+'> '+lb+'</label>'; };
+    b.innerHTML='<h2 style="margin:0">🎮 Fun Zone (in Skills)</h2><div class="small muted" style="margin:4px 0 8px">Everything is earned only by studying — no XP, no random boxes, nothing is ever taken away. A day off never makes anything sad.</div>'+
+      '<div>'+ck("fzOn",c.on,"Fun Zone on")+ck("fzTree",c.tree,"🌳 My tree & 🏞️ garden")+ck("fzSt",c.stickers,"🎨 Sticker album")+'</div>'+
+      '<div>'+ck("fzUn",c.unlock,"📚 Opens only after today's study (a quiz, check-in, practice…)")+'</div>'+
+      '<table style="margin-top:4px"><thead><tr><th>Plan</th><th>Visits a day</th><th>Minutes each</th></tr></thead><tbody>'+(c.planNames||[]).map(function(x){ var P=c.plans[x.k]||{}; return '<tr><td>'+esc(x.name)+'</td><td><input type="number" data-fzo="'+x.k+'" value="'+(P.opens||0)+'" min="0" max="20" style="width:64px"></td><td><input type="number" data-fzm="'+x.k+'" value="'+(P.mins||3)+'" min="1" max="30" style="width:64px"></td></tr>'; }).join("")+'</tbody></table>'+
+'<div class="small" style="margin-top:6px"><b>Tree sizes</b> — study days in the month for 🌱 / 🌿 / 🪴 / 🌳 / 🌳🥭: '+c.stages.map(function(n,i){ return '<input type="number" data-fzs="'+i+'" value="'+n+'" min="1" max="31" style="width:56px">'; }).join(" ")+'</div>'+
+      '<div class="small" style="margin-top:6px"><b>Sticker sets</b><br>'+d.sets.map(function(x){ return ck("fzSet_"+x.id, c.sets.indexOf(x.id)>=0, x.e+' '+esc(x.name)+' <span class="muted">('+esc(x.how)+': '+x.need.join(", ")+')</span>'); }).join("<br>")+'</div>'+
+      '<button class="btn sm" id="fzSave" style="margin-top:6px">Save</button>';
+    $("fzSave").onclick=function(){ api("/api/admin/fun",{save:{on:$("fzOn").checked, tree:$("fzTree").checked, stickers:$("fzSt").checked, unlock:$("fzUn").checked, plans:(function(){ var o={}; (c.planNames||[]).forEach(function(x){ o[x.k]={opens:Number(b.querySelector('[data-fzo="'+x.k+'"]').value)||0, mins:Number(b.querySelector('[data-fzm="'+x.k+'"]').value)||3}; }); return o; })(), stages:[].slice.call(b.querySelectorAll("[data-fzs]")).map(function(x){ return Number(x.value)||1; }), sets:d.sets.filter(function(x){ return $("fzSet_"+x.id).checked; }).map(function(x){ return x.id; })}}).then(function(){ toast("🎮 Fun Zone saved"); funAdmCard(); }).catch(function(e){ toast(e.message); }); };
+  }).catch(function(e){ var b=$("funBox"); if(b) b.innerHTML='<div class="small muted">Fun Zone could not load: '+esc(e.message)+'</div>'; }); }
 // 🩺 System health (owner): busiest pages by database queries, errors, requests, AI spend, database size — every limit editable
 var HL={days:1, d:null, cfg:false};
 var HL_NAME={"/api/me":"🎒 Student app — home","/api/admin/student":"🛠️ Admin — student page","/api/parent/child":"👨‍👩‍👧 Parent — child page","/api/login":"🔑 Login","/api/register/info":"🌐 Website plans","/api/admin/overview":"🏠 Admin home","/api/chat":"🤖 Ekanthi Agent chat","/api/admin/bookset":"📚 Book sets","/api/admin/buddy":"🤝 Buddy","/api/achievements":"🏆 Achievements","/api/skills":"🧮 Skills"};
