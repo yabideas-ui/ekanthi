@@ -1175,7 +1175,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 234; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 235; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -2634,7 +2634,7 @@ var UX=null, UXB=false;
 // ----- 🔔 Notifications inbox: tapping a phone notification opens the app and shows what came (a top bar, never a pop-up) -----
 var NOTE={at:0};
 function notesCheck(open){ if(VA || !token || !(role==="student"||role==="parent"||role==="tutor")) return; if(!open && Date.now()-NOTE.at<20000) return; NOTE.at=Date.now();
-  api("/api/u/notes",{}).then(function(d){ NOTE.d=d; if(open && d.notes.length) return notesSheet(); var nu=d.notes.filter(function(x){ return !x.seen; })[0]; if(nu && nu.id!==NOTE.shown){ NOTE.shown=nu.id; notesBar(); } }).catch(function(){}); }
+  api("/api/u/notes",{}).then(function(d){ NOTE.d=d; if(open && d.notes.length) return notesSheet(); if(role==="tutor"&&typeof ibBadge==="function") ibBadge(); var nu=d.notes.filter(function(x){ return !x.seen; })[0]; if(nu && nu.id!==NOTE.shown){ NOTE.shown=nu.id; notesBar(); } }).catch(function(){}); }
 function notesBar(){ var d=NOTE.d, n=d&&d.notes.filter(function(x){ return !x.seen; }); if(!n||!n.length) return; var b=$("noteBar"); if(!b){ b=document.createElement("div"); b.id="noteBar"; document.body.appendChild(b); }
   b.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:250;background:#fff;border:1px solid var(--line);border-left:5px solid #f2b632;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;max-width:560px;margin:0 auto";
   b.innerHTML='<div class="row between" style="gap:8px;align-items:flex-start"><div style="cursor:pointer;flex:1" id="noteOpen"><div class="small muted">🔔 '+(n.length>1? n.length+' '+tr("പുതിയ അറിയിപ്പുകൾ","नई सूचनाएँ","new notifications") : tr("പുതിയ അറിയിപ്പ്","नई सूचना","New notification"))+'</div><b>'+esc(n[0].title)+'</b><div class="small" style="margin-top:2px">'+esc(n[0].body||"")+'</div>'+(n.length>1?'<div class="small" style="margin-top:4px;color:var(--brand2,#1e4fa3)">'+tr("എല്ലാം കാണൂ ›","सब देखें ›","See all ›")+'</div>':'')+'</div><button class="btn ghost sm" id="noteX" aria-label="Close">✕</button></div>';
@@ -4507,13 +4507,14 @@ function parentLoad(){ if(parentLoad_P) return parentLoad_P;
     startParent=X.startParent;
   }).catch(function(e){ parentLoad_P=null; throw e; }); return parentLoad_P; }
 // 🧩 admin.js is loaded only when needed (keeps the student app small)
-var bkLibA, ibClose, ibPanel, loading, pc, sc, srqCard, startTutor, tGo, tcOpen, tm;
+var bkLibA, ibBadge, ibClose, ibPanel, loading, pc, sc, srqCard, startTutor, tGo, tcOpen, tm;
 var adminLoad_P=null;
 function adminLoad(){ if(adminLoad_P) return adminLoad_P;
   adminLoad_P=fetch("/admin.js?v="+APP_VERSION, {cache:"no-cache"}).then(function(r){ if(!r.ok) throw new Error("admin.js "+r.status); return r.text(); }).then(function(t){
     var m=t.match(/^\/\*EKA (\d+)\*\//); if(!m || +m[1]!==APP_VERSION){ try{ if(!sessionStorage.getItem("ek_rl_admin.js")){ sessionStorage.setItem("ek_rl_admin.js","1"); location.reload(); return new Promise(function(){}); } }catch(e){} }
     var X=eval(t);
     bkLibA=X.bkLibA;
+    ibBadge=X.ibBadge;
     ibClose=X.ibClose;
     ibPanel=X.ibPanel;
     loading=X.loading;
