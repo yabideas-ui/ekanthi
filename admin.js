@@ -1,4 +1,4 @@
-/*EKA 233*/
+/*EKA 234*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -2347,11 +2347,12 @@ function ibOpen(x){ var p=$("ibPanel"); if(p) p.remove();
   if(x.kind==="reaction" && x.mid){ tGo("messages"); setTimeout(function(){ openMsgDetail(x.mid); }, 400); return; }
   var tab={"break":"track",breakback:"track",testleave:"track",autosubmit:"track",report:"track",mock:"mocks",quiz:"quizzes",practice:"quizzes",imp:"study",checkin:"activity",chat:"chats",integrity:"track",screenshot:"track",paste:"track",homework:"tests"}[x.kind]||"dash";
   T.newCreds=null; T.dTab=tab; tGo("detail", x.sid); }
-function ibPanel(){ var p=$("ibPanel"); if(p){ p.remove(); return; }
+function ibClose(){ var p=$("ibPanel"); if(p) p.remove(); if(history.state&&history.state.ib){ try{ history.back(); }catch(e){} } }
+function ibPanel(){ var p=$("ibPanel"); if(p){ ibClose(); return; } try{ history.pushState({ib:1},""); }catch(e){}
   p=document.createElement("div"); p.id="ibPanel"; var seen=ibSeen();
-  p.innerHTML='<div class="row between" style="padding:4px 8px 8px"><b>🔔 From students (last 3 days)</b><button class="btn ghost sm" data-x>✕</button></div><div style="padding:0 8px">'+notesLink()+'</div>'+(pushSupported()? '<div style="padding:0 8px 8px"><button class="btn sm" id="tPushBtn">'+(Notification.permission==="granted"&&lsGet("ek_tpush")?'✅ Phone alerts on (tap to test)':'📱 Turn on phone alerts')+'</button> <span class="small muted">Help requests &amp; test alerts on your phone, even when this page is closed.</span></div>' : '')+(IB.items.length? IB.items.map(function(x,i){ return '<div class="ib-row'+(x.at>seen?' new':'')+'" data-i="'+i+'"><div class="ib-ic">'+(IB_IC[x.kind]||"•")+'</div><div style="flex:1;min-width:0">'+ibLine(x)+'<div class="small muted">'+fmtDT(x.at)+'</div></div></div>'; }).join("") : '<div class="muted" style="padding:10px">Nothing yet.</div>');
+  p.innerHTML='<div class="ib-head"><div class="row between" style="padding:4px 8px 8px"><b>🔔 From students (last 3 days)</b><button class="btn ghost sm" data-x style="min-width:44px;min-height:40px;font-size:17px">✕</button></div><div style="padding:0 8px">'+notesLink()+'</div></div>'+(pushSupported()? '<div style="padding:0 8px 8px"><button class="btn sm" id="tPushBtn">'+(Notification.permission==="granted"&&lsGet("ek_tpush")?'✅ Phone alerts on (tap to test)':'📱 Turn on phone alerts')+'</button> <span class="small muted">Help requests &amp; test alerts on your phone, even when this page is closed.</span></div>' : '')+(IB.items.length? IB.items.map(function(x,i){ return '<div class="ib-row'+(x.at>seen?' new':'')+'" data-i="'+i+'"><div class="ib-ic">'+(IB_IC[x.kind]||"•")+'</div><div style="flex:1;min-width:0">'+ibLine(x)+'<div class="small muted">'+fmtDT(x.at)+'</div></div></div>'; }).join("") : '<div class="muted" style="padding:10px">Nothing yet.</div>');
   document.body.appendChild(p);
-  p.addEventListener("click", function(e){ if(e.target.closest("[data-x]")){ p.remove(); return; } if(e.target.closest("#tPushBtn")){ tutorPushOn(e.target.closest("#tPushBtn")); return; } var r=e.target.closest("[data-i]"); if(r) ibOpen(IB.items[Number(r.dataset.i)]); });
+  p.addEventListener("click", function(e){ if(e.target.closest("[data-x]")){ ibClose(); return; } if(e.target.closest("#tPushBtn")){ tutorPushOn(e.target.closest("#tPushBtn")); return; } var r=e.target.closest("[data-i]"); if(r) ibOpen(IB.items[Number(r.dataset.i)]); });
   IB.seen=new Date().toISOString(); lsSet("ek_inbox_seen", IB.seen); ibBadge(); }
 function ibPoll(){ if(role!=="tutor"||!token||document.hidden) return;
   var since=IB.since||new Date(Date.now()-3*86400000).toISOString();
@@ -2888,4 +2889,4 @@ function startTutor(){ setTimeout(function(){ tHead(); if(!WX.at || Date.now()-W
   if(!isStandalone && !$("tInstall")){ var lo=document.querySelector("#tutor .t-head .btn.ghost"); if(lo){ var bi=document.createElement("button"); bi.id="tInstall"; bi.className="btn ghost sm"; bi.style.marginRight="8px"; bi.textContent="📲 Install app"; bi.onclick=function(){ showSetup(null,true); }; lo.parentNode.insertBefore(bi, lo); } } }
 
 
-;({bkLibA:bkLibA, ibPanel:ibPanel, loading:loading, pc:pc, sc:sc, srqCard:srqCard, startTutor:startTutor, tGo:tGo, tcOpen:tcOpen, tm:tm})
+;({bkLibA:bkLibA, ibClose:ibClose, ibPanel:ibPanel, loading:loading, pc:pc, sc:sc, srqCard:srqCard, startTutor:startTutor, tGo:tGo, tcOpen:tcOpen, tm:tm})
