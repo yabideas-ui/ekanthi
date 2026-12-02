@@ -1080,7 +1080,7 @@ body.simple #student .seg button{font-size:15px;padding:10px 4px}
   <div class="s-head" id="pHead">
     <div class="row between">
       <div><div class="hi" id="pHi">Hello!</div><div class="sub" id="pSub"></div></div>
-      <div class="row" style="gap:6px"><button class="icon" id="pLang">മലയാളം</button><button class="icon hidden" id="pOut">Logout</button><button class="icon" id="pMenuBtn" aria-label="Menu">⋯</button></div>
+      <div class="row" style="gap:6px"><button class="icon" id="pBell" data-notesall title="Notifications">🔔</button><button class="icon" id="pLang">മലയാളം</button><button class="icon hidden" id="pOut">Logout</button><button class="icon" id="pMenuBtn" aria-label="Menu">⋯</button></div>
     </div>
     <div class="s-chips" id="pChips"></div>
   </div>
@@ -1174,7 +1174,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 231; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 233; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$|cyberkalari\.com$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";   // works on the old and the new domain
@@ -1835,7 +1835,7 @@ function renderAppCard(){
 function canInstall(){ return !isStandalone; }
 function appNotesOn(){ try{ return !!(window.EkanthiApp && EkanthiApp.notificationsAllowed && EkanthiApp.notificationsAllowed()); }catch(e){ return false; } }
 function appRegister(){ try{ if(!IN_APP || !window.EkanthiApp || !EkanthiApp.deviceKey || !token) return; api(role==="student"?"/api/app/register":role==="parent"?"/api/parent/app/register":"/api/admin/app/register",{key:EkanthiApp.deviceKey()}).catch(function(){}); }catch(e){} }
-window.ekNotes=function(on){ var b=$("suPush"); if(b && on){ var m=b.closest(".modal"); if(m && m.__paint) m.__paint(); } renderAppCard && renderAppCard(); };
+window.ekNotes=function(on){ try{ NOTE.at=0; setTimeout(function(){ notesCheck(false); }, 900); }catch(e){} var b=$("suPush"); if(b && on){ var m=b.closest(".modal"); if(m && m.__paint) m.__paint(); } renderAppCard && renderAppCard(); };
 function needPush(){ if(IN_APP) return (role==="student"||role==="tutor") && !appNotesOn(); return role==="student" && pushSupported() && Notification.permission==="default" && !(isIOS && !isStandalone); }
 // Android phones get the real Ekanthi app (APK on our website: screenshots blocked, phone notifications)
 var APK_URL="https://raw.githubusercontent.com/yabideas-ui/ekanthi/main/ekanthi.apk";   // straight from GitHub: a phone's cached Ekanthi page can never get in the way of the download
@@ -2639,10 +2639,15 @@ function notesBar(){ var d=NOTE.d, n=d&&d.notes.filter(function(x){ return !x.se
   b.innerHTML='<div class="row between" style="gap:8px;align-items:flex-start"><div style="cursor:pointer;flex:1" id="noteOpen"><div class="small muted">🔔 '+(n.length>1? n.length+' '+tr("പുതിയ അറിയിപ്പുകൾ","नई सूचनाएँ","new notifications") : tr("പുതിയ അറിയിപ്പ്","नई सूचना","New notification"))+'</div><b>'+esc(n[0].title)+'</b><div class="small" style="margin-top:2px">'+esc(n[0].body||"")+'</div>'+(n.length>1?'<div class="small" style="margin-top:4px;color:var(--brand2,#1e4fa3)">'+tr("എല്ലാം കാണൂ ›","सब देखें ›","See all ›")+'</div>':'')+'</div><button class="btn ghost sm" id="noteX" aria-label="Close">✕</button></div>';
   $("noteOpen").onclick=function(){ b.remove(); notesSheet(); };
   $("noteX").onclick=function(){ b.remove(); api("/api/u/notes",{seen:1}).catch(function(){}); };
-  clearTimeout(NOTE.tm); NOTE.tm=setTimeout(function(){ var x=$("noteBar"); if(x) x.remove(); }, 20000); }
+  clearTimeout(NOTE.tm); NOTE.tm=setTimeout(function(){ var x=$("noteBar"); if(x) x.remove(); }, 60000); }
+// 📱 the full list of phone notifications — from the bell (tutor/student) or the parent 🔔
+function notesOpenAll(){ api("/api/u/notes",{}).then(function(d){ NOTE.d=d; notesSheet(); }).catch(function(e){ toast(e.message); }); }
+function notesLink(){ var u=NOTE.d&&NOTE.d.unseen; return '<button class="btn ghost sm" data-notesall style="margin:0 0 8px">📱 '+tr("ഫോണിൽ വന്ന അറിയിപ്പുകൾ","फ़ोन पर आई सूचनाएँ","Phone notifications")+(u?' <b style="color:#c0392b">('+u+' new)</b>':'')+' ›</button>'; }
+document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-notesall]"); if(b){ var m=b.closest("#ibPanel,#msgSheet"); if(m) m.remove(); notesOpenAll(); } });
 function notesSheet(){ var d=NOTE.d; if(!d) return; var b=$("noteBar"); if(b) b.remove();
-  ekSheet('<h2 style="margin:0 0 8px">🔔 '+tr("അറിയിപ്പുകൾ","सूचनाएँ","Notifications")+'</h2>'+(d.notes.length? d.notes.map(function(x){ return '<div style="padding:8px 0;border-bottom:1px solid var(--line)'+(x.seen?';opacity:.7':'')+'"><div class="row between" style="gap:8px"><b>'+(x.seen?'':'🟡 ')+esc(x.title)+'</b><span class="small muted" style="white-space:nowrap">'+fmtDT(x.at)+'</span></div><div class="small" style="margin-top:2px;white-space:pre-line">'+esc(x.body||"")+'</div></div>'; }).join("") : '<div class="muted">'+tr("ഒന്നുമില്ല","कुछ नहीं","Nothing yet")+'</div>')+
+  ekSheet('<h2 style="margin:0 0 8px">🔔 '+tr("അറിയിപ്പുകൾ","सूचनाएँ","Notifications")+'</h2>'+(d.notes.length? d.notes.map(function(x){ var sid=role==="tutor"&&/^pl(\d+)/.test(x.tag||"")? +RegExp.$1 : 0; return '<div'+(sid?' data-nsid="'+sid+'"':'')+' style="padding:8px 0;border-bottom:1px solid var(--line)'+(sid?';cursor:pointer':'')+(x.seen?';opacity:.7':'')+'"><div class="row between" style="gap:8px"><b>'+(x.seen?'':'🟡 ')+esc(x.title)+'</b><span class="small muted" style="white-space:nowrap">'+fmtDT(x.at)+'</span></div><div class="small" style="margin-top:2px;white-space:pre-line">'+esc(x.body||"")+'</div>'+(sid?'<div class="small" style="margin-top:3px;color:var(--brand2,#1e4fa3)">Open student ›</div>':'')+'</div>'; }).join("") : '<div class="muted">'+tr("ഒന്നുമില്ല","कुछ नहीं","Nothing yet")+'</div>')+
     '<button class="btn ghost" data-x style="width:100%;margin-top:10px">OK</button>', "noteSheet");
+  var ns=$("noteSheet"); if(ns) ns.addEventListener("click", function(e){ var r=e.target.closest("[data-nsid]"); if(!r) return; var m=r.closest(".m-sheet,.modal"); if(m) m.remove(); try{ tGo("detail", +r.dataset.nsid); }catch(x){} });
   if(d.unseen){ api("/api/u/notes",{seen:1}).catch(function(){}); d.notes.forEach(function(x){ x.seen=1; }); d.unseen=0; } }
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") setTimeout(function(){ notesCheck(false); }, 800); });
 function uxBoot(){ if(!window.__nb && token && !VA){ window.__nb=1; var nOpen=/[?&]note=1/.test(location.search); if(nOpen) try{ history.replaceState(null,"",location.pathname+location.search.replace(/[?&]note=1/,"").replace(/^&/,"?")+location.hash); }catch(e){} setTimeout(function(){ notesCheck(nOpen); }, 3500); }
@@ -2804,11 +2809,27 @@ function rzpPay(item, btn){ var child=SHOP.child; if(btn){ btn.disabled=true; }
       modal:{ ondismiss:function(){ if(btn) btn.disabled=false; } } });
     rz.on("payment.failed", function(r){ toast("✖ "+((r&&r.error&&r.error.description)||"Payment failed")); if(btn) btn.disabled=false; });
     rz.open(); }).catch(function(e){ if(btn) btn.disabled=false; toast(e.message); }); }
-function receiptOpen(r){ var d=SHOP.d||{}, B=d.biz||{}, amt=Number(r.amount)||0, base=Math.round(amt/1.18*100)/100, gst=Math.round((amt-base)*100)/100, cur=r.currency==="INR"?"₹":(r.currency||"")+" ";
-  var h='<div id="rcpt" style="background:#fff;border-radius:14px;padding:18px;color:#14202f"><div class="row between" style="flex-wrap:wrap;gap:10px;align-items:flex-start"><div><b style="font-size:18px">'+esc(B.name||"Ekanthi")+'</b>'+(B.gstin?'<div class="small">GSTIN: '+esc(B.gstin)+'</div>':'')+(B.address?'<div class="small muted">'+esc(B.address)+'</div>':'')+'</div><div style="text-align:right"><b>Payment receipt</b><div class="small">No. EK-'+r.id+'</div><div class="small">'+fmtDate((r.decided_at||r.created_at||"").slice(0,10))+'</div></div></div>'+
-    '<hr style="border:0;border-top:1px solid #e5e7eb;margin:12px 0"><div class="small">Received from: <b>'+esc(d.name||"")+'</b></div><table style="margin-top:8px;width:100%"><tbody><tr><td>'+esc(r.label)+' — Ekanthi online coaching</td><td style="text-align:right"><b>'+cur+amt.toFixed(2)+'</b></td></tr>'+
-    (B.gstIncl!==false && r.currency==="INR" && amt>0?'<tr><td class="small muted">Value before GST</td><td class="small muted" style="text-align:right">'+cur+base.toFixed(2)+'</td></tr><tr><td class="small muted">GST @ 18% (included)</td><td class="small muted" style="text-align:right">'+cur+gst.toFixed(2)+'</td></tr>':'')+
-    '</tbody></table><div class="small muted" style="margin-top:8px">Paid via '+(r.via==="razorpay"?'Razorpay'+(r.note?' · '+esc(r.note.replace(/^Razorpay /,"")):''):'UPI / bank'+(r.ref?' · Ref '+esc(r.ref):''))+'</div><div class="small muted">Ekanthi is a brand of '+esc(B.name||"")+(B.email?' · '+esc(B.email):'')+'</div></div>'+
+// 🧾 bill for a paid payment. With a GSTIN (Settings → 🏢 Business) and an invoice number it is a GST tax invoice: CGST + SGST (9% + 9%).
+// Place of supply = the business's own state (students' addresses are not kept, so the law takes the supplier's state).
+function inWords(n){ var o=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"], t=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  function w2(x){ return x<20? o[x] : t[Math.floor(x/10)]+(x%10?" "+o[x%10]:""); } function w3(x){ return (x>=100? o[Math.floor(x/100)]+" Hundred"+(x%100?" ":"") : "")+(x%100? w2(x%100):""); }
+  n=Math.floor(n); if(!n) return "Zero"; var r=[], cr=Math.floor(n/1e7), la=Math.floor(n/1e5)%100, th=Math.floor(n/1e3)%100, h=n%1000;
+  if(cr) r.push(w3(cr)+" Crore"); if(la) r.push(w2(la)+" Lakh"); if(th) r.push(w2(th)+" Thousand"); if(h) r.push(w3(h)); return r.join(" "); }
+function receiptOpen(r, ctx){ ctx=ctx||SHOP.d||{}; var B=ctx.biz||{}, amt=Number(r.amount)||0, inr=r.currency==="INR"||!r.currency, cur=inr?"₹":(r.currency||"")+" ", f2=function(x){ return cur+Number(x).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var inv=!!(B.inv && r.inv_no), gst=!!(B.gstin && inr && amt>0 && (inv || B.gstIncl!==false)), base=Math.round(amt/1.18*100)/100, tax=Math.round((amt-base)*100)/100, half=Math.round(tax/2*100)/100;
+  var via={razorpay:"Razorpay (online)", cash:"Cash", upi:"UPI", bank:"Bank transfer"}[r.via]||"UPI / bank", day=r.inv_at||String(r.decided_at||r.created_at||"").slice(0,10), td='style="padding:6px 4px;border-bottom:1px solid #eef0f3"', tdr='style="padding:6px 4px;border-bottom:1px solid #eef0f3;text-align:right"';
+  var h='<div id="rcpt" style="background:#fff;border-radius:14px;padding:18px;color:#14202f;font-size:13.5px">'+
+    '<div style="text-align:center;font-weight:800;letter-spacing:.06em;margin-bottom:10px">'+(inv?"TAX INVOICE":"PAYMENT RECEIPT")+'</div>'+
+    '<div class="row between" style="flex-wrap:wrap;gap:10px;align-items:flex-start"><div style="max-width:60%"><b style="font-size:16px">'+esc(B.name||"Ekanthi")+'</b>'+(B.address?'<div class="small">'+esc(B.address)+'</div>':(inv&&role==="tutor"?'<div class="small" style="color:#c0392b">⚠️ Add the business address in Settings → 🏢 Business</div>':''))+(B.gstin?'<div class="small">GSTIN: <b>'+esc(B.gstin)+'</b></div>':'')+(B.state?'<div class="small">State: '+esc(B.state)+' ('+esc(B.stateCode)+')</div>':'')+(B.email||B.phone?'<div class="small muted">'+esc([B.email,B.phone].filter(Boolean).join(" · "))+'</div>':'')+'</div>'+
+    '<div style="text-align:right" class="small">'+(inv?'Invoice no.<br><b style="font-size:14px">'+esc(r.inv_no)+'</b>':'Receipt no.<br><b>EK-'+String(r.id).padStart(5,"0")+'</b>')+'<div style="margin-top:4px">Date: <b>'+(day?day.slice(8,10)+'-'+day.slice(5,7)+'-'+day.slice(0,4):'')+'</b></div></div></div>'+
+    '<hr style="border:0;border-top:1px solid #e5e7eb;margin:12px 0"><div class="row between" style="flex-wrap:wrap;gap:8px"><div class="small">Bill to: <b>'+esc(ctx.name||r.name||"")+'</b></div>'+(inv?'<div class="small">Place of supply: <b>'+esc(B.state||"")+(B.stateCode?' ('+esc(B.stateCode)+')':'')+'</b></div>':'')+'</div>'+
+    '<table style="margin-top:10px;width:100%;border-collapse:collapse"><thead><tr style="background:#f6f7f9"><th '+td+'>Description</th>'+(inv?'<th '+td+'>SAC</th>':'')+'<th '+tdr+'>'+(gst?'Taxable value':'Amount')+'</th></tr></thead><tbody>'+
+    '<tr><td '+td+'>'+esc(r.label)+(r.item==="manual"?'':' — Ekanthi online coaching')+'</td>'+(inv?'<td '+td+'>'+esc(B.sac||"999293")+'</td>':'')+'<td '+tdr+'>'+f2(gst?base:amt)+'</td></tr>'+
+    (gst? '<tr><td '+td+' colspan="'+(inv?2:1)+'">CGST @ 9%</td><td '+tdr+'>'+f2(half)+'</td></tr><tr><td '+td+' colspan="'+(inv?2:1)+'">SGST @ 9%</td><td '+tdr+'>'+f2(Math.round((tax-half)*100)/100)+'</td></tr>' : '')+
+    '<tr><td colspan="'+(inv?2:1)+'" style="padding:8px 4px"><b>Total'+(gst?' (GST included)':'')+'</b></td><td style="padding:8px 4px;text-align:right"><b style="font-size:15px">'+f2(amt)+'</b></td></tr></tbody></table>'+
+    (inr&&amt>0?'<div class="small" style="margin-top:4px">Amount in words: <b>Rupees '+inWords(amt)+(Math.round(amt*100)%100?' and '+inWords(Math.round(amt*100)%100)+' Paise':'')+' only</b></div>':'')+
+    '<div class="small muted" style="margin-top:8px">Paid: '+esc(via)+(r.via==="razorpay"&&r.note?' · '+esc(String(r.note).replace(/^Razorpay /,"")):(r.ref?' · Ref '+esc(r.ref):''))+(inv?' · Reverse charge: No':'')+'</div>'+
+    '<div class="small muted" style="margin-top:6px">'+(inv?'This is a computer-generated invoice and needs no signature. ':'')+'Ekanthi is a brand of '+esc(B.name||"")+'.</div></div>'+
     '<div class="row" style="gap:6px;margin-top:10px"><button class="btn" id="rcPrint">🖨️ Print / save PDF</button><button class="btn ghost" data-x>Close</button></div>';
   ekSheet(h,"rcSheet"); $("rcPrint").onclick=function(){ var pa=$("printArea"); if(!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); } pa.innerHTML=$("rcpt").outerHTML; document.body.classList.add("printing"); setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove("printing"); pa.innerHTML=""; }, 500); }, 100); }; }
 function payPath(){ return SHOP.child? "/api/parent/pay" : "/api/pay/request"; }
@@ -3140,7 +3161,7 @@ function msgCard(m){ var h='<div class="msg'+(m.seen_at?'':' unread')+'" data-mi
   h+='<div class="row" style="gap:6px;margin-top:8px;flex-wrap:nowrap'+(m.reply?';display:none':'')+'" data-replyrow><input type="text" maxlength="400" placeholder="'+tr("മറുപടി എഴുതുക…","जवाब लिखें…","Write a reply…")+'" style="flex:1" data-replyin value="'+esc(m.reply||"")+'"><button class="btn sm" data-send>'+tr("അയക്കുക","भेजें","Send")+'</button></div>';
   return h+'</div>'; }
 function openMsgs(){ clearBadge(); var sh=$("msgSheet"); if(sh) sh.remove(); sh=document.createElement("div"); sh.className="m-sheet"; sh.id="msgSheet";
-  sh.innerHTML='<div class="in"><div class="row between" style="margin-bottom:10px"><h2>🔔 '+tr("ട്യൂട്ടറുടെ messages","ट्यूटर के messages","Messages from your tutor")+'</h2><button class="btn ghost sm" data-x>✕</button></div><div id="msgList" class="stack"><div class="card empty"><span class="spinner"></span></div></div></div>';
+  sh.innerHTML='<div class="in"><div class="row between" style="margin-bottom:10px"><h2>🔔 '+tr("ട്യൂട്ടറുടെ messages","ट्यूटर के messages","Messages from your tutor")+'</h2><button class="btn ghost sm" data-x>✕</button></div>'+notesLink()+'<div id="msgList" class="stack"><div class="card empty"><span class="spinner"></span></div></div></div>';
   document.body.appendChild(sh);
   sh.addEventListener("click", function(e){ if(e.target===sh || e.target.closest("[data-x]")){ sh.remove(); return; }
     var card=e.target.closest("[data-mid]"); if(!card) return; var id=Number(card.dataset.mid), m=MSG.list.filter(function(x){return x.id===id;})[0]; if(!m) return;
