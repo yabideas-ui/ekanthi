@@ -1,4 +1,4 @@
-/*EKA 234*/
+/*EKA 235*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -2331,7 +2331,7 @@ function ibLine(x){ var sc=(x.score!==undefined&&x.score!==null&&x.total)? ' · 
   return '<b>'+esc(x.name)+'</b> '+IB_TXT[x.kind]+'<div class="small" style="margin-top:2px">'+esc(x.title||"")+sc+ph+'</div>'+(x.detail?'<div class="small muted" style="margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.detail)+'</div>':''); }
 function ibTone(x){ return x.kind==="help"? "warn" : x.kind==="integrity"||x.kind==="screenshot"||x.kind==="paste"||x.kind==="testleave"||x.kind==="autosubmit"? (x.level==="check"?"warn":"bad") : (x.kind==="homework"||x.kind==="mock")?"good":""; }
 function ibSeen(){ return IB.seen||lsGet("ek_inbox_seen")||""; }
-function ibBadge(){ var n=IB.items.filter(function(x){return x.at>ibSeen();}).length, b=$("tBellN"); if(!b) return; b.textContent=n>99?"99+":n; b.classList.toggle("hidden", !n); }
+function ibBadge(){ var n=IB.items.filter(function(x){return x.at>ibSeen();}).length+((typeof NOTE!=="undefined"&&NOTE.d&&NOTE.d.unseen)||0), b=$("tBellN"); if(!b) return; b.textContent=n>99?"99+":n; b.classList.toggle("hidden", !n); }
 function ibBeep(){ try{ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var c=new C(), o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=880; g.gain.setValueAtTime(.0001,c.currentTime); g.gain.exponentialRampToValueAtTime(.18,c.currentTime+.02); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.35); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+.4); setTimeout(function(){ c.close(); },600); }catch(e){} }
 function ibPop(html, tone, onOpen){ var w=$("ibPops"); if(!w){ w=document.createElement("div"); w.id="ibPops"; document.body.appendChild(w); }
   while(w.children.length>=4) w.firstChild.remove();
@@ -2348,11 +2348,16 @@ function ibOpen(x){ var p=$("ibPanel"); if(p) p.remove();
   var tab={"break":"track",breakback:"track",testleave:"track",autosubmit:"track",report:"track",mock:"mocks",quiz:"quizzes",practice:"quizzes",imp:"study",checkin:"activity",chat:"chats",integrity:"track",screenshot:"track",paste:"track",homework:"tests"}[x.kind]||"dash";
   T.newCreds=null; T.dTab=tab; tGo("detail", x.sid); }
 function ibClose(){ var p=$("ibPanel"); if(p) p.remove(); if(history.state&&history.state.ib){ try{ history.back(); }catch(e){} } }
+// 🔔 one list for everything: students' updates and what was sent to this phone (📱), newest first
 function ibPanel(){ var p=$("ibPanel"); if(p){ ibClose(); return; } try{ history.pushState({ib:1},""); }catch(e){}
+  api("/api/u/notes",{}).then(function(d){ NOTE.d=d; }).catch(function(){}).then(function(){ ibPanelDraw(); if(NOTE.d && NOTE.d.unseen){ api("/api/u/notes",{seen:true}).catch(function(){}); NOTE.d.unseen=0; } }); }
+function ibPanelDraw(){ var p;
+  var ph=((NOTE.d&&NOTE.d.notes)||[]).map(function(x){ return {kind:"phone", at:x.at, title:x.title, body:x.body, tag:x.tag, seen:x.seen}; });
+  var ALL=IB.items.concat(ph).sort(function(a,b){ return a.at<b.at?1:-1; }); IB.all=ALL;
   p=document.createElement("div"); p.id="ibPanel"; var seen=ibSeen();
-  p.innerHTML='<div class="ib-head"><div class="row between" style="padding:4px 8px 8px"><b>🔔 From students (last 3 days)</b><button class="btn ghost sm" data-x style="min-width:44px;min-height:40px;font-size:17px">✕</button></div><div style="padding:0 8px">'+notesLink()+'</div></div>'+(pushSupported()? '<div style="padding:0 8px 8px"><button class="btn sm" id="tPushBtn">'+(Notification.permission==="granted"&&lsGet("ek_tpush")?'✅ Phone alerts on (tap to test)':'📱 Turn on phone alerts')+'</button> <span class="small muted">Help requests &amp; test alerts on your phone, even when this page is closed.</span></div>' : '')+(IB.items.length? IB.items.map(function(x,i){ return '<div class="ib-row'+(x.at>seen?' new':'')+'" data-i="'+i+'"><div class="ib-ic">'+(IB_IC[x.kind]||"•")+'</div><div style="flex:1;min-width:0">'+ibLine(x)+'<div class="small muted">'+fmtDT(x.at)+'</div></div></div>'; }).join("") : '<div class="muted" style="padding:10px">Nothing yet.</div>');
+  p.innerHTML='<div class="ib-head"><div class="row between" style="padding:4px 8px 8px"><b>🔔 Updates</b><button class="btn ghost sm" data-x style="min-width:44px;min-height:40px;font-size:17px">✕</button></div></div>'+(pushSupported()? '<div style="padding:0 8px 8px"><button class="btn sm" id="tPushBtn">'+(Notification.permission==="granted"&&lsGet("ek_tpush")?'✅ Phone alerts on (tap to test)':'📱 Turn on phone alerts')+'</button> <span class="small muted">Help requests &amp; test alerts on your phone, even when this page is closed.</span></div>' : '')+(ALL.length? ALL.map(function(x,i){ return '<div class="ib-row'+((x.kind==="phone"? !x.seen : x.at>seen)?' new':'')+'" data-i="'+i+'"><div class="ib-ic">'+(x.kind==="phone"?"📱":(IB_IC[x.kind]||"•"))+'</div><div style="flex:1;min-width:0">'+(x.kind==="phone"? '<b>'+esc(x.title)+'</b>'+(x.body?'<div class="small">'+esc(x.body)+'</div>':'')+'<div class="small muted">📱 Sent to your phone'+(/^pl\d+/.test(x.tag||"")?' · tap to open the student':'')+'</div>' : ibLine(x))+'<div class="small muted">'+fmtDT(x.at)+'</div></div></div>'; }).join("") : '<div class="muted" style="padding:10px">Nothing yet.</div>');
   document.body.appendChild(p);
-  p.addEventListener("click", function(e){ if(e.target.closest("[data-x]")){ ibClose(); return; } if(e.target.closest("#tPushBtn")){ tutorPushOn(e.target.closest("#tPushBtn")); return; } var r=e.target.closest("[data-i]"); if(r) ibOpen(IB.items[Number(r.dataset.i)]); });
+  p.addEventListener("click", function(e){ if(e.target.closest("[data-x]")){ ibClose(); return; } if(e.target.closest("#tPushBtn")){ tutorPushOn(e.target.closest("#tPushBtn")); return; } var r=e.target.closest("[data-i]"); if(!r) return; var x=IB.all[Number(r.dataset.i)]; if(x.kind!=="phone") return ibOpen(x); if(/^pl(\d+)/.test(x.tag||"")){ var sid=+RegExp.$1; ibClose(); try{ tGo("detail", sid); }catch(er){} } });
   IB.seen=new Date().toISOString(); lsSet("ek_inbox_seen", IB.seen); ibBadge(); }
 function ibPoll(){ if(role!=="tutor"||!token||document.hidden) return;
   var since=IB.since||new Date(Date.now()-3*86400000).toISOString();
@@ -2889,4 +2894,4 @@ function startTutor(){ setTimeout(function(){ tHead(); if(!WX.at || Date.now()-W
   if(!isStandalone && !$("tInstall")){ var lo=document.querySelector("#tutor .t-head .btn.ghost"); if(lo){ var bi=document.createElement("button"); bi.id="tInstall"; bi.className="btn ghost sm"; bi.style.marginRight="8px"; bi.textContent="📲 Install app"; bi.onclick=function(){ showSetup(null,true); }; lo.parentNode.insertBefore(bi, lo); } } }
 
 
-;({bkLibA:bkLibA, ibClose:ibClose, ibPanel:ibPanel, loading:loading, pc:pc, sc:sc, srqCard:srqCard, startTutor:startTutor, tGo:tGo, tcOpen:tcOpen, tm:tm})
+;({bkLibA:bkLibA, ibBadge:ibBadge, ibClose:ibClose, ibPanel:ibPanel, loading:loading, pc:pc, sc:sc, srqCard:srqCard, startTutor:startTutor, tGo:tGo, tcOpen:tcOpen, tm:tm})
