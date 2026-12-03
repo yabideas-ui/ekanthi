@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.ekanthi.app",
+      "sha256_cert_fingerprints": [
+        "0D:F4:A7:0D:AA:E8:EA:B7:5E:39:1A:94:71:51:CA:9A:A6:46:F9:F6:00:DA:86:B2:4E:71:D7:CA:A7:AD:A9:B2",
+        "74:91:5C:AC:5F:C3:77:9B:EE:3E:BB:5A:5E:97:38:82:46:9B:45:04:29:2A:5A:7B:95:86:51:C0:13:12:9C:5F",
+        "56:A1:C0:D9:7C:E6:D9:80:0F:0C:DA:71:2F:D0:01:CB:60:89:C0:DE:17:9E:BA:3E:05:10:4C:A6:39:76:A8:80"
+      ]
+    }
+  }
+]
