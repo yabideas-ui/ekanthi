@@ -1,4 +1,4 @@
-/*EKA 251*/
+/*EKA 253*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -361,6 +361,8 @@ function ovFold(){ var m=$("tMain"); if(!m || !m.querySelector(".ov-tabs")) retu
 function ovFoldAll(shut){ lsSet("ek_fold_all", shut?"1":"0"); try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf("ek_fold_")===0 && k!=="ek_fold_all") localStorage.removeItem(k); }); }catch(e){} ovFold(); }
 (function(){ var tm=null; try{ new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(ovFold, 60); }).observe(document.getElementById("tMain")||document.body, {childList:true, subtree:true}); }catch(e){} })();
 function ovLater(id, fn){ OV.load[id]=fn; }
+// 🔔 tapping a phone update opens the card it is about (📚 books, ✏️ corrections, 📥 inbox) — open, scrolled to and highlighted
+function ovJump(id){ ibClose(); var sec=(OV_MAP[id]||"home").split(" ")[0]; OV.sec=sec; lsSet("ek_ovsec",sec); lsSet("ek_fold_"+id,"0"); tGo("students"); var n=0, t=setInterval(function(){ var e=$(id); if(e && e.querySelector("h2") && e.offsetParent){ clearInterval(t); e.classList.remove("folded"); var go=function(){ var y=e.getBoundingClientRect().top+window.pageYOffset-70; window.scrollTo(0,y); }; go(); setTimeout(go,700); setTimeout(go,1600); e.style.boxShadow="0 0 0 3px #f59e0b"; setTimeout(function(){ e.style.boxShadow=""; },3000); } else if(++n>60) clearInterval(t); },250); }
 function ovApply(){ var sec=OV.sec;
   Object.keys(OV_MAP).forEach(function(id){ var e=$(id); if(!e) return; var on= sec==="all" || OV_MAP[id].split(" ").indexOf(sec)>=0; e.style.display= on? "" : "none";
     if(on && OV.load[id]){ var fn=OV.load[id]; delete OV.load[id]; setTimeout(fn, 0); } });
@@ -2480,7 +2482,7 @@ function ibPanelDraw(){ var p;
   p=document.createElement("div"); p.id="ibPanel"; var seen=ibSeen();
   p.innerHTML='<div class="ib-head"><div class="row between" style="padding:4px 8px 8px"><b>🔔 Updates</b><button class="btn ghost sm" data-x style="min-width:44px;min-height:40px;font-size:17px">✕</button></div></div>'+(pushSupported()? '<div style="padding:0 8px 8px"><button class="btn sm" id="tPushBtn">'+(Notification.permission==="granted"&&lsGet("ek_tpush")?'✅ Phone alerts on (tap to test)':'📱 Turn on phone alerts')+'</button> <span class="small muted">Help requests &amp; test alerts on your phone, even when this page is closed.</span></div>' : '')+(ALL.length? ALL.map(function(x,i){ return '<div class="ib-row'+((x.kind==="phone"? !x.seen : x.at>seen)?' new':'')+'" data-i="'+i+'"><div class="ib-ic">'+(x.kind==="phone"?"📱":(IB_IC[x.kind]||"•"))+'</div><div style="flex:1;min-width:0">'+(x.kind==="phone"? '<b>'+esc(x.title)+'</b>'+(x.body?'<div class="small">'+esc(x.body)+'</div>':'')+'<div class="small muted">📱 Sent to your phone'+(/^pl\d+/.test(x.tag||"")?' · tap to open the student':'')+'</div>' : ibLine(x))+'<div class="small muted">'+fmtDT(x.at)+'</div></div></div>'; }).join("") : '<div class="muted" style="padding:10px">Nothing yet.</div>');
   document.body.appendChild(p);
-  p.addEventListener("click", function(e){ if(e.target.closest("[data-x]")){ ibClose(); return; } if(e.target.closest("#tPushBtn")){ tutorPushOn(e.target.closest("#tPushBtn")); return; } var r=e.target.closest("[data-i]"); if(!r) return; var x=IB.all[Number(r.dataset.i)]; if(x.kind!=="phone") return ibOpen(x); if(/^pl(\d+)/.test(x.tag||"")){ var sid=+RegExp.$1; ibClose(); try{ tGo("detail", sid); }catch(er){} } });
+  p.addEventListener("click", function(e){ if(e.target.closest("[data-x]")){ ibClose(); return; } if(e.target.closest("#tPushBtn")){ tutorPushOn(e.target.closest("#tPushBtn")); return; } var r=e.target.closest("[data-i]"); if(!r) return; var x=IB.all[Number(r.dataset.i)]; if(x.kind!=="phone") return ibOpen(x); if(/^pl(\d+)/.test(x.tag||"")){ var sid=+RegExp.$1; ibClose(); try{ tGo("detail", sid); }catch(er){} return; } var tg=x.tag||"", ti=x.title||""; if(/^ibx-books|^bkq/.test(tg) || (/^ibx\d/.test(tg) && /📚|Extra book|School books/.test(ti))) ovJump("bsBox"); else if(/^ibx-fix/.test(tg) || (/^ibx\d/.test(tg) && /^✏️/.test(ti))) ovJump("fxBox"); else if(/^ibx/.test(tg)) ovJump("ibxBox"); else if(/^stell|^sreq/.test(tg)) ovJump("ibxBox"); });
   IB.seen=new Date().toISOString(); lsSet("ek_inbox_seen", IB.seen); ibBadge(); }
 function ibPoll(){ if(role!=="tutor"||!token||document.hidden) return;
   var since=IB.since||new Date(Date.now()-3*86400000).toISOString();
