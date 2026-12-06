@@ -1204,7 +1204,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 256; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 257; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4495,7 +4495,7 @@ function sendChat(text){
     w.remove(); chatMsgs.push({role:"model",text:d.text}); bubble("m",d.text,chatMsgs.length-1);
     if(d.hint) bubble("sys",tr("📝 ഇത് homework ചോദ്യമാണ് — hint മാത്രം. സ്വന്തമായി notebook-ൽ ചെയ്തു നോക്കൂ 💪","📝 यह homework का सवाल है — सिर्फ hint मिलेगा। खुद notebook में करके देखो 💪","📝 This is a homework question — hint only. Try it yourself in your notebook 💪"));
     if(d.left!==undefined && d.left<=3) bubble("sys",tr("ഇന്ന് "+d.left+" ചോദ്യങ്ങൾ കൂടി ബാക്കി.","आज "+d.left+" सवाल और बाकी हैं।",d.left+" questions left today."));
-    if(autoSpeak) speak(d.text);
+    if(autoSpeak){ SPK.on=false; speak(d.text, true); }
   }).catch(function(e){ w.remove(); chatMsgs.pop();
     if(e.status===423){ var en_=esc(String(e.message).replace(/^exam:/,"")); bubble("sys",tr("🔒 Exam mode: “"+en_+"” നടക്കുന്നു. Submit ചെയ്ത ശേഷം Ekanthi Agent വരും.","🔒 Exam mode: “"+en_+"” चल रहा है। Submit करने के बाद Ekanthi Agent आएगा।","🔒 Exam mode: “"+en_+"” is running. Ekanthi Agent is back after you submit.")); return; }
     bubble("sys", e.status===429? (e.message==="limit"? tr("ഇന്നത്തെ limit കഴിഞ്ഞു. നാളെ വീണ്ടും ചോദിക്കാം, അല്ലെങ്കിൽ WhatsApp-ൽ tutor-നോട് ചോദിക്കൂ.","आज की limit खत्म। कल फिर पूछो, या WhatsApp पर tutor से पूछो।","Today's limit is over. Ask again tomorrow, or ask your tutor on WhatsApp.") : tr("ഇപ്പോൾ തിരക്കാണ്. ഒരു മിനിറ്റ് കഴിഞ്ഞ് ചോദിക്കൂ.","अभी busy है। एक मिनट बाद पूछो।","Busy right now. Ask again in a minute.")) : esc(e.message));
@@ -4507,17 +4507,27 @@ $("chInput").addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shif
 var voices=[], warned=false;
 function loadVoices(){ try{ voices=window.speechSynthesis? speechSynthesis.getVoices():[]; }catch(e){ voices=[]; } }
 loadVoices(); if(window.speechSynthesis) speechSynthesis.onvoiceschanged=loadVoices;
-function speak(text){
-  if(!window.speechSynthesis) return;
-  var clean=text.replace(/\*\*/g,"").replace(/^\s*[-*]\s+/gm,"").replace(/[#`_]/g,""), isMl=/[ഀ-ൿ]/.test(clean), isHi=!isMl && /[\u0900-\u097F]/.test(clean);
-  var v=voices.filter(function(x){return isMl? /^ml/i.test(x.lang) : isHi? /^hi/i.test(x.lang) : /^en[-_]IN/i.test(x.lang);})[0] || (!isMl? voices.filter(function(x){return /^en/i.test(x.lang);})[0] : null);
-  if(isMl && !v){ if(!warned){ warned=true; bubble("sys","ഈ device-ൽ Malayalam voice ഇല്ല. Android: Settings → Text-to-speech → Google → Malayalam install ചെയ്യൂ."); } return; }
-  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(clean); if(v){u.voice=v;u.lang=v.lang;} else u.lang=isMl?"ml-IN":isHi?"hi-IN":"en-IN"; u.rate=.95; speechSynthesis.speak(u); }catch(e){}
+// 🔊 read aloud (free — the phone's own voice, no cost to Ekanthi): the app's voice (Android 1.8+), else the browser's; tap again to stop
+var SPK={on:false};
+function speak(text, quiet){
+  if(SPK.on){ SPK.on=false; ttsStop(); return; }
+  var clean=String(text||"").replace(/\*\*/g,"").replace(/^\s*[-*]\s+/gm,"").replace(/[#`_|>]/g," ").replace(/\$+/g,""), isMl=/[ഀ-ൿ]/.test(clean), isHi=!isMl && /[\u0900-\u097F]/.test(clean), l=isMl?"ml":isHi?"hi":"en";
+  var app=!!(window.EkanthiApp&&EkanthiApp.ttsSpeak);
+  if(!app && !window.speechSynthesis){ toast(window.EkanthiApp? tr("🔊 കേൾക്കൽ അടുത്ത app update-ൽ വരും. ഇപ്പോൾ Chrome-ൽ ekanthi.in തുറന്നാൽ കേൾക്കാം.","🔊 सुनना अगले app update में आएगा। अभी Chrome में ekanthi.in खोलकर सुन सकते हो।","🔊 Listen comes in the next app update. For now, open ekanthi.in in Chrome to listen.") : tr("🔊 ഈ browser-ൽ ശബ്ദം ഇല്ല — Chrome ഉപയോഗിക്കൂ.","🔊 इस browser में आवाज़ नहीं — Chrome use करो।","🔊 This browser has no voice — please use Chrome.")); return; }
+  var has=ttsHas(l);
+  if(has===0){ toast(isMl? tr("ഈ ഫോണിൽ Malayalam ശബ്ദം ഇല്ല. Settings → Text-to-speech → Google → Malayalam install ചെയ്യൂ.","इस फ़ोन में Malayalam आवाज़ नहीं। Settings → Text-to-speech → Google → Malayalam install करो।","No Malayalam voice on this phone. Settings → Text-to-speech → Google → install Malayalam.") : tr("ഈ ഫോണിൽ ശബ്ദം ഇല്ല. Settings → Text-to-speech → Google voice install ചെയ്യൂ.","इस फ़ोन में आवाज़ नहीं। Settings → Text-to-speech → Google voice install करो।","No voice on this phone. Settings → Text-to-speech → install Google voice.")); return; }
+  // long notes: small pieces one after another (some phones stop a long text after a few seconds)
+  var parts=[], cur=""; (clean.replace(/\s+/g," ").match(/[^.!?।\n]+[.!?।]*\s*/g)||[clean]).forEach(function(x){ if((cur+x).length>220 && cur){ parts.push(cur); cur=""; } cur+=x; }); if(cur.trim()) parts.push(cur);
+  SPK.on=true; TTS.broken=false; var i=0, t0=Date.now();
+  (function next(){ if(!SPK.on) return; if(i>=parts.length){ SPK.on=false; return; } var p=parts[i++];
+    ttsSay(p, l, 0.95, function(how){ if(TTS.broken && i===1){ SPK.on=false; toast(tr("ഈ ഫോണിൽ ശബ്ദം പ്രവർത്തിക്കുന്നില്ല. Settings → Text-to-speech → Google voice install ചെയ്യൂ.","इस फ़ोन में आवाज़ काम नहीं कर रही। Settings → Text-to-speech → Google voice install करो।","The voice is not working on this phone. Settings → Text-to-speech → install Google voice.")); return; } next(); }); })();
+  if(!quiet) toast(tr("🔊 വായിക്കുന്നു — നിർത്താൻ വീണ്ടും അമർത്തൂ","🔊 पढ़ रहे हैं — रोकने के लिए फिर दबाओ","🔊 Reading aloud — tap again to stop"));
 }
+window.ekSpeak=speak;
 $("chViz").addEventListener("click",function(){ var t=$("chInput").value.trim(); if(!t){ for(var j=chatMsgs.length-1;j>=0;j--){ if(chatMsgs[j].role==="user"){ t=chatMsgs[j].text; break; } } } if(t){ chatMsgs.push({role:"user",text:"🎨 "+t}); bubble("u","🎨 "+t); $("chInput").value=""; } chatViz(t); });
 $("chMsgs").addEventListener("click",function(e){ var vq=e.target.closest("[data-vizq]"); if(vq){ var k=Number(vq.dataset.vizq), q=""; for(var j=k-1;j>=0;j--){ if(chatMsgs[j].role==="user"){ q=chatMsgs[j].text; break; } } chatViz(q||chatMsgs[k].text.slice(0,300)); return; }
   var b=e.target.closest(".say"); if(!b) return; var i=Number(b.dataset.i); speak(i<0? b.parentNode.textContent.replace(/🔊.*$/,"") : chatMsgs[i].text); });
-$("chSpeak").addEventListener("click",function(){ autoSpeak=!autoSpeak; this.textContent=autoSpeak?"🔊 Auto":"🔇 Off"; if(!autoSpeak&&window.speechSynthesis) speechSynthesis.cancel(); });
+$("chSpeak").addEventListener("click",function(){ autoSpeak=!autoSpeak; this.textContent=autoSpeak?"🔊 Auto":"🔇 Off"; if(!autoSpeak){ SPK.on=false; ttsStop(); } });
 $("chLang").addEventListener("click",function(){ var home=LANG==="en"?"ml":LANG; chatLang=chatLang==="en"?home:"en"; this.textContent=langBtn(chatLang); });
 // voice in
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, recOn=false;
