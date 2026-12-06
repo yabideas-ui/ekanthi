@@ -1,4 +1,4 @@
-/*EKA 266*/
+/*EKA 267*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
