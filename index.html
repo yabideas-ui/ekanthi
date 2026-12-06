@@ -1209,7 +1209,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 264; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 266; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4675,7 +4675,7 @@ function bkRecSheet(B, base, D){ D=D||{}; var all=(base==="/api/books"? (BK.d&&B
   if($("recFin")) $("recFin").onclick=function(){ api(base+"/progress",{id:B.id, page:0, secs:0, done:true}).then(function(){ done(); if($("recRev")) $("recRev").style.display=""; }).catch(function(e){ toast(e.message); }); };
   w.addEventListener("click", function(e){ if(e.target===w || e.target.closest("[data-x]")){ if(base==="/api/books"&&SK.view==="books") bkLib(); else if(base==="/api/parent/library") pLibLoad(); } }); }
 // books grouped by shelf (open books first inside each shelf)
-function bkShelves(L){ var g={}, order=[], com={}, top=!(BK.d&&BK.d.auTop===false); L.forEach(function(x){ var k=x.shelf||""; if(!g[k]){ g[k]=[]; order.push(k); } g[k].push(x); if(x.source==="community") com[k]=1; });
+function bkShelves(L){ var g={}, order=[], com={}, top=!(BK.d&&BK.d.auTop===false); L.forEach(function(x){ var k=x.shelf||""; if(!g[k]){ g[k]=[]; order.push(k); } g[k].push(x); if(x.source==="community"||x.story||((BK.d&&BK.d.auShelves)||[]).indexOf(k)>=0) com[k]=1; });   // ✍️ the Young Authors / Our Stories shelves stay on top, whatever books are in them
   order.sort(function(a,c){ return (top? (com[c]?1:0)-(com[a]?1:0) : 0) || (a===""?1:0)-(c===""?1:0); });   // ✍️ books written by our readers come first (admin can turn off)
  var adm= role==="tutor" && lsGet("ek_owner")!=="0"; return order.map(function(k){ return [order.length>1? ((adm? k : String(k).replace(/\s*\([^)]*\)\s*$/,""))||tr("മറ്റു കഥകൾ","और कहानियाँ","More stories")) : "", g[k].sort(function(a,c){ return (a.ask?1:0)-(c.ask?1:0); })]; }); }
 function bkAskSheet(id, base){ var all=(base==="/api/books"? (BK.d&&BK.d.books) : (BK.pl&&BK.pl.books))||[], x=all.filter(function(y){ return y.id===id; })[0]||{title:"", cover:"📘"};
