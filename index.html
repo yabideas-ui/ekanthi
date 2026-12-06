@@ -63,6 +63,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f7f9fc}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2230;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:100000;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid #c9d6e5;border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* 🟨 Ekanthi "E" fills up — every small loading sign in the app (Admin → Settings → ⚡ Speed can switch back to the round one) */
+body:not(.spin-classic) .spinner{border:0;border-radius:4px;background:#f6c343;position:relative;overflow:hidden;animation:none;box-shadow:inset 0 0 0 1px rgba(20,58,94,.18)}
+body:not(.spin-classic) .spinner::before{content:"E";position:absolute;inset:0;font:800 13px/16px Georgia,"Times New Roman",serif;text-align:center;color:transparent;background:linear-gradient(to top,#143a5e 50%,rgba(20,58,94,.22) 50%);background-size:100% 200%;-webkit-background-clip:text;background-clip:text;animation:efill 1.3s ease-in-out infinite}
+@keyframes efill{0%{background-position:0 0}85%,100%{background-position:0 100%}}
+.ebig{display:block;margin:0 auto}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 /* login */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#1f4e79 0%,#183d5f 55%,#f5f4ef 55%)}
@@ -1199,7 +1204,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 240; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 245; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -3125,10 +3130,67 @@ function bookUrl(subj){ if(subj && subj.book_url) return subj.book_url; var cn=(
 function bookBtn(subj){ if(!subj || subj.set_id || !(S&&S.proFeats&&S.proFeats.ncert===true)) return ''; return '<a class="btn ghost sm tb-link" href="'+esc(bookUrl(subj))+'" target="_blank" rel="noopener">📖 '+tr("NCERT പാഠപുസ്തകം","NCERT पाठ्यपुस्तक","NCERT textbook")+'</a>'; }
 function qImg(q){ return q&&q.img? '<img src="data:image/jpeg;base64,'+q.img+'" alt="Figure" style="display:block;max-width:100%;border-radius:8px;margin:6px 0;border:1px solid var(--line)">' : ''; }
 function segHtml(){ return '<div class="seg seg4" style="margin:0">'+[["daily","Daily quiz"],["practice","Practice"],["imp","PYQ & Q-Bank"],["mock","Mock exam"]].map(function(x){ var lk=(x[0]==="practice"||x[0]==="mock")&&!feat(x[0]); return '<button data-m="'+x[0]+'" class="'+(qMode===x[0]?"on":"")+'"'+(lk?' style="opacity:.6"':'')+'>'+(lk?'🔒 ':'')+x[1]+'</button>';}).join("")+'</div>'; }
+// ⏳ friendly wait for AI jobs (quiz, test, paper): steps that move + a bar + one study tip, so 10–30 seconds never feels stuck
+var WB_TIPS=[["ചെറിയ ഇടവേളകളിൽ പഠിച്ചാൽ കൂടുതൽ ഓർമ്മ നിൽക്കും.","छोटे-छोटे हिस्सों में पढ़ने से ज़्यादा याद रहता है।","Short, regular study sessions stay in memory longer."],["തെറ്റിയ ചോദ്യം വീണ്ടും ചെയ്യുന്നതാണ് ഏറ്റവും നല്ല പഠനം.","गलत सवाल दोबारा करना सबसे अच्छा अभ्यास है।","Redoing a wrong question is the best practice there is."],["ഉത്തരം എഴുതുമ്പോൾ ഓരോ step-ഉം കാണിക്കൂ — marks കിട്ടും.","उत्तर में हर step लिखो — marks मिलेंगे।","Show every step in your answers — steps earn marks."],["വെള്ളം കുടിക്കൂ, നടു നിവർത്തി ഇരിക്കൂ 🙂","पानी पियो, सीधे बैठो 🙂","Sip some water and sit up straight 🙂"],["ഇന്ന് പഠിച്ചത് ഒരാളോട് പറഞ്ഞു നോക്കൂ — പെട്ടെന്ന് മനസ്സിലാകും.","आज जो पढ़ा, किसी को समझाओ — जल्दी याद होगा।","Explain today's topic to someone — it sticks faster."],["ഉറക്കം നല്ലതാണെങ്കിൽ ഓർമ്മയും നല്ലതാകും.","अच्छी नींद = अच्छी याददाश्त।","Good sleep makes good memory."]];
+var WB_STEPS={
+  quiz:[["📚 ഇന്നത്തെ chapters തിരഞ്ഞെടുക്കുന്നു…","📚 आज के chapters चुन रहे हैं…","📚 Picking today's chapters for you…"],["✍️ 5 പുതിയ ചോദ്യങ്ങൾ എഴുതുന്നു…","✍️ 5 नए सवाल लिख रहे हैं…","✍️ Writing 5 fresh questions…"],["🔍 ഓരോ ഉത്തരവും രണ്ടു തവണ check ചെയ്യുന്നു…","🔍 हर उत्तर दो बार जाँच रहे हैं…","🔍 Checking every answer twice…"],["🎯 ഏതാണ്ട് റെഡി…","🎯 लगभग तैयार…","🎯 Almost ready…"]],
+  test:[["📚 Chapters നോക്കുന്നു…","📚 Chapters देख रहे हैं…","📚 Looking at your chapters…"],["✍️ ചോദ്യങ്ങൾ എഴുതുന്നു…","✍️ सवाल लिख रहे हैं…","✍️ Writing your questions…"],["🔍 ഉത്തരങ്ങൾ check ചെയ്യുന്നു…","🔍 उत्तर जाँच रहे हैं…","🔍 Checking the answers…"],["🎯 ഏതാണ്ട് റെഡി…","🎯 लगभग तैयार…","🎯 Almost ready…"]],
+  paper:[["📋 Board pattern നോക്കുന്നു…","📋 Board pattern देख रहे हैं…","📋 Following the board pattern…"],["✍️ Section A, B, C… എഴുതുന്നു","✍️ Section A, B, C… लिख रहे हैं","✍️ Writing sections A, B, C…"],["🔍 Marks-ഉം ഉത്തരങ്ങളും check ചെയ്യുന്നു…","🔍 Marks और उत्तर जाँच रहे हैं…","🔍 Checking marks and answers…"],["⏱️ Timer set ചെയ്യുന്നു…","⏱️ Timer लगा रहे हैं…","⏱️ Setting your timer…"],["🎯 ഏതാണ്ട് റെഡി…","🎯 लगभग तैयार…","🎯 Almost ready…"]]};
+// big loader: the Ekanthi "E" fills from the bottom like water, % under it, the steps tick, one tip — and (if the admin allows) a quick warm-up question
+function waitBox(kind, est){ var st=WB_STEPS[kind]||WB_STEPS.test, id="wb"+Math.random().toString(36).slice(2), tip=WB_TIPS[Math.floor(Math.random()*WB_TIPS.length)], t0=Date.now(), each=Math.max(1800, (est||12)*1000/st.length), SP=(S&&S.speed)||{};
+  var L=function(a){ return tr(a[0],a[1],a[2]); };
+  if(SP.loader==="bar") return waitBar(kind, est);
+  var wu=SP.warmUp!==false && kind!=="lesson" ? warmQ() : null;
+  setTimeout(function tick(){ var el=document.getElementById(id); if(!el) return; var dt=Date.now()-t0, k=Math.min(st.length-1, Math.floor(dt/each)), p=Math.round(95*(1-Math.exp(-dt/((est||12)*600))));
+    if(!el.dataset.done) eDraw(el, p, dt);
+    if(!el.dataset.done) el.querySelectorAll(".e-st").forEach(function(x,i){ x.style.color=i<k?"#1f8a5b":i===k?"var(--ink,#14202f)":"#9aa5b4"; x.style.fontWeight=i===k?"700":"400"; x.querySelector(".e-m").textContent=i<k?"✓":i===k?"●":"○"; });
+    setTimeout(tick, 60); }, 60);
+  var cid="ec"+id;
+  var h='<div class="card wb" data-e="1" id="'+id+'" style="text-align:center;padding:18px 16px"><svg class="ebig" viewBox="0 0 120 120" width="104" height="104" aria-label="Loading"><defs><clipPath id="'+cid+'"><path class="e-cl" d="M0 120 L120 120 L120 120 L0 120 Z"/></clipPath></defs>'+
+    '<rect x="5" y="5" width="110" height="110" rx="26" fill="#eef2f7" stroke="#d9e1ea" stroke-width="3"/><text x="60" y="92" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="92" fill="#c9d3df">E</text>'+
+    '<g clip-path="url(#'+cid+')"><rect x="5" y="5" width="110" height="110" rx="26" fill="#f6c343" stroke="#d9a62a" stroke-width="3"/><text x="60" y="92" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="92" fill="#143a5e">E</text></g></svg>'+
+    '<div class="e-pc" style="font-size:20px;font-weight:800;margin-top:4px">0%</div>'+
+    '<div style="display:inline-block;text-align:left;margin-top:6px">'+st.map(function(x){ return '<div class="e-st" style="font-size:14px;margin:3px 0;transition:color .3s"><span class="e-m" style="display:inline-block;width:18px">○</span>'+esc(L(x).replace(/^\S+\s/,""))+'</div>'; }).join("")+'</div>'+
+    (wu?'<div class="wu" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px"></div>':'<div class="small muted" style="margin-top:12px">💡 '+esc(L(tip))+'</div>')+'</div>';
+  if(wu) setTimeout(function(){ var el=document.getElementById(id); if(el) wuMount(el.querySelector(".wu"), wu); }, 0);
+  return h; }
+// the colour rises from the bottom with a small wave; at 100% the tile is the full Ekanthi icon
+function eDraw(el, p, dt){ var c=el.querySelector(".e-cl"); if(!c) return; var top=120-p*1.2, d="M0 "+top.toFixed(1), ph=dt/280, amp=p>=100?0:3;
+  for(var x=0;x<=120;x+=6) d+=" L"+x+" "+(top+Math.sin(x/14+ph)*amp).toFixed(1); c.setAttribute("d", d+" L120 125 L0 125 Z"); var pc=el.querySelector(".e-pc"); if(pc) pc.textContent=Math.round(p)+"%"; }
+// when the work is done: fill the E to 100% (quick), tick every step, then show the result
+function waitFinish(cb){ var el=document.querySelector(".wb[data-e]"); if(!el){ cb(); return; } el.dataset.done=1; var t0=Date.now(), from=Number((el.querySelector(".e-pc")||{}).textContent.replace("%",""))||60;
+  el.querySelectorAll(".e-st").forEach(function(x){ x.style.color="#1f8a5b"; x.style.fontWeight="400"; var m=x.querySelector(".e-m"); if(m) m.textContent="✓"; });
+  (function step(){ var k=Math.min(1,(Date.now()-t0)/450); eDraw(el, from+(100-from)*k, Date.now()); if(k<1) requestAnimationFrame(step); else setTimeout(cb, 250); })(); }
+// one warm-up question in the box; after an answer, a new one comes (only while still waiting)
+function wuMount(box, wu){ if(!box||!document.body.contains(box)) return; wu=wu||warmQ(); var n=Number(box.dataset.n||0)+1; box.dataset.n=n;
+  if(lsGet("ek_wu_off")==="1"){ var T=WB_TIPS[Math.floor(Math.random()*WB_TIPS.length)]; box.innerHTML='<div class="small muted">💡 '+esc(tr(T[0],T[1],T[2]))+'</div>'; return; }
+  box.innerHTML='<div class="row between" style="align-items:center;gap:6px"><span class="small" style="color:#1d4f80;font-weight:700">'+(wu.fun?'😄 '+tr("രസകരമായ ഒന്ന് — ശരിയോ തെറ്റോ?","मज़ेदार — सही या गलत?","Fun one — true or false?"):'⚡ '+tr("വെറുതെ ഒരു ചെറിയ കളി","बस एक छोटा खेल","Just for fun"))+'</span><button class="btn ghost sm" data-wuoff style="padding:2px 8px">'+tr("വേണ്ട","नहीं","Skip")+'</button></div><div style="font-weight:700;font-size:17px;margin:6px 0">'+esc(wu.q)+'</div><div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap">'+wu.o.map(function(o,i){ return '<button class="btn ghost sm" data-wu="'+i+'" style="min-width:64px">'+esc(o)+'</button>'; }).join("")+'</div><div class="wu-r small" style="margin-top:6px;min-height:18px"></div>';
+  box.querySelectorAll("[data-wu]").forEach(function(b){ b.onclick=function(){ var ok=Number(b.dataset.wu)===wu.a; box.querySelectorAll("[data-wu]").forEach(function(x){ x.disabled=true; x.style.opacity="1"; if(Number(x.dataset.wu)===wu.a){ x.style.background="#dcfce7"; x.style.borderColor="#1f8a5b"; } else if(x===b){ x.style.background="#f1f5f9"; } });
+    box.querySelector(".wu-r").textContent=ok? tr("👏 ശരി!","👏 सही!","👏 Right!") : "😊 "+tr("ഇതാണ്: ","ये है: ","It's ")+wu.o[wu.a]+tr(" — കുഴപ്പമില്ല!"," — कोई बात नहीं!"," — no problem!"); setTimeout(function(){ wuMount(box); }, 1800); }; });
+  var off=box.querySelector("[data-wuoff]"); if(off) off.onclick=function(){ lsSet("ek_wu_off","1"); wuMount(box); }; }
+// the old moving bar (Admin can choose it instead of the E)
+function waitBar(kind, est){ var st=WB_STEPS[kind]||WB_STEPS.test, id="wb"+Math.random().toString(36).slice(2), tip=WB_TIPS[Math.floor(Math.random()*WB_TIPS.length)], t0=Date.now(), each=Math.max(1800, (est||12)*1000/st.length), L=function(a){ return tr(a[0],a[1],a[2]); };
+  setTimeout(function tick(){ var el=document.getElementById(id); if(!el) return; var k=Math.min(st.length-1, Math.floor((Date.now()-t0)/each)), p=Math.round(95*(1-Math.exp(-(Date.now()-t0)/((est||12)*600)))); var s2=el.querySelector(".wb-s"); if(s2) s2.textContent=L(st[k]); var b=el.querySelector(".wb-b i"); if(b) b.style.width=p+"%"; setTimeout(tick, 400); }, 400);
+  return '<div class="card wb" id="'+id+'" style="text-align:center;padding:20px 16px"><div class="wb-s" style="font-weight:700;font-size:16px;min-height:24px">'+L(st[0])+'</div><div class="wb-b" style="height:6px;background:#eef2f7;border-radius:6px;overflow:hidden;margin:14px auto 0;max-width:320px"><i style="display:block;height:100%;width:3%;background:linear-gradient(90deg,#1d4f80,#2f8f6b);border-radius:6px;transition:width .4s"></i></div><div class="small muted" style="margin-top:14px">💡 '+esc(L(tip))+'</div></div>'; }
+// ⚡ warm-up question made on the phone (no AI): always EASY — a level below the class, never timed, no marks. Fun facts and opposites mixed in.
+var WU_FACTS=[["ആനയ്ക്ക് ചാടാൻ കഴിയില്ല.","हाथी कूद नहीं सकता।","Elephants can't jump.",1],["തേൻ ഒരിക്കലും കേടാകില്ല.","शहद कभी खराब नहीं होता।","Honey never goes bad.",1],["സൂര്യൻ ഒരു നക്ഷത്രമാണ്.","सूरज एक तारा है।","The Sun is a star.",1],["ചിലന്തിക്ക് 6 കാലുകളാണ്.","मकड़ी के 6 पैर होते हैं।","A spider has 6 legs.",0],["നീരാളിക്ക് 3 ഹൃദയങ്ങളുണ്ട്.","ऑक्टोपस के 3 दिल होते हैं।","An octopus has 3 hearts.",1],["വവ്വാൽ ഒരു പക്ഷിയാണ്.","चमगादड़ एक पक्षी है।","A bat is a bird.",0],["തിമിംഗലം ഒരു മത്സ്യമാണ്.","व्हेल एक मछली है।","A whale is a fish.",0],["കേരളത്തിൽ 14 ജില്ലകളുണ്ട്.","केरल में 14 ज़िले हैं।","Kerala has 14 districts.",1],["ഒട്ടകപ്പക്ഷിക്ക് പറക്കാൻ കഴിയും.","शुतुरमुर्ग उड़ सकता है।","An ostrich can fly.",0],["ഒരു വർഷത്തിൽ 12 മാസങ്ങൾ.","एक साल में 12 महीने।","A year has 12 months.",1]];
+function warmQ(){ var c=Number(String((S&&S.cls&&S.cls.name)||"").replace(/[^0-9]/g,""))||6, r=function(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }, q, ans, pick=Math.random();
+  if(pick<0.3){ var F=WU_FACTS[r(0,WU_FACTS.length-1)], yes=tr("ശരി","सही","True"), no=tr("തെറ്റ്","गलत","False"); return {q:"🤔 "+tr(F[0],F[1],F[2]), o:[yes,no], a:F[3]?0:1, fun:1}; }
+  if(pick<0.5){ var W=[["hot","cold"],["happy","sad"],["big","small"],["day","night"],["up","down"],["fast","slow"],["open","close"],["early","late"]], w=W[r(0,W.length-1)], o=[w[1]];
+    while(o.length<3){ var x=W[r(0,W.length-1)][1]; if(o.indexOf(x)<0) o.push(x); } o.sort(function(){ return Math.random()-.5; }); return {q:tr("‘"+w[0]+"’ — opposite?","‘"+w[0]+"’ — उल्टा?","Opposite of ‘"+w[0]+"’?"), o:o, a:o.indexOf(w[1])}; }
+  if(c<=3){ var a=r(1,5), b=r(1,4); q=a+" + "+b+" = ?"; ans=a+b; }
+  else if(c<=6){ var a2=r(2,9), b2=r(2,5); if(Math.random()<.5){ q=a2+" × "+b2+" = ?"; ans=a2*b2; } else { var a4=r(10,40), b4=r(2,9); q=a4+" + "+b4+" = ?"; ans=a4+b4; } }
+  else { var t=r(0,2); if(t===0){ var a5=r(2,10), b5=r(2,10); q=a5+" × "+b5+" = ?"; ans=a5*b5; } else if(t===1){ var n=[20,30,40,50,60,80,100][r(0,6)]; q="10% of "+n+" = ?"; ans=n/10; } else { ans=r(2,10); q=ans+"² = ?"; ans=ans*ans; } }
+  var o2=[ans], dl=[1,2,-1,-2,10]; while(o2.length<3){ var v=ans+dl[r(0,dl.length-1)]; if(v>0 && o2.indexOf(v)<0) o2.push(v); } o2.sort(function(){ return Math.random()-.5; }); return {q:q, o:o2.map(String), a:o2.indexOf(ans)}; }
+// ⚡ the daily quiz is asked for quietly a few seconds after the app opens, so it is ready when the student taps it
+var QWARM=null;
+function quizGet(){ var d0=new Date().toDateString(); if(!QWARM || QWARM.day!==d0){ QWARM={day:d0, p:api("/api/quiz/today",{})}; QWARM.p.catch(function(){ QWARM=null; }); } return QWARM.p; }
+function quizWarm(){ try{ if(!S || !S.speed || !S.speed.quizWarm) return; setTimeout(function(){ if(!QWARM && !(typeof qMode!=="undefined" && qMode!=="daily" && sView==="quiz")) quizGet(); }, (S.speed.warmDelay||3)*1000); }catch(e){} }
 function loadQuiz(){ if(qMode==="practice") return renderPractice(); if(qMode==="imp") return renderQB(); if(qMode==="mock") return renderMock();
-  $("sv-quiz").innerHTML=segHtml()+'<div class="card empty"><span class="spinner"></span> Preparing today\'s quiz…</div>';
-  api("/api/quiz/today",{}).then(function(d){ Q=d; qAns=d.questions.map(function(){return -1;}); if(!d.completed){ qAns=ansLoad("ek_qa_"+d.id, qAns); igStart("quiz", d.id); } renderQuiz(); })
-  .catch(function(e){ $("sv-quiz").innerHTML=segHtml()+'<div class="card empty">'+(e.status===429? "Quiz server is busy. Try again in a minute." : esc(e.message))+'<br><br><button class="btn sm" id="qRetry">Try again</button></div>'; });
+  $("sv-quiz").innerHTML=segHtml()+waitBox("quiz", 12);
+  var qp=quizGet(); QWARM=null;   // a warmed answer is used once; later visits ask again (the quiz is already made, so that is quick)
+  qp.then(function(d){ return new Promise(function(res){ waitFinish(function(){ res(d); }); }); }).then(function(d){ Q=d; qAns=d.questions.map(function(){return -1;}); if(!d.completed){ qAns=ansLoad("ek_qa_"+d.id, qAns); igStart("quiz", d.id); } renderQuiz(); })
+  .catch(function(e){ QWARM=null; $("sv-quiz").innerHTML=segHtml()+'<div class="card empty">'+(e.status===429? "Quiz server is busy. Try again in a minute." : esc(e.message))+'<br><br><button class="btn sm" id="qRetry">Try again</button></div>'; });
 }
 function qBlock(qs, ans, done, k){
   return qs.map(function(q,i){
@@ -3179,7 +3241,7 @@ function renderPractice(){ setTimeout(egSync,0);
   $("sv-quiz").innerHTML=h;
 }
 function startPractice(){
-  var b=$("pStartBtn"); if(b){ b.disabled=true; b.innerHTML='<span class="spinner"></span> Making your test… (up to 30 sec)'; }
+  var b=$("pStartBtn"); if(b){ b.disabled=true; b.innerHTML='<span class="spinner"></span> '+tr("Test തയ്യാറാക്കുന്നു…","Test बना रहे हैं…","Making your test…"); if(!$("pWait")) b.insertAdjacentHTML("afterend",'<div id="pWait" style="margin-top:10px">'+waitBox("test", 20)+'</div>'); }
   api("/api/practice/start",{subject_id:pSel.subject, chapter_ids:pSel.chapters, n:pSel.n}).then(function(d){ P=d; pAns=d.questions.map(function(){return -1;}); pStart=Date.now(); igStart("practice", d.id); renderPractice(); window.scrollTo(0,0); saveUI(); })
   .catch(function(e){ if(e.data && e.data.limit){ renderPractice(); return; } toast(e.status===429? (e.message==="limit"? "Today's practice limit reached. Try tomorrow." : e.message==="slowdown"? tr("⚡ വേഗം കൂടിപ്പോയി — കുറച്ചു കഴിഞ്ഞ് വീണ്ടും. ഇപ്പോൾ notes വായിക്കൂ 📖","⚡ बहुत तेज़ — थोड़ी देर बाद। अभी notes पढ़ो 📖","⚡ Practice is paused for a few minutes after a rushed test. Read your notes now 📖")+(e.data&&e.data.until? " ("+new Date(e.data.until).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})+")" : "") : "Ekanthi Agent is busy. Try again in a minute.") : e.message); renderPractice(); });
 }
@@ -4279,7 +4341,7 @@ function mockClick(e){
   var kb=e.target.closest("#mKind button"); if(kb){ mSel.kind=kb.dataset.k; renderMock(); return true; }
   var o=e.target.closest(".opt[data-mq]"); if(o){ var n=Number(o.dataset.mq); igAns(n); mAns[n]=Number(o.dataset.o); o.parentNode.querySelectorAll(".opt").forEach(function(x){x.classList.toggle("sel",x===o);}); try{ localStorage.setItem("ek_mock_"+M.id, JSON.stringify({a:mAns,t:mStart})); }catch(er){} return true; }
   var id=e.target.id;
-  if(id==="mStartBtn"){ if(mSel.scope==="pick" && !mSel.chapters.length){ toast("Choose at least one chapter"); return true; } var b=e.target; b.disabled=true; b.innerHTML='<span class="spinner"></span> Preparing your question paper… (up to 1–2 minutes)';
+  if(id==="mStartBtn"){ if(mSel.scope==="pick" && !mSel.chapters.length){ toast("Choose at least one chapter"); return true; } var b=e.target; b.disabled=true; b.innerHTML='<span class="spinner"></span> '+tr("Question paper തയ്യാറാക്കുന്നു…","Question paper बना रहे हैं…","Preparing your question paper…"); if(!$("mWait")) b.insertAdjacentHTML("afterend",'<div id="mWait" style="margin-top:10px">'+waitBox("paper", 60)+'</div>');
     api("/api/mock/start",{subject_id:mSel.subject, kind:mSel.kind, chapter_ids: mSel.scope==="pick"? mSel.chapters : []}).then(openMock).catch(function(er){ toast(er.status===429?(er.message==="limit"?"Today's mock limit reached. Try tomorrow.":"Ekanthi Agent is busy. Try again in a minute."):er.message); renderMock(); }); return true; }
   if(id==="mCheck"){ photoCheck("mock-"+M.id, M.questions.filter(function(q){return q.type!=="mcq";}).map(function(q){return q.n;}), "mCheckOut", e.target.closest("#mCheck")); return true; }
   if(id==="mSubmit"){
@@ -4450,7 +4512,7 @@ function startStudent(){
   $("sv-today").innerHTML='<div class="card empty"><span class="spinner"></span></div>';
   // show the saved home screen instantly, fresh data replaces it a moment later
   try{ var cs=lsGet(snapKey()); if(cs){ S=JSON.parse(cs); headRender(); try{ skillsNav(); applySimple(); }catch(e){} if(sView==="today"||!sView){ renderToday(); } } }catch(e){ S=null; }
-  loadMe().then(function(){ if(!resumeStudent()) setSView("today"); try{ applySimple(); }catch(e){} draftFill(document); liveStart(); var mb=$("sMsg"); if(mb) mb.onclick=openMsgs; var ab=$("askBtn"); if(ab) ab.onclick=askOpen; var ab2=$("sAsk"); if(ab2) ab2.onclick=askOpen; if(/[?&]msg=/.test(location.search)){ setTimeout(openMsgs, 600); try{ history.replaceState(null,"",location.pathname); }catch(e){} } startBeat(); lastHwCheck=Date.now(); var hwP=loadHwList(); if(!S.introSeen) showIntro(function(){ api("/api/intro-seen",{}).catch(function(){}); S.introSeen=true; setTimeout(function(){ showSetup(function(){ hwP.then(hwNotice); }); },300); }); else showSetup(function(){ hwP.then(hwNotice); }); pushRefresh(); }).catch(function(e){ $("sv-today").innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
+  loadMe().then(function(){ try{ document.body.classList.toggle("spin-classic", !!(S.speed&&S.speed.spinner==="classic")); }catch(e){} quizWarm(); if(!resumeStudent()) setSView("today"); try{ applySimple(); }catch(e){} draftFill(document); liveStart(); var mb=$("sMsg"); if(mb) mb.onclick=openMsgs; var ab=$("askBtn"); if(ab) ab.onclick=askOpen; var ab2=$("sAsk"); if(ab2) ab2.onclick=askOpen; if(/[?&]msg=/.test(location.search)){ setTimeout(openMsgs, 600); try{ history.replaceState(null,"",location.pathname); }catch(e){} } startBeat(); lastHwCheck=Date.now(); var hwP=loadHwList(); if(!S.introSeen) showIntro(function(){ api("/api/intro-seen",{}).catch(function(){}); S.introSeen=true; setTimeout(function(){ showSetup(function(){ hwP.then(hwNotice); }); },300); }); else showSetup(function(){ hwP.then(hwNotice); }); pushRefresh(); }).catch(function(e){ $("sv-today").innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
 }
 
 // 📚 "Ekanthi Team opened a book for you" pop-up (students and parents), shown once
