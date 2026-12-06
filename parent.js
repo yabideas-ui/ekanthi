@@ -1,4 +1,4 @@
-/*EKA 247*/
+/*EKA 248*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 function pBooksLoad(child){ var box=$("pBooks"); if(!box) return; api("/api/parent/books?child="+child).then(function(d){ if(!d.state||d.state.state==="off"){ box.innerHTML=""; return; } BK.p=d; BK.pc=child; pBooksDraw(); }).catch(function(){ box.innerHTML=""; }); }
@@ -58,6 +58,7 @@ var P_DID={quiz:["📝","Daily quiz"],practice:["🧪","Practice test"],homework
 function pDraw(){ var d=PC.d, r=d.report||{}, P=PH.perms||{}, first=d.name.split(" ")[0], h=pKids();
   var st={green:["🟢",tr("നന്നായി പോകുന്നു","अच्छा चल रहा है","On track"),"#e8f8ee","#16a34a"], amber:["🟠",tr("കുറച്ചു കൂടി ശ്രദ്ധ വേണം","थोड़ा और ध्यान चाहिए","Needs a little push"),"#fff6e5","#d97706"], red:["🔴",tr("ശ്രദ്ധിക്കണം","ध्यान देना ज़रूरी","Needs attention"),"#fdecec","#dc2626"]}[r.status||"amber"];
   h+='<div class="card p-hero p-hero2"><div class="row" style="gap:14px;align-items:center"><div class="p-av">'+esc((d.name||"?").trim().charAt(0).toUpperCase())+'</div><div style="flex:1;min-width:0"><div class="p-nm">'+esc(d.name)+'</div><div class="muted small">'+esc(r.cls||"")+'</div></div></div><div class="p-st" style="background:'+st[2]+';color:'+st[3]+'"><i style="background:'+st[3]+'"></i>'+st[1]+'</div>'+(d.locked?'<div class="small" style="margin-top:6px;color:#b91c1c">🔒 '+tr("App ഇപ്പോൾ lock ആണ് — Ekanthi Team-നെ WhatsApp ചെയ്യൂ.","App अभी lock है — Ekanthi Team को WhatsApp कीजिए।","The app is locked right now — please WhatsApp Ekanthi Team.")+'</div>':'')+'</div>';
+  { var FU=PH.fixUi||{}; if(FU.place!=="bottom" && (FU.on||FU.books!==false)) h+='<div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap">'+(FU.on?'<button class="btn ghost sm" data-sm="pfix">✏️ '+tr("അധ്യായം / വിഷയം തിരുത്ത്","Chapter / subject सुधार","Fix a chapter / subject")+'</button>':'')+(FU.books!==false?'<button class="btn ghost sm" data-sm="pbooks">📚 '+tr("സ്കൂൾ പുസ്തകങ്ങൾ","School की किताबें","School books")+'</button>':'')+'</div>'+fixTipHtml(FU); }
   if(d.today){ var t=d.today, did=Object.keys(t.did||{}); var tile=function(ic, lab, ok, val){ return '<div class="p-tile'+(ok?' ok':'')+'"><span class="p-ti">'+ic+'</span><span class="p-tl">'+lab+'</span><b>'+val+'</b></div>'; };
     h+='<div class="card"><h2>📅 '+tr("ഇന്ന്","आज","Today")+'</h2><div class="p-tiles">'+
     tile("📱", tr("App തുറന്നോ","App खोला?","Opened app"), t.opened, t.opened? t.mins+' min' : tr("ഇതുവരെ ഇല്ല","अभी नहीं","Not yet"))+
