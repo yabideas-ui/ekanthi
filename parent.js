@@ -1,4 +1,4 @@
-/*EKA 254*/
+/*EKA 256*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 function pBooksLoad(child){ var box=$("pBooks"); if(!box) return; api("/api/parent/books?child="+child).then(function(d){ if(!d.state||d.state.state==="off"){ box.innerHTML=""; return; } BK.p=d; BK.pc=child; pBooksDraw(); }).catch(function(){ box.innerHTML=""; }); }
@@ -30,7 +30,7 @@ function pBooksArrange(){ var d=BK.p, picks=d.books.filter(function(x){ return x
   draw(); }
 
 // ===================== 👨‍👩‍👧 PARENT PORTAL =====================
-function startParent(){ show("parent"); LANG=lsGet("ek_plang")||"en"; $("pMain").innerHTML='<div class="card empty"><span class="spinner"></span></div>';
+function startParent(){ show("parent"); LANG=lsGet("ek_plang")||"en"; bigwLoad(); $("pMain").innerHTML='<div class="card empty"><span class="spinner"></span></div>';
   api("/api/parent/me").then(function(d){ PH=d; if(d.mustChange && !VA) setTimeout(pFirstPw, 600); setTimeout(function(){ try{ bkPop(); }catch(e){} }, 2200); if(d.lang){ LANG=d.lang; lsSet("ek_plang", LANG); } pHead(); if(!lsGet("ek_plang_set")) pLangPick(); else setTimeout(function(){ dykShow(); }, 1200); if(!d.children.length){ $("pMain").innerHTML='<div class="card empty">'+tr("കുട്ടിയെ ചേർത്തിട്ടില്ല — Ekanthi Team-നെ അറിയിക്കൂ.","बच्चा जुड़ा नहीं है — Ekanthi Team को बताइए।","No child is linked yet — please tell Ekanthi Team.")+'</div>'; return; }
     pLoad(PC.id && d.children.some(function(c){ return c.id===PC.id; })? PC.id : d.children[0].id); })
   .catch(function(e){ if(e.status===401) return logout(true); $("pMain").innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });

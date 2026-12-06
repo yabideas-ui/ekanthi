@@ -1204,7 +1204,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 254; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 256; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -3154,6 +3154,19 @@ function waitBox(kind, est){ var st=WB_STEPS[kind]||WB_STEPS.test, id="wb"+Math.
     (wu?'<div class="wu" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px"></div>':'<div class="small muted" style="margin-top:12px">💡 '+esc(L(tip))+'</div>')+'</div>';
   if(wu) setTimeout(function(){ var el=document.getElementById(id); if(el) wuMount(el.querySelector(".wu"), wu); }, 0);
   return h; }
+// ⏳ a small loading sign that stays more than a moment grows into the Ekanthi E (filling up) with a friendly line — students, parents, tutors and admin (⚡ Speed card)
+var BIGW=(function(){ try{ return JSON.parse(lsGet("ek_ui")||"null"); }catch(e){ return null; } })();
+function bigwCfg(){ var sp=(role==="student"&&S&&S.speed)||(BIGW&&BIGW.speed)||{}; return {on:!(sp.big&&sp.big[role==="tutor"?"tutor":role]===false), delay:(sp.bigDelay||1.5)*1000}; }
+function bigwLoad(){ if(!token||role==="student") return; api("/api/u/ui",{}).then(function(d){ BIGW=d; lsSet("ek_ui", JSON.stringify(d)); }).catch(function(){}); }
+var BIGW_T={student:function(){ var a=(Math.random()<.5&&typeof WU_FACTS!=="undefined")? WU_FACTS : WB_TIPS, x=a[Math.floor(Math.random()*a.length)]; return (a===WB_TIPS?"💡 ":"🤓 ")+tr(x[0],x[1],x[2]); },
+  parent:function(){ var a=[["ദിവസവും ഒരേ സമയത്ത് പഠിക്കുന്നത് ശീലമാക്കാം.","रोज़ एक ही समय पर पढ़ाई की आदत बनाइए।","A fixed study time every day builds the habit."],["ചെറിയ ശ്രമത്തിനും അഭിനന്ദിക്കൂ — അത് ആത്മവിശ്വാസം കൂട്ടും.","छोटी कोशिश की भी तारीफ़ करें — भरोसा बढ़ता है।","Praise small efforts — it builds confidence."],["പഠിക്കുമ്പോൾ ഫോൺ ദൂരെ വയ്ക്കാം.","पढ़ते समय फ़ोन दूर रखें।","Keep phones away during study time."],["മറ്റുള്ളവരുമായി താരതമ്യം വേണ്ട — ഇന്നലത്തെക്കാൾ നന്നായാൽ മതി.","दूसरों से तुलना नहीं — कल से बेहतर, बस।","No comparing with others — just better than yesterday."]], x=a[Math.floor(Math.random()*a.length)]; return "💡 "+tr(x[0],x[1],x[2]); },
+  tutor:function(){ var a=["A quick message to a parent each week keeps students on track.","Praise effort specifically: “6 quizzes this week” beats “good job”.","Check 🔔 Updates daily — students' requests wait there.","Weak chapter? Give one short practice test, not a long one.","Corrections from students make the chapters better for everyone."]; return "💡 "+a[Math.floor(Math.random()*a.length)]; }};
+function bigwHtml(){ var cid="bwc"+Math.random().toString(36).slice(2); return '<svg class="ebig" viewBox="0 0 120 120" width="72" height="72" aria-label="Loading"><defs><clipPath id="'+cid+'"><path class="e-cl" d="M0 120 L120 120 L120 120 L0 120 Z"/></clipPath></defs><rect x="5" y="5" width="110" height="110" rx="26" fill="#eef2f7" stroke="#d9e1ea" stroke-width="3"/><text x="60" y="92" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="92" fill="#c9d3df">E</text><g clip-path="url(#'+cid+')"><rect x="5" y="5" width="110" height="110" rx="26" fill="#f6c343" stroke="#d9a62a" stroke-width="3"/><text x="60" y="92" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="92" fill="#143a5e">E</text></g></svg><div class="e-pc" style="font-weight:800;margin-top:2px">0%</div><div class="bw-t small muted" style="margin-top:6px;min-height:2.6em;transition:opacity .3s"></div>'; }
+setInterval(function(){ if(!token||!role) return; var c=bigwCfg(); if(!c.on) return; var now=Date.now();
+  document.querySelectorAll(".spinner").forEach(function(sp){ if(sp.dataset.bw||!sp.offsetParent||sp.closest("button,.btn,.chip,.pill,#vaBar,.wb,.big-wait,label,select")) return; var p=sp.parentElement; if(!p||p.textContent.trim().length>40||p.getBoundingClientRect().width<180) return;
+    if(!sp.dataset.t0){ sp.dataset.t0=now; return; } if(now-Number(sp.dataset.t0)<c.delay) return; sp.dataset.bw=1; sp.style.display="none";
+    var d=document.createElement("div"); d.className="big-wait"; d.style.cssText="text-align:center;padding:14px 8px"; d.innerHTML=bigwHtml(); p.appendChild(d); var t0=now, R=BIGW_T[role==="tutor"?"tutor":role]||BIGW_T.tutor, tt=d.querySelector(".bw-t"), last=0;
+    (function step(){ if(!document.body.contains(d)) return; var dt=Date.now()-t0; eDraw(d, Math.round(95*(1-Math.exp(-dt/5000))), dt); if(Date.now()-last>4500){ last=Date.now(); tt.style.opacity=0; setTimeout(function(){ tt.textContent=R(); tt.style.opacity=1; }, last===0?0:250); } requestAnimationFrame(step); })(); }); }, 400);
 // the colour rises from the bottom with a small wave; at 100% the tile is the full Ekanthi icon
 function eDraw(el, p, dt){ var c=el.querySelector(".e-cl"); if(!c) return; var top=120-p*1.2, d="M0 "+top.toFixed(1), ph=dt/280, amp=p>=100?0:3;
   for(var x=0;x<=120;x+=6) d+=" L"+x+" "+(top+Math.sin(x/14+ph)*amp).toFixed(1); c.setAttribute("d", d+" L120 125 L0 125 Z"); var pc=el.querySelector(".e-pc"); if(pc) pc.textContent=Math.round(p)+"%"; }
