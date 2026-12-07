@@ -1209,7 +1209,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 268; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 270; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -2857,7 +2857,7 @@ function xfabClose(sh){ var own=[].filter.call(sh.querySelectorAll("[data-x]"),f
 setInterval(function(){ document.querySelectorAll(".m-sheet").forEach(function(sh){ var inn=sh.querySelector(":scope > .in"); if(!inn || inn.querySelector(":scope > .xfab-w")) return; var r=inn.getBoundingClientRect(), has=[].some.call(inn.querySelectorAll("[data-x], .btn"),function(b){ var q=b.getBoundingClientRect(); return /✕|×/.test(b.textContent) && q.top-r.top<70 && q.width>0; }); if(has) return;
   var wr=document.createElement("div"); wr.className="xfab-w"; wr.innerHTML='<button type="button" class="xfab" aria-label="Close" title="Close">✕</button>'; inn.insertBefore(wr, inn.firstChild); wr.firstChild.onclick=function(e){ e.stopPropagation(); xfabClose(sh); }; }); }, 300);
 document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return; var L=document.querySelectorAll(".m-sheet"); if(L.length) xfabClose(L[L.length-1]); });
-function ekSheet(html, id){ if(id && $(id)) $(id).remove(); var w=document.createElement("div"); w.className="m-sheet"; if(id) w.id=id; w.innerHTML='<div class="in">'+html+'</div>'; w.onclick=function(e){ if(e.target===w||e.target.closest("[data-x]")) w.remove(); }; document.body.appendChild(w); return w; }
+function ekSheet(html, id){ if(id && $(id)) $(id).remove(); var w=document.createElement("div"); w.className="m-sheet"; if(id) w.id=id; w.innerHTML='<div class="in">'+html+'</div>'; var inn=w.firstChild; while(w.childNodes.length>1) inn.appendChild(w.childNodes[1]);   /* a stray closing tag in the content must never push buttons outside the window */ w.onclick=function(e){ if(e.target===w||e.target.closest("[data-x]")) w.remove(); }; document.body.appendChild(w); return w; }
 var TIER_NM={lite:"Lite", basic:"Basic", pro:"⭐ Pro"};
 function tierNm(k){ if(!k) return "Basic"; if(TIER_NM[k]) return TIER_NM[k]; var L=[]; try{ L=(T&&T.overview&&T.overview.tiers)||(T&&T.lim&&T.lim.custom&&T.lim.custom.map(function(c){ return {k:c.k, name:c.icon+" "+c.name}; }))||(S&&S.plan2&&S.plan2.custom)||[]; }catch(e){} for(var i=0;i<L.length;i++) if(L[i].k===k) return L[i].name; return k.charAt(0).toUpperCase()+k.slice(1); }
 function moneyTxt(p){ return p&&p.amount? (Number(p.amount)===0? tr("Free","Free","Free") : p.currency==="INR"?"₹"+p.amount:p.amount+" "+p.currency) : ""; }
