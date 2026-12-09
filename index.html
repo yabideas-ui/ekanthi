@@ -1209,7 +1209,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 275; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 276; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -3954,10 +3954,20 @@ document.addEventListener("click", function(e){ if(!e.target || e.target.id!=="c
   document.querySelectorAll("[data-cor]").forEach(function(t){ var v=t.value.trim(); if(v){ cor[t.dataset.cor]=v; n++; } });
   if(!n){ $("corErr").textContent=tr("ഒരു തിരുത്തെങ്കിലും എഴുതൂ","कम से कम एक सुधार लिखो","Write at least one correction"); return; }
   b.disabled=true; api("/api/homework/correct",{id:HW.cur.id, corrections:cor}).then(function(d){ HW.cur=d; toast("✅ "+tr("അയച്ചു","भेज दिया","Sent")); renderHw(); }).catch(function(er){ b.disabled=false; $("corErr").textContent=er.message; }); });
+// 📷 homework question photos (from admin / tutor) — loaded after the page draws; tap to open full size
+var hwQphCache={};
+function hwQph(c){ var ids=(c&&c.qphotos)||[]; if(!ids.length) return ""; setTimeout(hwQphLoad,30);
+  return '<div><div class="small" style="font-weight:700;margin:4px 0">📷 '+tr("ഹോംവർക്ക് ഫോട്ടോകൾ","Homework photos","Homework photos")+' ('+ids.length+')</div><div class="row" style="gap:8px;flex-wrap:wrap">'+ids.map(function(id){ return '<a href="#" class="hwqp" data-qph="'+id+'" style="display:block;width:96px;height:96px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f3f1ec;text-align:center;line-height:96px"><span class="spinner"></span></a>'; }).join("")+'</div><div class="muted small">'+tr("ഫോട്ടോയിൽ തൊട്ടാൽ വലുതായി കാണാം","Tap a photo to see it big","Tap a photo to see it big")+'</div></div>'; }
+window.hwQph=hwQph;
+function hwQphLoad(){ document.querySelectorAll("a.hwqp[data-qph]").forEach(function(el){ if(el.dataset.ld) return; el.dataset.ld="1"; var id=el.dataset.qph;
+  var p=hwQphCache[id]||fetch(API_URL+"/api/subfile?id="+id,{headers:{Authorization:"Bearer "+token}}).then(function(r){ if(!r.ok) throw new Error("x"); var mime=r.headers.get("X-File-Mime")||"image/jpeg"; return r.text().then(function(t){ return URL.createObjectURL(b64ToBlob(t,mime)); }); });
+  hwQphCache[id]=p; p.then(function(u){ el.innerHTML='<img src="'+u+'" style="width:100%;height:100%;object-fit:cover">'; el.dataset.url=u; }).catch(function(){ delete hwQphCache[id]; el.innerHTML="⚠️"; el.dataset.ld=""; }); }); }
+document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest("a.hwqp"); if(!a) return; e.preventDefault(); if(!a.dataset.url){ hwQphLoad(); return; }
+  ekSheet('<div style="text-align:center"><img src="'+a.dataset.url+'" style="max-width:100%;max-height:80vh;border-radius:10px"></div><div class="row" style="justify-content:center;margin-top:8px"><a class="btn ghost sm" href="'+a.dataset.url+'" download="homework-photo.jpg">⬇️ Save</a></div>',"hwQphS"); });
 function renderHw(){
   clearInterval(HW.timer);
   var c=HW.cur, sub=c.submission, done=sub&&(sub.status==="submitted"||sub.status==="reviewed"), started=sub&&sub.started_at;
-  var h='<a href="#" id="hwBack">← Today</a><div class="card stack"><div class="row between"><h2 style="font-size:18px">'+esc(c.title)+'</h2><span class="pill p3">'+KIND_TXT[c.kind]+'</span></div><div class="muted small">Due '+fmtDate(c.due_date)+(c.time_limit?' · Time limit '+c.time_limit+' min':' · No time limit')+'</div>'+(c.instructions?'<div class="notes">'+md(c.instructions)+'</div>':'')+'</div>';
+  var h='<a href="#" id="hwBack">← Today</a><div class="card stack"><div class="row between"><h2 style="font-size:18px">'+esc(c.title)+'</h2><span class="pill p3">'+KIND_TXT[c.kind]+'</span></div><div class="muted small">Due '+fmtDate(c.due_date)+(c.time_limit?' · Time limit '+c.time_limit+' min':' · No time limit')+'</div>'+(c.instructions?'<div class="notes">'+md(c.instructions)+'</div>':'')+hwQph(c)+'</div>';
   if(done && c.held){
     h+='<div class="card" style="text-align:center;padding:22px"><div style="font-size:40px">📝</div><div class="score" style="font-size:24px">✓ '+tr("സമർപ്പിച്ചു","जमा हो गया","Submitted")+'</div><div class="muted" style="margin-top:6px">'+tr("Ekanthi Team നിന്റെ ഉത്തരങ്ങൾ നോക്കുന്നു. Ekanthi Team share ചെയ്യുമ്പോൾ മാർക്കും ശരിയായ ഉത്തരങ്ങളും വിശദീകരണവും ഇവിടെ കാണാം.","Ekanthi Team तुम्हारे जवाब देख रही हैं। Share करने पर marks, सही जवाब और explanation यहीं दिखेंगे।","Ekanthi Team is checking your answers. When we share them, you'll see your marks, the correct answers and explanations here.")+'</div></div>';
   } else if(done){
