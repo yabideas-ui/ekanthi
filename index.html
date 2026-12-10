@@ -1209,7 +1209,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 280; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 281; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4490,9 +4490,66 @@ function openMock(d){ setTimeout(saveUI,0);
 }
 
 // ----- progress -----
+// ===================== 🏫 School marks & exam dates — one card, same for student / parent / tutor / owner (private: never shown to other students) =====================
+var SCHX={};
+function schBox(el, base, ex){ if(!el) return; el.dataset.base=base; el.dataset.ex=JSON.stringify(ex||{}); schLoad(el); }
+window.schBox=schBox;
+function schEx(el){ try{ return JSON.parse(el.dataset.ex||"{}"); }catch(e){ return {}; } }
+function schLoad(el){ var ex=schEx(el), q=ex.child?"?child="+ex.child:ex.student_id?"?id="+ex.student_id:"";
+  api(el.dataset.base+"/school/get"+q).then(function(d){ SCHX[el.id]=d; schDraw(el); }).catch(function(){ el.innerHTML=''; }); }
+function schPost(el, op, body){ return api(el.dataset.base+"/school/"+op, Object.assign({}, schEx(el), body)).then(function(d){ if(d&&d.list){ SCHX[el.id]=d; schDraw(el); } return d; }); }
+function schPc(r){ return r&&Number(r.total)? Math.round(Number(r.marks)/Number(r.total)*100) : null; }
+function schDraw(el){ var d=SCHX[el.id]; if(!d||!d.on){ el.innerHTML=''; return; }
+  var L=d.list, last=L[L.length-1], h='<div class="card stack"><div class="row between" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">🏫 '+tr("സ്കൂൾ മാർക്ക്","स्कूल के marks","School marks")+'</h3><div class="row" style="gap:6px">'+(d.canMarks?'<button class="btn sm" data-sch="add">+ '+tr("മാർക്ക്","Marks","Marks")+'</button>':'')+((d.canExams||d.upcoming.length)?'<button class="btn ghost sm" data-sch="exams">📅 '+tr("പരീക്ഷ തീയതികൾ","परीक्षा तारीखें","Exam dates")+'</button>':'')+'</div></div>';
+  if(d.askFor.length&&d.canMarks) h+='<div class="small" style="background:#fff7ed;border-radius:10px;padding:8px">📝 '+esc(d.askFor[0])+' '+tr("കഴിഞ്ഞോ? മാർക്ക് കിട്ടിയെങ്കിൽ ചേർക്കൂ","हो गया? marks मिले तो जोड़ो","is over — got the marks? Add them")+' <button class="btn ghost sm" data-sch="add" data-exam="'+esc(d.askFor[0])+'">+ '+tr("ചേർക്കൂ","जोड़ो","Add")+'</button></div>';
+  if(d.since) h+='<div class="small" style="background:#ecfdf5;border-radius:10px;padding:8px">🚀 '+tr("Ekanthi-ക്ക് ശേഷം","Ekanthi के बाद","Since Ekanthi")+': '+esc(d.since.from)+' <b>'+d.since.fromPct+'%</b> → '+esc(d.since.to)+' <b>'+d.since.toPct+'%</b> '+(d.since.toPct>d.since.fromPct?'⬆️':d.since.toPct<d.since.fromPct?'⬇️':'')+'</div>';
+  if(!L.length) h+='<div class="small muted">'+tr("സ്കൂൾ പരീക്ഷയുടെ മാർക്ക് ചേർത്താൽ പുരോഗതി കാണാം, ദുർബല വിഷയങ്ങൾക്ക് Ekanthi കൂടുതൽ സഹായിക്കും. ഇത് മറ്റ് കുട്ടികൾ കാണില്ല 🔒","स्कूल परीक्षा के marks जोड़ो — progress दिखेगा और कमज़ोर विषयों में Ekanthi ज़्यादा मदद करेगा। दूसरे बच्चे नहीं देखेंगे 🔒","Add your school exam marks — you will see your progress, and Ekanthi helps more in weak subjects. Other students can't see this 🔒")+'</div>';
+  else { h+='<div class="row between"><b>'+esc(last.exam)+' <span class="muted small">'+(last.date?fmtDate(last.date):'')+'</span></b>'+(last.pct!==null?'<b>'+last.pct+'%</b>':'')+'</div>'+
+      d.review.map(function(r){ var row=last.rows.filter(function(x){ return x.subject===r.subject; })[0]; return '<div class="row between small"><span>'+esc(r.subject)+'</span><span>'+(row?(row.marks+(row.total?' / '+row.total:'')):'')+(r.pct!==null?' · <b>'+r.pct+'%</b>':'')+(r.d===null?'':r.d>0?' <span style="color:#15803d">⬆️ +'+r.d+'</span>':r.d<0?' <span style="color:#b91c1c">⬇️ '+r.d+'</span>':' ➖')+'</span></div>'; }).join("");
+    var dn=d.review.filter(function(r){ return r.d!==null&&r.d<=-5; }), up=d.review.filter(function(r){ return r.d!==null&&r.d>=5; });
+    if(dn.length||up.length) h+='<div class="small" style="background:#f8fafc;border-radius:10px;padding:8px">'+(up.length?'👏 '+up.map(function(r){ return esc(r.subject); }).join(", ")+' '+tr("മെച്ചപ്പെട്ടു!","बेहतर हुआ!","went up — well done!")+'<br>':'')+(dn.length?'💪 '+dn.map(function(r){ return esc(r.subject); }).join(", ")+' '+tr("കുറഞ്ഞു — Ekanthi-ലെ “ഇന്നത്തെ പഠനം” ഇനി ഈ വിഷയത്തിന് മുൻഗണന നൽകും.","कम हुआ — “आज की पढ़ाई” अब इस विषय को पहले लेगी।","went down — “Today's study” will now give this subject more practice."):'')+'</div>';
+    var withPct=L.filter(function(g){ return g.pct!==null; });
+    if(withPct.length>1) h+=lineChart(withPct.slice(-8).map(function(g){ return {x:g.exam.slice(0,10), y:g.pct}; }));
+    h+='<details><summary class="small" style="cursor:pointer">'+tr("എല്ലാ പരീക്ഷകളും","सभी परीक्षाएँ","All exams")+' ('+L.length+')</summary>'+L.slice().reverse().map(function(g,i){ var k=L.length-1-i; return '<div class="row between small" style="margin:4px 0"><span>'+esc(g.exam)+' <span class="muted">'+(g.date?fmtDate(g.date):'')+' · '+esc(g.rows[0].by_name||"")+'</span></span><span>'+(g.pct!==null?'<b>'+g.pct+'%</b> ':'')+(d.canMarks?'<button class="btn ghost sm" data-sch="edit" data-k="'+k+'">✏️</button>':'')+(d.canDel&&d.canMarks?'<button class="btn ghost sm" data-sch="del" data-k="'+k+'">🗑</button>':'')+'</span></div>'; }).join("")+'</details>'; }
+  if(d.upcoming.length) h+='<div class="small">'+d.upcoming.slice(0,4).map(function(e){ var n=Math.round((new Date(e.date)-new Date((S&&S.today)||new Date().toISOString().slice(0,10)))/864e5); return '<span class="pill" style="margin:2px">📅 '+esc(e.subject||e.exam)+' · '+fmtDate(e.date)+(n>=0?' ('+n+' '+tr("ദിവസം","दिन","days")+')':'')+'</span>'; }).join("")+'</div>';
+  el.innerHTML=h+'<div class="muted" style="font-size:11px">🔒 '+tr("കുട്ടി, രക്ഷിതാവ്, ട്യൂട്ടർ, Ekanthi Team — ഇവർക്ക് മാത്രം","सिर्फ बच्चा, माता-पिता, tutor और Ekanthi Team","Only the student, parent, tutor and Ekanthi Team can see this")+'</div></div>';
+  el.onclick=function(e){ var b=e.target.closest("[data-sch]"); if(!b) return; var a=b.dataset.sch;
+    if(a==="add") schMarks(el, null, b.dataset.exam); if(a==="edit") schMarks(el, d.list[Number(b.dataset.k)]);
+    if(a==="del"){ var g=d.list[Number(b.dataset.k)]; if(confirm(tr("ഈ പരീക്ഷയുടെ മാർക്ക് കളയണോ?","इस परीक्षा के marks हटाएँ?","Delete the marks of ")+" "+g.exam+"?")) schPost(el,"marks/del",{exam:g.exam,date:g.date||""}).then(function(){ toast("🗑"); }).catch(function(er){ toast(er.message); }); }
+    if(a==="exams") schExams(el); }; }
+function schMarks(el, g, exName){ var d=SCHX[el.id], prevT={}; d.list.forEach(function(x){ x.rows.forEach(function(r){ if(r.total) prevT[r.subject.toLowerCase()]=r.total; }); });
+  var rows=(g? g.rows.map(function(r){ return {subject:r.subject, subject_id:r.subject_id, marks:r.marks, total:r.total}; }) : d.subjects.map(function(s){ return {subject:s.name, subject_id:s.id, marks:"", total:prevT[s.name.toLowerCase()]||""}; }));
+  var exam=g?g.exam:(exName||""), date=g?(g.date||""):((S&&S.today)||new Date().toISOString().slice(0,10)); photoStore.schm=[];
+  var w=ekSheet('<div id="schM"></div>',"schMS");
+  function keep(){ var x=$("schM"); if(!x) return; var sel=$("smEx"); exam=sel&&sel.value==="__o"?($("smExO")?$("smExO").value:""):(sel?sel.value:exam); date=$("smDt")?$("smDt").value:date;
+    rows.forEach(function(r,i){ var m=$("smM"+i), t=$("smT"+i), n=$("smN"+i); if(m) r.marks=m.value; if(t) r.total=t.value; if(n) r.subject=n.value; }); }
+  function draw(){ var names=d.names.slice(); if(exam&&names.indexOf(exam)<0) names.push(exam);
+    $("schM").innerHTML='<h3>🏫 '+(g?tr("മാർക്ക് തിരുത്തുക","marks बदलो","Edit marks"):tr("സ്കൂൾ മാർക്ക് ചേർക്കുക","स्कूल marks जोड़ो","Add school marks"))+'</h3>'+
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="smEx" style="flex:1;min-width:140px"><option value="">— '+tr("പരീക്ഷ","परीक्षा","Exam")+' —</option>'+names.map(function(n){ return '<option'+(n===exam?' selected':'')+'>'+esc(n)+'</option>'; }).join("")+'<option value="__o">'+tr("മറ്റൊന്ന്…","दूसरा…","Other…")+'</option></select><input type="date" id="smDt" value="'+esc(date)+'" style="width:auto"></div><input type="text" id="smExO" placeholder="'+tr("പരീക്ഷയുടെ പേര്","परीक्षा का नाम","Exam name")+'" style="display:none;margin-top:6px">'+
+      (d.photo?'<details style="margin:8px 0"><summary class="small" style="cursor:pointer">📷 '+tr("മാർക്ക് ഷീറ്റിന്റെ ഫോട്ടോ എടുത്താൽ ഞാൻ നിറയ്ക്കാം","marksheet की photo से भर दूँ","Fill from a photo of the mark sheet")+'</summary>'+photoPicker("schm",2)+'<button class="btn ghost sm" id="smRd" style="margin-top:6px">✨ '+tr("ഫോട്ടോ വായിക്കൂ","photo पढ़ो","Read the photo")+'</button></details>':'')+
+      '<div class="small muted" style="margin:4px 0">'+tr("ഓരോ വിഷയത്തിന്റെയും മാർക്ക് / ആകെ. ഇല്ലാത്തത് ഒഴിച്ചിടാം.","हर विषय के marks / कुल। जो नहीं है खाली छोड़ो।","Marks / out of, for each subject. Leave blank if not written.")+'</div>'+
+      rows.map(function(r,i){ return '<div class="row" style="gap:6px;margin:4px 0;align-items:center">'+(r.subject_id?'<span style="flex:1;min-width:0" class="small"><b>'+esc(r.subject)+'</b></span>':'<input type="text" id="smN'+i+'" value="'+esc(r.subject)+'" placeholder="'+tr("വിഷയം","विषय","Subject")+'" style="flex:1;min-width:0">')+'<input type="number" inputmode="decimal" id="smM'+i+'" value="'+esc(r.marks===null?"":r.marks)+'" placeholder="'+tr("മാർക്ക്","marks","marks")+'" style="width:76px"><span>/</span><input type="number" inputmode="decimal" id="smT'+i+'" value="'+esc(r.total||"")+'" placeholder="100" style="width:66px"></div>'; }).join("")+
+      '<button class="btn ghost sm" id="smAddR">+ '+tr("മറ്റൊരു വിഷയം","और विषय","Another subject")+'</button><button class="btn block" id="smSave" style="margin-top:10px">'+tr("സേവ് ചെയ്യൂ","सेव करो","Save")+'</button>';
+    $("smEx").onchange=function(){ $("smExO").style.display=this.value==="__o"?"block":"none"; };
+    $("smAddR").onclick=function(){ keep(); rows.push({subject:"", subject_id:null, marks:"", total:""}); draw(); };
+    if($("smRd")) $("smRd").onclick=function(){ if(!(photoStore.schm||[]).length) return toast(tr("ആദ്യം ഫോട്ടോ ചേർക്കൂ","पहले photo जोड़ो","Add a photo first")); keep(); var bt=this; bt.disabled=true; bt.textContent="⏳ …";
+      schPost(el,"marks/read",{images:photoStore.schm}).then(function(r){ (r.rows||[]).forEach(function(x){ var k=rows.filter(function(y){ return y.subject.toLowerCase()===x.subject.toLowerCase(); })[0]; if(k){ k.marks=x.marks; if(x.total) k.total=x.total; } else rows.push({subject:x.subject, subject_id:null, marks:x.marks, total:x.total||""}); }); if(r.exam&&!exam) exam=r.exam; draw(); toast("✅ "+tr("നിറച്ചു — ഒന്ന് നോക്കി ഉറപ്പാക്കൂ","भर दिया — एक बार जाँच लो","Filled — please check the numbers")); }).catch(function(er){ bt.disabled=false; bt.textContent="✨"; toast(er.message); }); };
+    $("smSave").onclick=function(){ keep(); if(!exam) return toast(tr("പരീക്ഷ തിരഞ്ഞെടുക്കൂ","परीक्षा चुनो","Pick the exam")); var bt=this; bt.disabled=true;
+      schPost(el,"marks/save",{exam:exam, date:date, old_date:g?(g.date||""):undefined, rows:rows.map(function(r){ return {subject:r.subject, subject_id:r.subject_id, marks:r.marks===""?null:Number(r.marks), total:Number(r.total)||null}; })}).then(function(){ w.remove(); photoStore.schm=[]; toast("✅ "+tr("സേവ് ചെയ്തു","सेव हो गया","Saved")); }).catch(function(er){ bt.disabled=false; toast(er.message); }); }; }
+  draw();
+  w.addEventListener("change",function(e){ var t=e.target; if(t.type==="file"&&t.dataset.key==="schm") addPhotos(t); }); }
+function schExams(el){ var d=SCHX[el.id], w=ekSheet('<div id="schE"></div>',"schES");
+  function draw(){ d=SCHX[el.id]; var all=d.upcoming.concat(d.past.slice().reverse());
+    $("schE").innerHTML='<h3>📅 '+tr("സ്കൂൾ പരീക്ഷ തീയതികൾ","स्कूल परीक्षा तारीखें","School exam dates")+'</h3><div class="small muted">'+tr("ഇവ ചേർത്താൽ Today-യിലെ countdown നിന്റെ സ്കൂളിലെ തീയതി കാണിക്കും.","ये जोड़ने से Today का countdown तुम्हारे स्कूल की तारीख दिखाएगा।","Add these and the countdown on Today follows your school's dates.")+'</div>'+
+      (all.length? all.map(function(e){ return '<div class="row between small" style="margin:4px 0"><span>'+(e.date<((S&&S.today)||"")?'<span class="muted">':'<span>')+'📅 <b>'+fmtDate(e.date)+'</b> · '+esc(e.subject||"—")+' <span class="muted">'+esc(e.exam||"")+'</span></span></span>'+(d.canDel&&d.canExams?'<button class="btn ghost sm" data-exd="'+e.id+'">🗑</button>':'')+'</div>'; }).join("") : '<div class="small muted" style="margin:6px 0">'+tr("ഇതുവരെ ഒന്നുമില്ല","अभी कुछ नहीं","None yet")+'</div>')+
+      (d.canExams?'<div class="card stack" style="margin-top:8px"><div class="row" style="gap:6px;flex-wrap:wrap"><select id="seEx" style="flex:1;min-width:120px">'+d.names.map(function(n){ return '<option>'+esc(n)+'</option>'; }).join("")+'</select><select id="seSu" style="flex:1;min-width:120px">'+d.subjects.map(function(s){ return '<option value="'+s.id+'">'+esc(s.name)+'</option>'; }).join("")+'</select><input type="date" id="seDt" style="width:auto"></div><button class="btn sm" id="seAdd">+ '+tr("ചേർക്കൂ","जोड़ो","Add")+'</button><div class="small muted">'+tr("ഓരോ വിഷയത്തിന്റെയും തീയതി ചേർക്കാം — ഒന്ന് ചേർത്ത ശേഷം അടുത്തത്.","हर विषय की तारीख, एक-एक करके।","Add each subject's date, one after another.")+'</div></div>':'');
+    if($("seAdd")) $("seAdd").onclick=function(){ var dt=$("seDt").value; if(!dt) return toast(tr("തീയതി തിരഞ്ഞെടുക്കൂ","तारीख चुनो","Pick a date")); var ex=$("seEx").value, su=$("seSu").value;
+      schPost(el,"exam/save",{exam:ex, subject_id:Number(su), date:dt}).then(function(){ draw(); var s2=$("seSu"); if(s2&&s2.selectedIndex<s2.options.length-1) s2.selectedIndex=[].map.call(s2.options,function(o){return o.value;}).indexOf(su)+1; $("seEx").value=ex; toast("✅"); }).catch(function(er){ toast(er.message); }); };
+    $("schE").querySelectorAll("[data-exd]").forEach(function(b){ b.onclick=function(){ schPost(el,"exam/del",{id:Number(b.dataset.exd)}).then(draw).catch(function(er){ toast(er.message); }); }; }); }
+  draw(); }
 function renderProgress(){
   if(!S) return;
-  var h='';
+  var h='<div id="schS"></div>';
   S.subjects.forEach(function(s){
     var ch=S.chapters.filter(function(c){return c.subject_id===s.id;}), done=ch.filter(function(c){return c.status>=2;}).length;
     h+='<div class="card stack"><div class="row between"><h2>'+esc(s.name)+'</h2><b>'+pct(done,ch.length)+'%</b></div><div class="bar"><span style="width:'+pct(done,ch.length)+'%;background:'+esc(s.color)+'"></span></div>'+
@@ -4507,7 +4564,7 @@ function renderProgress(){
   var pr=(S.practice||[]).filter(function(x){return x.completed_at;}).slice(0,8);
   if(pr.length) h+='<div class="card stack"><h3>Practice tests</h3>'+pr.map(function(x){ var p=pct(x.score,x.total); return '<div class="row between"><span>'+esc(x.title)+' <span class="muted small">'+fmtDate(x.date)+'</span></span><span><b>'+x.score+'/'+x.total+'</b> <span class="pill '+(p>=60?'good':p>=40?'p1':'alert')+'">'+p+'%</span></span></div>'; }).join("")+'</div>';
   h+='<div class="card stack"><h3>Tests (by tutor)</h3>'+(S.tests.length? S.tests.map(function(x){ var p=pct(x.marks,x.max_marks); return '<div class="row between"><span>'+esc(subj(x.subject_id).name)+' · '+esc(x.title||"Test")+' <span class="muted small">'+fmtDate(x.date)+'</span></span><span><b>'+x.marks+'/'+x.max_marks+'</b> <span class="pill '+(p>=60?'good':p>=33?'p1':'alert')+'">'+p+'%</span></span></div>'; }).join("") : '<div class="muted">No tests yet.</div>')+'</div>';
-  $("sv-progress").innerHTML=h;
+  $("sv-progress").innerHTML=h; schBox($("schS"),"/api",{});
   api("/api/insights").then(function(d){ var el=$("weakBox"); if(el) el.innerHTML='<h3>Weak areas</h3>'+weakHtml(d.weak); }).catch(function(){ var el=$("weakBox"); if(el) el.remove(); });
 }
 function weakHtml(w){
