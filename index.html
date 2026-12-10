@@ -1209,7 +1209,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 278; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 280; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -3669,7 +3669,9 @@ window.brkOpen=brkOpen;
 var REV={d:null, loading:false};
 function loadRev(force){ if(REV.loading || (REV.d && !force)) return revFill(); REV.loading=true; api("/api/revision/list").then(function(d){ REV.d=d; REV.loading=false; revFill(); }).catch(function(){ REV.loading=false; }); }
 function revFill(){ var box=$("revBox"); if(!box || !REV.d) return; var d=REV.d, plans=d.items.filter(function(r){ return r.status!=="done"; }), h='';
-  h+='<div class="card stack"><div class="row between"><h2>🔁 '+tr("റിവിഷൻ","रिवीज़न","Revision")+'</h2><button class="btn sm" id="revReq">'+tr("Ekanthi Team-നോട് റിവിഷൻ ചോദിക്കൂ","Ekanthi Team से revision मांगो","Ask Ekanthi Team for revision")+'</button></div>';
+  var RU=(S&&S.revUi)||{ask:"chapter",hideEmpty:true}, topAsk=RU.ask!=="chapter";
+  if(!plans.length && !d.due.length && RU.hideEmpty){ box.innerHTML=''; return; }   // 🔁 nothing to revise → no card (ask from the chapter page)
+  h+='<div class="card stack"><div class="row between"><h2>🔁 '+tr("റിവിഷൻ","रिवीज़न","Revision")+'</h2>'+(topAsk?'<button class="btn sm" id="revReq">'+tr("Ekanthi Team-നോട് റിവിഷൻ ചോദിക്കൂ","Ekanthi Team से revision मांगो","Ask Ekanthi Team for revision")+'</button>':'')+'</div>';
   if(plans.length) h+=plans.map(function(r){ var tutor=r.from_role==="tutor";
       if(r.status==="self") return '<div class="chrow" style="cursor:default;align-items:flex-start"><div style="min-width:0"><b>📖 '+esc(r.chapters.join(", "))+'</b><div class="muted small">'+tr("സ്വയം റിവിഷൻ: notes വായിച്ച് check test എഴുതൂ (60%+ = കഴിഞ്ഞു)","खुद revision: notes पढ़ो, check test दो (60%+ = पूरा)","Self-revision: read the notes, take the check test (60%+ = done)")+'</div></div><div class="row" style="gap:6px;flex:none"><button class="btn ghost sm" data-rnotes2="'+r.chapter_ids[0]+'">📖</button><button class="btn sm" data-rcheck2="'+r.chapter_ids[0]+'">📝</button></div></div>';
       return '<div class="chrow" style="cursor:default;align-items:flex-start"><div style="min-width:0"><b>'+(tutor?'📅 ':'🙋 ')+esc(r.chapters.join(", "))+'</b><div class="muted small">'+esc(r.subject||"")+(r.status==="planned"? ' · '+tr("Ekanthi Team plan ചെയ്തു","Ekanthi Team ने plan किया","Planned by Ekanthi Team")+(r.plan_date?': <b>'+fmtDate(r.plan_date)+'</b>':'') : ' · ⏳ '+tr("Ekanthi Team-ന്റെ മറുപടി കാത്തിരിക്കുന്നു","Ekanthi Team के जवाब का इंतज़ार","Waiting for Ekanthi Team"))+'</div>'+(r.plan_note?'<div class="small" style="margin-top:2px">'+esc(r.plan_note)+'</div>':'')+(r.hw_id?'<div class="small" style="margin-top:2px">📝 '+tr("റിവിഷൻ ടെസ്റ്റ് homework-ൽ ഉണ്ട്","Revision test homework में है","Revision test is in your homework")+'</div>':'')+'</div>'+
@@ -3677,7 +3679,7 @@ function revFill(){ var box=$("revBox"); if(!box || !REV.d) return; var d=REV.d,
   if(d.due.length) h+='<div class="small" style="font-weight:700;margin-top:4px">'+tr("റിവൈസ് ചെയ്യേണ്ട അധ്യായങ്ങൾ","रिवाइज़ करने वाले chapters","Due for revision")+'</div>'+d.due.map(function(x){ return '<div class="chrow" data-revopen="'+x.chapter_id+'"><div><b>'+esc(x.name)+'</b><div class="muted small">'+esc(x.why)+'</div></div><span class="pill p1">'+tr("റിവൈസ്","रिवाइज़","Revise")+' →</span></div>'; }).join("");
   if(!plans.length && !d.due.length) h+='<div class="muted small">'+tr("ഇപ്പോൾ റിവിഷൻ ഒന്നുമില്ല. ഏതെങ്കിലും അധ്യായം വീണ്ടും പഠിക്കണമെങ്കിൽ Ekanthi Team-നോട് ചോദിക്കൂ.","अभी कोई revision नहीं। कोई chapter फिर से पढ़ना हो तो Ekanthi Team से पूछो।","Nothing due right now. Want a chapter taught again? Ask Ekanthi Team.")+'</div>';
   box.innerHTML=h+'</div>';
-  $("revReq").onclick=revRequest;
+  if($("revReq")) $("revReq").onclick=function(){ revRequest(); };
   box.querySelectorAll("[data-rnotes2]").forEach(function(b){ b.onclick=function(){ openNotes(Number(b.dataset.rnotes2)); }; });
   box.querySelectorAll("[data-rcheck2]").forEach(function(b){ b.onclick=function(){ openCheck(Number(b.dataset.rcheck2)); }; });
   box.querySelectorAll("[data-revopen]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); var id=Number(b.dataset.revopen), c=S.chapters.filter(function(x){return x.id===id;})[0]; if(c){ ST.subject=c.subject_id; ST.chapter=id; ST.data=null; renderStudy(); window.scrollTo(0,0); } }; });
@@ -3686,7 +3688,7 @@ var REV_WHEN=[["today","ഇന്ന്","आज","Today"],["yesterday","ഇന�
 var NOTHING_RE=/^\s*(nothing|none|no|nil|nope|idk|i don'?t know|dont know|not understood|nothing understood|nothing at all|onnum|onnumilla|onnum manassilayilla|ariyilla|ഒന്നും|ഒന്നുമില്ല|അറിയില്ല|മനസ്സിലായില്ല|kuch nahi|kuchh nahi|कुछ नहीं|पता नहीं|समझ नहीं आया)[\s.!]*$/i;
 function openNotes(chId){ var c=S.chapters.filter(function(x){return x.id===chId;})[0]; if(!c) return; var sh=$("revSheet"); if(sh) sh.remove(); ST.subject=c.subject_id; ST.chapter=chId; ST.data=null; setSView("study"); window.scrollTo(0,0); }
 function openCheck(chId){ var c=S.chapters.filter(function(x){return x.id===chId;})[0]; if(!c) return; var sh=$("revSheet"); if(sh) sh.remove(); qMode="practice"; P=null; pSel.subject=c.subject_id; pSel.chapters=[chId]; setSView("quiz"); }
-function revRequest(){ if(!feat("revision")){ premiumSheet("revision"); return; } var sh=$("revSheet"); if(sh) sh.remove(); sh=document.createElement("div"); sh.className="m-sheet"; sh.id="revSheet";
+function revRequest(pre){ if(!feat("revision")){ premiumSheet("revision"); return; } var sh=$("revSheet"); if(sh) sh.remove(); sh=document.createElement("div"); sh.className="m-sheet"; sh.id="revSheet";
   var subj=ST.subject||(S.subjects[0]&&S.subjects[0].id), chId=null, chk=null, F={when:null, topics:[], understood:"", note:""};
   var keep=function(){ var u=$("rvU"), n=$("rvN"); if(u) F.understood=u.value; if(n) F.note=n.value; };
   var draw=function(){ var chs=S.chapters.filter(function(c){return c.subject_id===subj;}), h='';
@@ -3722,6 +3724,7 @@ function revRequest(){ if(!feat("revision")){ premiumSheet("revision"); return; 
     else box.innerHTML='<div style="text-align:center;padding:10px"><div style="font-size:44px">✅</div><h2>'+tr("Ekanthi Team-ന് അയച്ചു","Ekanthi Team को भेज दिया","Sent to Ekanthi Team")+'</h2><div class="muted">'+tr("നിന്റെ score കുറവായതിനാൽ നേരിട്ട് Ekanthi Team-ന് അയച്ചു.","तुम्हारा score कम है, इसलिए सीधे Ekanthi Team को भेजा।","Your score is low, so it went straight to Ekanthi Team.")+'</div><button class="btn" style="margin-top:12px" data-x>OK</button></div>';
     liveEv("revision", r.status==="self"?"Started self-revision":"Asked for revision"); loadRev(true); };
   draw(); document.body.appendChild(sh);
+  if(pre){ var pc=S.chapters.filter(function(x){return x.id===pre;})[0]; if(pc){ subj=pc.subject_id; chId=pre; check(); } }
   sh.addEventListener("click", function(e){ if(e.target===sh || e.target.closest("[data-x]")){ sh.remove(); return; }
     var x=e.target.closest("[data-rs]"); if(x){ subj=Number(x.dataset.rs); chId=null; chk=null; draw(); return; }
     x=e.target.closest("[data-rch]"); if(x){ chId=Number(x.dataset.rch); F={when:null, topics:[], understood:"", note:""}; check(); return; }
@@ -4090,7 +4093,9 @@ function renderStudy(){ setTimeout(saveUI,0); impLoad();
   if(!ST.data || ST.data.chapter.id!==ST.chapter){ el.innerHTML='<div class="card empty"><span class="spinner"></span></div>'; api("/api/study?chapter_id="+ST.chapter).then(function(d){ ST.data=d; ST.ai=null; renderStudy(); }).catch(function(e){ el.innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; }); return; }
   var d=ST.data, h='<a href="#" id="stBack">← '+esc(d.subject.name)+' chapters</a><div class="card row between" style="gap:8px;flex-wrap:wrap"><h2 style="font-size:18px;margin:0">'+esc(d.chapter.name)+'</h2>'+bookBtn(S.subjects.filter(function(x){return x.id===d.subject.id;})[0]||d.subject)+'</div>';
   if(d.lesson) h+='<button class="btn block" id="stLsn" style="margin:8px 0;background:linear-gradient(90deg,#1d4f80,#2a6aa8)">▶️ '+(d.lesson.ready? tr("5 മിനിറ്റ് video lesson കാണാം","5 मिनट का video lesson देखें","Watch the 5-min video lesson") : d.lesson.asked? tr("Video lesson — ചോദിച്ചിട്ടുണ്ട്, ഉടൻ വരും","Video lesson — माँगा है, जल्द आएगा","Video lesson — asked, coming soon") : tr("Video lesson — ചോദിക്കാം","Video lesson — माँगें","Video lesson — ask for it"))+'</button>';
+  if(((S&&S.revUi)||{ask:"chapter"}).ask!=="top") setTimeout(function(){ var r=$("stRev"); if(r) r.onclick=function(){ revRequest(ST.chapter); }; },0);
   h+='<div class="quick"><button id="stAi">✨ Ekanthi notes</button><button id="stImp">❓ Important Qs</button><button id="stPrac">📝 Practice test</button><button id="stViz">🎨 '+tr("ചിത്രമായി കാണാം","चित्र में समझो","See it visually")+'</button></div>';
+  if(((S&&S.revUi)||{ask:"chapter"}).ask!=="top") h+='<div class="small muted" style="margin:6px 2px">🔁 '+tr("ഈ അധ്യായം വീണ്ടും പഠിപ്പിക്കണോ?","यह chapter फिर से पढ़ना है?","Want this chapter taught again?")+' <button class="btn ghost sm" id="stRev">'+tr("റിവിഷൻ ചോദിക്കൂ","Revision मांगो","Ask for revision")+'</button></div>';
   if(ST.vizOpen) h+='<div class="card stack"><b>🎨 '+tr("എന്താണ് മനസ്സിലാകാത്തത്? ചിത്രമായി കാണിക്കാം","क्या समझ नहीं आया? चित्र में दिखाते हैं","What is confusing? I will show it as a picture")+'</b><input id="stVizT" type="text" placeholder="'+esc(tr("e.g. ഹൃദയം രക്തം pump ചെയ്യുന്നത് / AP-യിലെ nth term","e.g. दिल खून कैसे pump करता है / AP का nth term","e.g. how the heart pumps blood / nth term of an AP"))+'"><div class="row"><button class="btn sm" id="stVizGo">'+tr("കാണിക്കൂ","दिखाओ","Show me")+'</button><button class="btn ghost sm" id="stVizCh">'+tr("ഈ chapter മൊത്തം","पूरा chapter","Whole chapter")+'</button></div><div id="stVizOut">'+(ST.viz||[]).map(vizHtml).join("")+'</div></div>';
   var aiRow=d.materials.filter(function(m){return m.kind==="ai";})[0];
   if(ST.ai) h+='<div class="card notes" id="aiBox"><div class="row between"><h3>✨ Ekanthi notes</h3><button class="btn ghost sm" data-say="ai">🔊 Listen</button></div>'+md(ST.ai.body)+'</div>';
