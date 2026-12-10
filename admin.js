@@ -1,4 +1,4 @@
-/*EKA 283*/
+/*EKA 284*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -395,7 +395,7 @@ function renderOverview(){
   h+='<div class="card" style="margin-top:14px" id="usBox"><span class="spinner"></span></div>'; ovLater("usBox", usageCard);
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="rgBox"><span class="spinner"></span></div>'; ovLater("rgBox", regCard); h+='<div class="card" style="margin-top:14px" id="pyBox"><span class="spinner"></span></div>'; ovLater("pyBox", payCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="plBox"><span class="spinner"></span></div>'; ovLater("plBox", plansCard); h+='<div class="card" style="margin-top:14px" id="spBox"><span class="spinner"></span></div>'; ovLater("spBox", spCard); h+='<div class="card" style="margin-top:14px" id="shBox"><span class="spinner"></span></div>'; ovLater("shBox", shopCard); }
-  if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="upBox"><span class="spinner"></span></div>'; ovLater("upBox", upCard); }
+  if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="upBox"><div class="row between"><h2 style="margin:0">📜 Uploads log <span class="small muted" style="font-weight:400">— who added what, and when</span></h2><button class="btn ghost sm" id="upOpen">Show</button></div></div>'; setTimeout(function(){ var o=$("upOpen"); if(o) o.onclick=function(){ $("upBox").innerHTML='<span class="spinner"></span>'; upCard(); }; },0); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="sfBox"><span class="spinner"></span></div>'; ovLater("sfBox", sfCard); }
   if(lsGet("ek_owner")!=="0"){ h+='<div class="card" style="margin-top:14px" id="wtBox"><span class="spinner"></span></div>'; ovLater("wtBox", wtCard); }
   h+='<div class="card" style="margin-top:14px" id="bsBox"><span class="spinner"></span></div>'; ovLater("bsBox", bsCard);
@@ -1234,7 +1234,7 @@ function dcDraw(){ var b=$("dcBox"), d=DCD; if(!b||!d) return; var bad=d.checks.
     (bad.length? bad.map(function(c){ return '<details class="card" style="margin:6px 0;padding:8px 10px;border-left:4px solid #f59e0b"'+(DCO[c.k]?' open':'')+' data-dck="'+c.k+'"><summary style="cursor:pointer"><b>'+esc(c.title)+'</b> <span class="pill alert">'+c.n+'</span></summary><div class="small" style="margin-top:6px">'+c.ex.map(esc).join(" · ")+(c.n>c.ex.length?' · <span class="muted">+'+(c.n-c.ex.length)+' more</span>':'')+'</div><div class="small muted" style="margin-top:4px">💡 '+esc(c.tip||"")+'</div><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-dcgo="'+c.go+'">Open</button><button class="btn ghost sm" data-dcoff="'+c.k+'" title="Stop checking this">Don\'t check this</button></div></details>'; }).join("") : '<div class="small">✅ Nothing to fix right now.</div>')+
     (ok.length?'<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">✓ '+ok.length+' checks are fine</summary><div class="small muted" style="margin-top:4px">'+ok.map(function(c){ return '✓ '+esc(c.title); }).join("<br>")+'</div></details>':'')+
     (offL.length?'<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">⏸ '+offL.length+' checks switched off</summary>'+offL.map(function(c){ return '<div class="small row between" style="margin-top:4px">'+esc(c.title)+'<button class="btn ghost sm" data-dcoff="'+c.k+'">Check again</button></div>'; }).join("")+'</details>':'');
-  b.innerHTML=h; $("dcRe").onclick=function(){ b.innerHTML='<span class="spinner"></span>'; dcCard(); };
+  b.innerHTML=h; $("dcRe").onclick=function(){ b.innerHTML='<span class="spinner"></span>'; dcCard({fresh:1}); };
   b.querySelectorAll("[data-dck]").forEach(function(x){ x.addEventListener("toggle",function(){ DCO[x.dataset.dck]=x.open; }); });
   b.querySelectorAll("[data-dcgo]").forEach(function(x){ x.onclick=function(){ dcGo(x.dataset.dcgo); }; });
   b.querySelectorAll("[data-dcoff]").forEach(function(x){ x.onclick=function(){ dcCard({toggle:x.dataset.dcoff}); }; }); }
