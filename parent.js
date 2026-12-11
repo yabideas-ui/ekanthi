@@ -1,4 +1,4 @@
-/*EKA 298*/
+/*EKA 302*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 function pBooksLoad(child){ var box=$("pBooks"); if(!box) return; api("/api/parent/books?child="+child).then(function(d){ if(!d.state||d.state.state==="off"){ box.innerHTML=""; return; } BK.p=d; BK.pc=child; pBooksDraw(); }).catch(function(){ box.innerHTML=""; }); }
@@ -163,4 +163,4 @@ function pSLLoad(){ var kid=PC.id; api("/api/parent/studylock?child="+kid).then(
   if($("pSLStop")) $("pSLStop").onclick=function(){ if(!confirm(tr("Study Lock നിർത്തട്ടെ?","Study Lock बंद करें?","Stop Study Lock now?"))) return; api("/api/parent/studylock/stop",{child:kid}).then(function(){ toast("🔓 OK"); pSLLoad(); }).catch(function(e){ toast(e.message); }); };
 }).catch(function(e){ var b=$("pSL"); if(b) b.innerHTML='<div class="small muted">Study Lock: '+esc(e.message)+'</div>'; }); }
 
-;({pLoad:pLoad, pPrint:pPrint, startParent:startParent})
+;({pLangPick:pLangPick, pLoad:pLoad, pPrint:pPrint, startParent:startParent})
