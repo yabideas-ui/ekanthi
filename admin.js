@@ -1,4 +1,4 @@
-/*EKA 289*/
+/*EKA 290*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -1193,7 +1193,7 @@ function bsDraw(){ var c0=(BS&&BS.cfg)||{};  var b=$("bsBox"), d=BS; if(!b||!d) 
   $("wtAdd").onclick=function(){ api("/api/admin/bookset/hold",{id:Number($("wtSt").value), kind:$("wtK").value}).then(function(r){ BS=r; bsDraw(); toast("Added to waiting"); }).catch(function(e){ toast(e.message); }); };
   b.querySelectorAll("[data-crd]").forEach(function(x){ x.onchange=function(){ api("/api/admin/bookset/classready",{class_id:Number(x.dataset.crd), v:x.value}).then(function(r){ BS=r; bsDraw(); toast("✅ Saved"); }).catch(function(e){ toast(e.message); }); }; });
   $("bcSave").onclick=function(){ var cfg=(IBX&&IBX.cfg)||null; api("/api/admin/ux").then(function(u){ var cf=u.cfg; cf.ready={comingSoon:$("rcCS").checked, askBooks:$("rcAB").checked, holdPay:$("rcHP").checked, startOnReady:$("rcSR").checked, pass:$("rcP").checked, passTier:$("rcPT").value, passDays:Number($("rcPD").value)||7, passExtend:$("rcPE").checked, tryDays:Number($("rcTD").value)||0}; cf.books=Object.assign({},cf.books,{relig:$("bcRl").value, nonSchool:$("bcNs").value, nsMsg:$("bcNm").value, student:$("bcS").checked, parent:$("bcP").checked, perDay:Number($("bcN").value)||3, pages:Number($("bcG").value)||8, sameSchool:$("bcSS").checked, ai:$("bcAI").value, keepDays:Number($("bcKD").value)||30, auto:$("bcAu").value, aiPerDay:Math.max(0,Number($("bcAD").value)||0), match:$("bcMt").checked, schoolReq:$("bcSR").checked, extra:$("bcEx").checked, tutor:$("bcTu").checked, tutorTell:$("bcTT").checked}); return api("/api/admin/ux",{save:true, cfg:cf}); }).then(function(){ toast("✅ Saved"); bsCard(); }).catch(function(e){ toast(e.message); }); };
-  if(!isOwner()) b.querySelectorAll("[data-bsrej],[data-bsdel],[data-bshold],[data-bsrel],[data-wtok],#wtAdd,#bcSave,[data-crd]").forEach(function(x){ if(x.id==="bcSave"||x.dataset.crd!==undefined){ var dd=x.closest("details"); if(dd) dd.remove(); } else x.remove(); });
+  if(!isOwner()) b.querySelectorAll("[data-bsver],[data-bsrej],[data-bsdel],[data-bshold],[data-bsrel],[data-wtok],#wtAdd,#bcSave,[data-crd]").forEach(function(x){ if(x.id==="bcSave"||x.dataset.crd!==undefined){ var dd=x.closest("details"); if(dd) dd.remove(); } else x.remove(); });
 }
 // 📝 English Grammar as a class subject — pick classes, check / edit the chapters, add
 function gramSubj(){ var w=ekSheet('<div class="row between"><h2 style="margin:0">📝 Add English Grammar</h2><button class="btn ghost sm" data-x>✕</button></div><div id="grS" class="stack" style="margin-top:8px"><span class="spinner"></span></div>',"grSheet"); w.querySelector(".in").style.maxWidth="760px";
