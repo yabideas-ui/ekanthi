@@ -1,4 +1,4 @@
-/*EKA 294*/
+/*EKA 295*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -2094,7 +2094,7 @@ $("tMain").addEventListener("click",function(e){ var r=e.target.closest("[data-s
 
 // ----- tutor: homework -----
 var KIND_TXT_T={task:"Homework task",mcq:"MCQ worksheet (auto-marked)",written:"Written worksheet (photo, marked by Ekanthi Agent)",mock:"Mock exam"};
-function loadHwMgr(){ loading(); Promise.all([api("/api/admin/homework"), api("/api/admin/classes"), api("/api/admin/overview")]).then(function(r){ HM.list=r[0]; HM.classes=r[1].classes; HM.students=r[2].students; HM.detail=null; HM.sub=null; renderHwMgr(); }).catch(showErr); }
+function loadHwMgr(){ loading(); Promise.all([api("/api/admin/homework"), api("/api/admin/classes"), api("/api/admin/overview")]).then(function(r){ HM.list=r[0]; HM.classes=r[1].classes; HM.sets=r[1].sets||[]; HM.students=r[2].students; HM.detail=null; HM.sub=null; renderHwMgr(); }).catch(showErr); }
 function renderHwMgr(){
   if(HM.sub) return renderSub();
   if(HM.detail) return renderHwDetail();
@@ -2114,13 +2114,15 @@ function hwFormHtml(){
   h+='<div class="grid3"><div><label class="f">Class</label><select data-hf="class_id">'+HM.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===f.class_id?' selected':'')+'>'+esc(c.board+" "+c.name)+'</option>';}).join("")+'</select></div>'+
     '<div><label class="f">Type</label><select data-hf="kind">'+["task","mcq","written","mock"].map(function(k){return '<option value="'+k+'"'+(k===f.kind?' selected':'')+'>'+KIND_TXT_T[k]+'</option>';}).join("")+'</select></div>'+
     '<div><label class="f">For</label><select data-hf="who"><option value="all"'+(f.who==="all"?' selected':'')+'>Whole class ('+studs.length+')</option><option value="some"'+(f.who==="some"?' selected':'')+'>Selected students</option></select></div></div>';
-  if(f.who==="some") h+='<div class="chips">'+studs.map(function(x){ var on=f.sids.indexOf(x.id)>=0; return '<button class="chip'+(on?' on':'')+'" data-hsid="'+x.id+'">'+esc(x.name)+'</button>'; }).join("")+'</div>';
+  if(f.who==="some") h+='<div class="chips">'+studs.map(function(x){ var on=f.sids.indexOf(x.id)>=0, bs=(HM.sets||[]).filter(function(q){ return q.sids.indexOf(x.id)>=0; })[0]; return '<button class="chip'+(on?' on':'')+'" data-hsid="'+x.id+'"'+(bs?' title="Uses school books: '+esc(bs.school||bs.name)+'"':'')+'>'+(bs?'📚 ':'')+esc(x.name)+'</button>'; }).join("")+'</div>';
   h+='<div class="grid2"><div><label class="f">Title</label><input id="hfTitle" type="text" value="'+esc(f.title||"")+'" placeholder="e.g. AP worksheet 1"></div><div class="grid2"><div><label class="f">Due date</label><input type="date" data-hf="due" value="'+esc(f.due)+'"></div><div><label class="f">Time limit</label><select data-hf="time">'+[["","No time limit"],["10","10 min"],["15","15 min"],["20","20 min"],["30","30 min"],["45","45 min"],["60","1 hour"],["90","1 h 30 min"],["120","2 hours"],["180","3 hours"]].map(function(o){ return '<option value="'+o[0]+'"'+(String(f.time||"")===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join("")+'</select></div></div></div>';
   h+='<div><label class="f">✅ Correct answers &amp; marks</label><select data-hf="release"><option value="tutor"'+(f.release!=="auto"?' selected':'')+'>Show after I check and share (recommended)</option><option value="auto"'+(f.release==="auto"?' selected':'')+'>Show right after the student submits</option></select><div class="muted small" style="margin-top:4px">With “after I check”: you open each submission, add notes, then tap <b>Share with student</b>. The student then sees marks, correct answers, explanations and your notes, and writes corrections.</div></div>';
   h+='<div><label class="f">Instructions'+(f.kind==="task"?'':' (optional)')+'</label><textarea id="hfInstr" placeholder="e.g. Do Exercise 5.2 Q1–10 in notebook and upload photos">'+esc(f.instr||"")+'</textarea></div>';
   if(f.kind==="task") h+='<div style="max-width:220px"><label class="f">Max marks (optional)</label><input type="number" min="0" max="100" data-hf="max" value="'+esc(f.max||"")+'" placeholder="e.g. 10"></div>';
   if(f.kind!=="task"){
-    h+='<div><label class="f">Subject</label><div class="chips">'+cls.subjects.map(function(x){return '<button class="chip'+(x.id===f.subject_id?' on':'')+'" data-hsubj="'+x.id+'">'+esc(x.name)+'</button>';}).join("")+'</div></div>';
+    var SETN=function(id){ var z=(HM.sets||[]).filter(function(q){ return q.id===id; })[0]; return z? (z.school||z.name) : "school book"; };
+    h+='<div><label class="f">Subject</label><div class="chips">'+cls.subjects.slice().sort(function(a,b){ return (a.set_id?1:0)-(b.set_id?1:0); }).map(function(x){return '<button class="chip'+(x.id===f.subject_id?' on':'')+'" data-hsubj="'+x.id+'"'+(x.set_id?' title="School book — only for students in this book set"':'')+'>'+(x.set_id?'📚 ':'')+esc(x.name)+(x.set_id?' <span class="small muted">· '+esc(SETN(x.set_id))+'</span>':'')+'</button>';}).join("")+'</div>'+
+      (subj&&subj.set_id?'<div class="small" style="background:#ecfdf5;border-radius:8px;padding:6px;margin-top:4px">📚 School book of <b>'+esc(SETN(subj.set_id))+'</b> — this homework goes only to the '+(((HM.sets||[]).filter(function(q){ return q.id===subj.set_id; })[0]||{sids:[]}).sids.length)+' student(s) in that book set.</div>':'')+'</div>';
     if(f.kind==="mcq"||f.kind==="written"){
       h+='<div><label class="f">Chapters (1–6)</label><div class="chips">'+(subj?subj.chapters:[]).map(function(c){ var on=f.chapters.indexOf(c.id)>=0; return '<button class="chip'+(on?' on':'')+'" data-hch="'+c.id+'">'+esc(c.name)+'</button>'; }).join("")+'</div></div>';
       h+='<div style="max-width:220px"><label class="f">Number of questions</label><select data-hf="n">'+(f.kind==="mcq"?[5,10,15,20]:[3,4,5,6,8,10]).map(function(n){return '<option'+(String(n)===String(f.n||(f.kind==="mcq"?10:5))?' selected':'')+'>'+n+'</option>';}).join("")+'</select></div>';
@@ -2144,9 +2146,17 @@ function hwMgrChange(e){
 function hwMgrClick(b){
   var a=b.dataset.hm;
   var keep=function(){ HM.f.title=($("hfTitle")||{}).value; HM.f.instr=($("hfInstr")||{}).value; };
-  if(b.dataset.hsubj){ keep(); HM.f.subject_id=Number(b.dataset.hsubj); HM.f.chapters=[]; renderHwMgr(); return; }
+  if(b.dataset.hsubj){ keep(); HM.f.subject_id=Number(b.dataset.hsubj); HM.f.chapters=[];
+    var cl=HM.classes.filter(function(c){ return c.id===HM.f.class_id; })[0], sb=cl&&cl.subjects.filter(function(x){ return x.id===HM.f.subject_id; })[0], st=sb&&sb.set_id&&(HM.sets||[]).filter(function(q){ return q.id===sb.set_id; })[0];
+    if(st){ HM.f.who="some"; HM.f.sids=st.sids.filter(function(id){ return HM.students.some(function(x){ return x.id===id&&x.class_id===HM.f.class_id; }); }); toast("📚 Only the students who use this school book are selected"); }
+    renderHwMgr(); return; }
   if(b.dataset.hch){ keep(); var id=Number(b.dataset.hch), i=HM.f.chapters.indexOf(id); if(i>=0) HM.f.chapters.splice(i,1); else if(HM.f.chapters.length<(HM.f.kind==="mock"?15:6)) HM.f.chapters.push(id); renderHwMgr(); return; }
-  if(b.dataset.hsid){ keep(); var sid=Number(b.dataset.hsid), j=HM.f.sids.indexOf(sid); if(j>=0) HM.f.sids.splice(j,1); else HM.f.sids.push(sid); renderHwMgr(); return; }
+  if(b.dataset.hsid){ keep(); var sid=Number(b.dataset.hsid), j=HM.f.sids.indexOf(sid); if(j>=0) HM.f.sids.splice(j,1); else HM.f.sids.push(sid);
+    // 📚 all the picked students use the same school book set → use that book's subject (same name) automatically
+    var sets=(HM.sets||[]), one=HM.f.sids.length&&sets.filter(function(q){ return HM.f.sids.every(function(id){ return q.sids.indexOf(id)>=0; }); })[0], cl=HM.classes.filter(function(c){ return c.id===HM.f.class_id; })[0];
+    if(one&&cl){ var cur=cl.subjects.filter(function(x){ return x.id===HM.f.subject_id; })[0], mine=cur&&cl.subjects.filter(function(x){ return x.set_id===one.id&&x.name.toLowerCase()===cur.name.toLowerCase(); })[0];
+      if(mine&&mine.id!==cur.id){ HM.f.subject_id=mine.id; HM.f.chapters=[]; toast("📚 Switched to their school book: "+mine.name); } }
+    renderHwMgr(); return; }
   if(a==="new"){ HM.form=true; HM.f={}; renderHwMgr(); return; }
   if(a==="cancel"){ HM.form=false; renderHwMgr(); return; }
   if(a==="del"){ if(confirm("Remove this homework for all students? (Their answers are kept — the owner can bring it back.)")) api("/api/admin/homework/hide",{id:Number(b.dataset.id)}).then(function(){ toast("🗂 Removed"); loadHwMgr(); }).catch(function(e){ toast(e.message); }); return; }
