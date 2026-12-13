@@ -1,4 +1,4 @@
-/*EKA 312*/
+/*EKA 313*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -830,7 +830,7 @@ function holDraw(){ var b=$("holBox"); if(!b) return; var now=new Date(), t=ymd(
   if(owner) h+='<div class="card" style="background:#f4fbff;margin-top:10px"><b>📚 Add a no-class day / holiday</b><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px;align-items:flex-end">'+
     '<div><label class="f">From</label><input type="date" id="hoFrom" value="'+t+'"></div><div><label class="f">To</label><input type="date" id="hoTo" value="'+t+'"></div>'+
     '<div><label class="f">Type</label><select id="hoKind"><option value="tuition">📚 No class (study continues)</option><option value="school">🏫 School holiday</option><option value="event">📌 Special day</option></select></div>'+
-    '<div><label class="f">For</label><select id="hoReg"><option value="all">🌏 All students</option><option value="in">🇮🇳 India students</option><option value="om">🇴🇲 Oman students</option></select></div>'+
+    '<div><label class="f">For</label><select id="hoReg"><option value="all">🌏 All students</option><option value="in">🇮🇳 India students</option><option value="om">🇴🇲 Oman students</option><option value="tu">🏠 Tuition students only</option></select></div>'+
     '<div style="flex:1;min-width:160px"><label class="f">Note (optional)</label><input type="text" id="hoTitle" maxlength="60" placeholder="e.g. Ekanthi Team travelling"></div></div>'+
     '<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="hoNotify" style="width:auto" checked> Send students a phone notification now</label>'+
     '<button class="btn sm" id="hoAdd" style="margin-top:8px">Add holiday</button><div class="small muted" style="margin-top:4px">On a no-class day students see “No class today — study on” with their homework / quiz list. Homework, tests, quizzes and reminders all keep working.</div></div>';

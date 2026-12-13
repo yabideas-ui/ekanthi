@@ -1211,7 +1211,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 312; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 313; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -2269,14 +2269,15 @@ function addDaysL(s, n){ var d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n)
 // All special days (built-in + Ekanthi Team's holidays) that touch [from, to] for a region.
 function holList(region, from, to){ var out=[];
   var hs=holSet(); HOLS.forEach(function(h){ var mv=hs.moves&&hs.moves[h[0]+'|'+h[3]], a=mv? mv.from : h[0], b=mv? mv.to : (h[1]||h[0]); if(b<from || a>to) return; if(h[2]!=="all" && h[2]!=="in" && region && h[2]!==region) return; if(role==="student" && hs.hide.indexOf(h[3])>=0) return; out.push({from:a, to:b, region:h[2], name:h[3], greet:h[4], icon:h[5], theme:h[6], tentative:!!h[7] && !mv, moved:!!mv, key:h[0]+'|'+h[3], kind:"festival"}); });
-  ((S&&S.holidays)||(PH&&PH.holidays)||(T&&T.holidays)||[]).forEach(function(h){ if(h.to<from || h.from>to) return; if(h.region!=="all" && region && h.region!==region) return; out.push({from:h.from, to:h.to, region:h.region, name:h.title, greet:h.title, icon:h.kind==="tuition"?"🏖️":h.kind==="school"?"🏫":"📌", theme:h.kind==="tuition"?"tuition":"", kind:h.kind, mine:1, id:h.id}); });
+  ((S&&S.holidays)||(PH&&PH.holidays)||(T&&T.holidays)||[]).forEach(function(h){ if(h.to<from || h.from>to) return; if(h.region==="tu"){ if(role==="student" && !(S&&S.student&&S.student.tuition)) return; } else if(h.region!=="all" && region && h.region!==region) return; out.push({from:h.from, to:h.to, region:h.region, name:h.title, greet:h.title, icon:h.kind==="tuition"?"🏖️":h.kind==="school"?"🏫":"📌", theme:h.kind==="tuition"?"tuition":"", kind:h.kind, mine:1, id:h.id}); });
   var seen={}; out=out.filter(function(x){ var k=x.from+'|'+x.to+'|'+x.name+'|'+x.kind; if(seen[k]) return false; seen[k]=1; return true; });
   return out.sort(function(x,y){ return x.from<y.from?-1:x.from>y.from?1:(x.mine?-1:1); }); }
 function holSet(){ var d={themes:true, greet:true, upcoming:true, sky:true, pauseReminders:false, hide:[], moves:{}}, x=(S&&S.holSettings)||(PH&&PH.holSettings)||(T&&T.holSettings)||{}; for(var k in x) d[k]=x[k]; return d; }
 function isWeekend(region, d){ var w=d.getDay(); return region==="om"? (w===5||w===6) : w===0; }
 function dayInfo(){ var r=myRegion(), now=new Date(), t=ymd(now), list=holList(r, t, t), up=holList(r, addDaysL(t,1), addDaysL(t,10)).filter(function(h){ return h.from>t; });
   var tu=list.filter(function(h){ return h.kind==="tuition"; })[0], fest=list.filter(function(h){ return h.theme && h.kind!=="tuition"; })[0];
-  return {region:r, today:t, list:list, tuition:tu, fest:fest, special:specialToday(r), weekend:isWeekend(r, now), up:up, theme: fest? fest.theme : tu? "tuition" : isWeekend(r, now)? "weekend" : ""}; }
+  var ev=list.filter(function(h){ return h.kind==="event" && h.mine; })[0], evS= ev? {icon:(String(ev.name||"").match(/^\p{Extended_Pictographic}/u)||["📌"])[0], name:String(ev.name||"Special day").replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,"")||"Special day"} : null;
+  return {region:r, today:t, list:list, tuition:tu, fest:fest, special:evS||specialToday(r), weekend:isWeekend(r, now), up:up, theme: fest? fest.theme : tu? "tuition" : isWeekend(r, now)? "weekend" : ""}; }
 var THEMES=["xmas","newyear","eid","oman","harvest","india","holi","easter","vishu","onam","diwali","tuition","weekend"];
 function themeApply(di){ THEMES.forEach(function(k){ document.body.classList.remove("th-"+k); }); if(di && di.theme && role==="student" && holSet().themes) document.body.classList.add("th-"+di.theme); }
 function dayChips(di){ var c=[], hs=holSet(); if(!hs.greet) return c;
