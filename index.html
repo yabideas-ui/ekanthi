@@ -1211,7 +1211,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 310; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 312; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -2688,6 +2688,7 @@ function renderToday(){
     '<div class="ts" data-ach="1"><div class="ts-n">'+L0.t[1]+' '+L0.n+'</div><div class="ts-l">'+esc(L0.t[0])+' · '+(S.xpAll||0)+' XP</div><div class="ts-bar"><i style="width:'+L0.pc+'%"></i></div></div></div>';
   h+=planStrip();
   h+=T1+T2;
+  h+=secretCardHtml();
   h+='<div id="hwBox">'+hwListHtml()+'</div>';
   h+=proCardHtml();
   h+=holidayCard(dayInfo());
@@ -3875,6 +3876,17 @@ var HW={list:null, cur:null, ans:[], timer:null};
 var KIND_TXT={task:"Homework",mcq:"MCQ worksheet",written:"Written worksheet",mock:"Mock exam"};
 // 🚀 the student's own next steps to climb — kind, specific, only their own numbers
 function lbAwards(lb){ return (lb.boards?'<div style="margin-top:8px">'+[["acc","⭐",tr("കൃത്യത","सटीकता","Best accuracy")],["imp","📈",tr("ഏറ്റവും മെച്ചപ്പെട്ടത്","सबसे ज़्यादा सुधार","Most improved")],["hw","🏠",tr("സമയത്ത് ഹോംവർക്ക്","समय पर होमवर्क","Homework on time")]].filter(function(k){ return lb.boards[k[0]]; }).map(function(k){ var B=lb.boards[k[0]]; return '<div class="small" style="margin:4px 0"><b>'+k[1]+' '+k[2]+':</b> '+(B.top.length? B.top.map(function(x){ return ["🥇","🥈","🥉"][x.rank-1]+' '+esc(x.name)+' <span class="muted">'+(k[0]==="imp"?"+":"")+x.v+x.unit+'</span>'+(x.me?' ('+tr("നീ","तुम","you")+')':''); }).join(" · ") : '<span class="muted">—</span>')+(B.mine!=null&&!(k[0]==="imp"&&B.mine<=0)&&!B.top.some(function(x){ return x.me; })?' · '+tr("നീ","तुम","you")+': '+(k[0]==="imp"&&B.mine>0?"+":"")+B.mine+(k[0]==="hw"?"":"%"):'')+'</div>'; }).join("")+'</div>':''); }
+// 🎁 secret friend card (student + parent)
+var SW_LBL={books:["📚","പുസ്തകം","किताबें","Books"],stationery:["✏️","Stationery","Stationery","Stationery"],art:["🎨","Art & craft","Art & craft","Art & craft"],chocolates:["🍫","Chocolate","Chocolate","Chocolates"],toys:["🧸","Toys","Toys","Toys"],puzzles:["🧩","Puzzles / games","Puzzles / games","Puzzles & games"],sports:["⚽","Sports","Sports","Sports"]};
+function swName(k){ var x=SW_LBL[k]; return x? x[0]+' '+tr(x[1],x[2],x[3]) : ''; }
+function secretCardHtml(Sx, parent){ var X=Sx||(S&&S.secret); if(!X) return '';
+  var gd=fmtDate(X.giftDate), h='<div class="card" style="background:linear-gradient(135deg,#fdf2f8,#f5f3ff);border-color:#e9d5ff"><h3 style="margin:0">'+esc(X.title)+'</h3>';
+  if(X.revealed){ h+='<div style="margin-top:8px;font-size:17px">🎉 '+(X.from? tr((parent?"":"നിന്റെ ")+"secret friend: <b>"+esc(X.from)+"</b>!",(parent?"":"तुम्हारा ")+"secret friend: <b>"+esc(X.from)+"</b>!",(parent?"The secret friend was ":"Your secret friend was ")+"<b>"+esc(X.from)+"</b>!") : '')+'</div><div class="small muted" style="margin-top:4px">'+tr("Gift കൊടുത്തത് "+esc(X.friend)+"-ന് ആയിരുന്നു. Thank you പറയാൻ മറക്കല്ലേ 💛","Gift "+esc(X.friend)+" के लिए था। Thank you बोलना 💛","The gift went to "+esc(X.friend)+". Don’t forget to say thank you 💛")+'</div>'; }
+  else { h+='<div style="margin-top:8px;font-size:17px">🤫 '+(parent?tr(esc((PC&&PC.d&&PC.d.name||"").split(" ")[0])+"-ന്റെ secret friend","secret friend","Secret friend")+': <b>'+esc(X.friend)+'</b>':tr("നിന്റെ secret friend: <b>"+esc(X.friend)+"</b>","तुम्हारा secret friend: <b>"+esc(X.friend)+"</b>","Your secret friend: <b>"+esc(X.friend)+"</b>"))+'</div><div class="small" style="margin-top:4px">🎁 '+tr("Gift day: "+gd,"Gift day: "+gd,"Gift day: "+gd)+(X.note?' · '+esc(X.note):'')+'</div>'+(X.friendWish?'<div class="small" style="margin-top:4px">💡 '+esc(X.friend)+' '+tr("ഇഷ്ടപ്പെടുന്നത്:","को पसंद:","likes:")+' <b>'+swName(X.friendWish)+'</b></div>':'')+'<div class="small muted" style="margin-top:4px">'+tr("ആരോടും പറയരുത്! "+fmtDate(String(X.revealAt||"").slice(0,10))+" "+String(X.revealAt||"").slice(11,16)+"-ന് എല്ലാവരുടെയും secret friend വെളിപ്പെടും.","किसी को मत बताना! "+fmtDate(String(X.revealAt||"").slice(0,10))+" "+String(X.revealAt||"").slice(11,16)+" पर सबके secret friend दिखेंगे।","Keep it secret! Everyone’s secret friend shows on "+fmtDate(String(X.revealAt||"").slice(0,10))+" at "+String(X.revealAt||"").slice(11,16)+".")+'</div>';
+    if(!parent && X.wishes && X.wishes.length) h+='<div class="small" style="margin-top:8px">'+tr("നിനക്ക് എന്ത് ഇഷ്ടം? (നിന്റെ secret friend-ന് കാണാം)","तुम्हें क्या पसंद है? (तुम्हारे secret friend को दिखेगा)","What do you like? (your secret friend will see it)")+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+X.wishes.map(function(k){ return '<button class="chip'+(X.myWish===k?' on':'')+'" data-swish="'+k+'">'+swName(k)+'</button>'; }).join("")+'</div></div>'; }
+  return h+'</div>'; }
+document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-swish]"); if(!b||!S||!S.secret) return; e.preventDefault(); var w=b.dataset.swish===S.secret.myWish?"":b.dataset.swish;
+  api("/api/study/secret-wish",{wish:w}).then(function(r){ S.secret.myWish=r.wish; b.parentElement.querySelectorAll("[data-swish]").forEach(function(x){ x.classList.toggle("on", x.dataset.swish===r.wish); }); toast(r.wish?"✅ "+swName(r.wish):"✓"); }).catch(function(er){ toast(er.message); }); });
 // ⭐ "My Pro tools today" — what is left of each Pro limit, one tap to use it
 function proCardHtml(){ var P=S&&S.proToday; if(!P) return ''; P.name=String(P.name||'Pro').replace(/^[^A-Za-z]+/,'')||'Pro'; var L=P.lim, U=P.used;
   var R=[["practice","🧪",tr("Practice test","Practice test","Practice tests"),"quiz"],["mock","📄",tr("Mock exam","Mock exam","Mock exams"),"quiz"],["chat","🤖",tr("Agent-നോട് സംശയം","Agent से सवाल","Ask Ekanthi Agent"),"assist"],["check","✍️",tr("ഉത്തരം check ചെയ്യൽ","उत्तर check","Answer checks"),"study"],["visual","🎨",tr("ചിത്രമായി കാണാം","चित्र में समझो","See it visually"),"study"]].filter(function(r){ return L[r[0]]>0; });
