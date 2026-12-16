@@ -1221,7 +1221,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 323; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 324; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -2924,6 +2924,13 @@ function xfabClose(sh){ var own=[].filter.call(sh.querySelectorAll("[data-x]"),f
 setInterval(function(){ document.querySelectorAll(".m-sheet").forEach(function(sh){ var inn=sh.querySelector(":scope > .in"); if(!inn || inn.querySelector(":scope > .xfab-w")) return; var r=inn.getBoundingClientRect(), has=[].some.call(inn.querySelectorAll("[data-x], .btn"),function(b){ var q=b.getBoundingClientRect(); return /✕|×/.test(b.textContent) && q.top-r.top<70 && q.width>0; }); if(has) return;
   var wr=document.createElement("div"); wr.className="xfab-w"; wr.innerHTML='<button type="button" class="xfab" aria-label="Close" title="Close">✕</button>'; inn.insertBefore(wr, inn.firstChild); wr.firstChild.onclick=function(e){ e.stopPropagation(); xfabClose(sh); }; }); }, 300);
 document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return; var L=document.querySelectorAll(".m-sheet"); if(L.length) xfabClose(L[L.length-1]); });
+// 🖨 print that also works inside the Android app (needs the app's print bridge); otherwise explains how
+function ekPrint(after){ after=after||function(){}; var A=window.EkanthiApp, inApp=!!A || /; wv\)/.test(navigator.userAgent||"");
+  if(A && typeof A.print==="function"){ try{ A.print(document.title||"Ekanthi"); }catch(e){} setTimeout(after, 20000); return; }
+  if(inApp){ after(); var u=location.origin+"/"; ekSheet('<div class="row between"><h2 style="margin:0">🖨 Print</h2><button class="btn ghost sm" data-x>✕</button></div><div class="small" style="margin-top:8px;line-height:1.7">'+tr("ഈ app-ൽ നിന്ന് ഇപ്പോൾ print ചെയ്യാൻ പറ്റില്ല. Chrome-ൽ (അല്ലെങ്കിൽ computer-ൽ) <b>"+u+"</b> തുറന്ന് login ചെയ്ത് ഇതേ page-ൽ Print അമർത്തൂ — PDF ആയി save ചെയ്യാനും പറ്റും.","इस app से अभी print नहीं होता। Chrome (या computer) में <b>"+u+"</b> खोलो, login करो और इसी page पर Print दबाओ — PDF भी save कर सकते हो।","Printing isn’t available inside this app yet. Open <b>"+u+"</b> in Chrome (or on a computer), log in, and press Print on this same page — you can also save it as a PDF.")+'</div><button class="btn block" id="ekPrCopy" style="margin-top:10px">📋 '+tr("Link copy ചെയ്യൂ","Link copy करो","Copy the link")+'</button>',"ekPrintSheet");
+    $("ekPrCopy").onclick=function(){ try{ navigator.clipboard.writeText(u).then(function(){ toast("✅ "+u); }); }catch(e){ toast(u); } }; return; }
+  try{ window.print(); }catch(e){} setTimeout(after, 500); }
+window.ekPrint=ekPrint;   // also for inline onclick="ekPrint(…)" buttons
 function ekSheet(html, id){ if(id && $(id)) $(id).remove(); var w=document.createElement("div"); w.className="m-sheet"; if(id) w.id=id; w.innerHTML='<div class="in">'+html+'</div>'; var inn=w.firstChild; while(w.childNodes.length>1) inn.appendChild(w.childNodes[1]);   /* a stray closing tag in the content must never push buttons outside the window */ w.onclick=function(e){ if(e.target===w||e.target.closest("[data-x]")) w.remove(); }; document.body.appendChild(w); return w; }
 var TIER_NM={lite:"Lite", basic:"Basic", pro:"⭐ Pro"};
 function tierNm(k){ if(!k) return "Basic"; if(TIER_NM[k]) return TIER_NM[k]; var L=[]; try{ L=(T&&T.overview&&T.overview.tiers)||(T&&T.lim&&T.lim.custom&&T.lim.custom.map(function(c){ return {k:c.k, name:c.icon+" "+c.name}; }))||(S&&S.plan2&&S.plan2.custom)||[]; }catch(e){} for(var i=0;i<L.length;i++) if(L[i].k===k) return L[i].name; return k.charAt(0).toUpperCase()+k.slice(1); }
@@ -3018,7 +3025,7 @@ function receiptOpen(r, ctx){ ctx=ctx||SHOP.d||{}; var B=ctx.biz||{}, amt=Number
     '<div class="small muted" style="margin-top:8px">Paid: '+esc(via)+(r.via==="razorpay"&&r.note?' · '+esc(String(r.note).replace(/^Razorpay /,"")):(r.ref?' · Ref '+esc(r.ref):''))+(inv?' · Reverse charge: No':'')+'</div>'+
     '<div class="small muted" style="margin-top:6px">'+(inv?'This is a computer-generated invoice and needs no signature. ':'')+'Ekanthi is a brand of '+esc(B.name||"")+'.</div></div>'+
     '<div class="row" style="gap:6px;margin-top:10px"><button class="btn" id="rcPrint">🖨️ Print / save PDF</button><button class="btn ghost" data-x>Close</button></div>';
-  ekSheet(h,"rcSheet"); $("rcPrint").onclick=function(){ var pa=$("printArea"); if(!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); } pa.innerHTML=$("rcpt").outerHTML; document.body.classList.add("printing"); setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove("printing"); pa.innerHTML=""; }, 500); }, 100); }; }
+  ekSheet(h,"rcSheet"); $("rcPrint").onclick=function(){ var pa=$("printArea"); if(!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); } pa.innerHTML=$("rcpt").outerHTML; document.body.classList.add("printing"); setTimeout(function(){ ekPrint(function(){ document.body.classList.remove("printing"); pa.innerHTML=""; }); }, 100); }; }
 function payPath(){ return SHOP.child? "/api/parent/pay" : "/api/pay/request"; }
 function askMaam(item, nm){ if(!confirm(tr(nm+" — Ekanthi Team-നെ അറിയിക്കട്ടെ? Ekanthi Team parent-നെ ബന്ധപ്പെടും.", nm+" — Ekanthi Team को बताएं? Ekanthi Team parent से बात करेंगी।", "Tell Ekanthi Team you want "+nm+"? Ekanthi Team will contact your parent."))) return;
   api(payPath(),{item:item, app:true, child:SHOP.child}).then(function(){ toast("✅ "+tr("Ekanthi Team-നെ അറിയിച്ചു","Ekanthi Team को बता दिया","Ekanthi Team has been told")); shopOpen(SHOP.child); }).catch(function(e){ toast(e.message); }); }
@@ -3850,7 +3857,7 @@ function reportHtml(r, forTutor){
   h+='<div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">'+rl('Recent marks','അടുത്തിടെ കിട്ടിയ മാർക്ക്','हाल के अंक')+'</h3>'+(r.marks.length? '<table><tbody>'+r.marks.map(function(m){ return '<tr><td class="small">'+fmtDate(m.date)+'</td><td class="small">'+esc(m.type)+'</td><td>'+esc(m.title)+'</td><td><b>'+esc(m.score)+'</b></td><td><span class="pill '+(m.pct>=60?'good':m.pct>=33?'p1':'alert')+'">'+m.pct+'%</span></td></tr>'; }).join("")+'</tbody></table>' : '<div class="muted">No marks yet.</div>')+'</div>';
   h+='<div class="card stack" style="margin-top:12px"><h3>'+rl('Tutor\'s remarks','ടീച്ചറുടെ അഭിപ്രായം','टीचर की राय')+'</h3>'+(r.remarks.length? r.remarks.map(function(x){ return '<div><div>'+esc(x.text)+'</div><div class="muted small">'+fmtDate(x.created_at)+'</div></div>'; }).join("") : '<div class="muted">—</div>')+'</div>';
   h+='<div class="muted small" style="margin:12px 0;text-align:center">This week: '+r.week.minutes+' min study · '+(r.appMinutes7||0)+' min in app · daily quiz avg '+(r.week.quizAvg===null?'—':r.week.quizAvg+'%')+' · streak '+r.week.streak+' days</div>';
-  if(!forTutor) h+='<div class="row noprint" style="justify-content:center;margin-bottom:20px"><button class="btn ghost sm" onclick="window.print()">Print / Save PDF</button></div>';
+  if(!forTutor) h+='<div class="row noprint" style="justify-content:center;margin-bottom:20px"><button class="btn ghost sm" onclick="ekPrint(function(){})">Print / Save PDF</button></div>';
   return h;
 }
 function startReport(tok){

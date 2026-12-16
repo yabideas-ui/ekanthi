@@ -1,4 +1,4 @@
-/*EKA 323*/
+/*EKA 324*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -808,7 +808,7 @@ function lgPdf(r){ if(!r.rows.length){ toast("No rows"); return; } var cols=Obje
     '<table style="width:100%;border-collapse:collapse"><thead><tr>'+cols.map(function(c2){ return '<th style="border:1px solid #999;padding:3px;text-align:left;background:#eee">'+esc(c2)+'</th>'; }).join("")+'</tr></thead><tbody>'+
     rs.map(function(o){ return '<tr>'+cols.map(function(c2){ return '<td style="border:1px solid #ccc;padding:3px;word-break:break-word">'+esc(o[c2]==null?"":String(o[c2]).slice(0,160))+'</td>'; }).join("")+'</tr>'; }).join("")+'</tbody></table></div>';
   var pa=$("printArea"); if(!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); } pa.innerHTML=h; document.body.classList.add("printing");
-  setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove("printing"); pa.innerHTML=""; logsCard(); }, 500); }, 100); }
+  setTimeout(function(){ ekPrint(function(){ document.body.classList.remove("printing"); pa.innerHTML=""; logsCard(); }); }, 100); }
 function holidaysCard(){ api("/api/admin/holidays").then(function(d){ T.holidays=d.items; T.holSettings=d.settings; holDraw(); }).catch(function(){ var b=$("holBox"); if(b) b.innerHTML='<div class="muted small">Holidays could not load.</div>'; }); }
 function holDraw(){ var b=$("holBox"); if(!b) return; var now=new Date(), t=ymd(now), owner=lsGet("ek_owner")!=="0"; var hs=holSet();
   var reg=function(r){ return r==="om"?"🇴🇲 Oman":r==="in"?"🇮🇳 India":"🌏 Both"; };
@@ -2304,7 +2304,7 @@ function hwMgrClick(b){
 }
 function fetchSubFile(id){ return fetch(API_URL+"/api/subfile?id="+id,{headers:{Authorization:"Bearer "+token}}).then(function(r){ if(!r.ok) throw new Error("Could not load photo"); var mime=r.headers.get("X-File-Mime")||"image/jpeg"; return r.text().then(function(t){ return {url:URL.createObjectURL(b64ToBlob(t,mime))}; }); }); }
 function paperHtml(p){
-  var sec="", h='<div class="card stack" style="margin-top:10px;background:#fbfcfe"><div class="row between"><b>'+esc(p.subject)+' · '+(p.kind==="full"?"Full":"Half")+' paper · '+p.total+' marks</b><span class="row" style="gap:6px"><button class="btn ghost sm" data-hm="regen" title="Questions wrong or out of syllabus? Make a fresh paper">♻️ New paper</button><button class="btn ghost sm" onclick="window.print()">🖨 Print</button></span></div>'+(p.note?'<div class="muted small">'+esc(p.note)+'</div>':'')+'<div class="small muted">Chapters: '+esc(p.chapters.join(", "))+'</div>';
+  var sec="", h='<div class="card stack" style="margin-top:10px;background:#fbfcfe"><div class="row between"><b>'+esc(p.subject)+' · '+(p.kind==="full"?"Full":"Half")+' paper · '+p.total+' marks</b><span class="row" style="gap:6px"><button class="btn ghost sm" data-hm="regen" title="Questions wrong or out of syllabus? Make a fresh paper">♻️ New paper</button><button class="btn ghost sm" onclick="ekPrint(function(){})">🖨 Print</button></span></div>'+(p.note?'<div class="muted small">'+esc(p.note)+'</div>':'')+'<div class="small muted">Chapters: '+esc(p.chapters.join(", "))+'</div>';
   p.questions.forEach(function(q,i){ if(q.section&&q.section!==sec){ sec=q.section; h+='<div style="font-weight:800;margin-top:8px">Section '+esc(sec)+'</div>'; }
     h+='<div class="paper-q"><div><b>Q'+(i+1)+'.</b> '+esc(q.q)+' <span class="pill p0">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span>'+(q.chapter?' <span class="muted small">'+esc(q.chapter)+'</span>':'')+'</div>'+
       (q.options? '<ol type="A" class="small" style="margin:6px 0 0 18px">'+q.options.map(function(o,k){return '<li'+(k===q.answer?' style="color:var(--ok);font-weight:700"':'')+'>'+esc(o)+(k===q.answer?' ✓':'')+'</li>';}).join("")+'</ol>' : '')+
@@ -2841,7 +2841,7 @@ function bxPrint(withAns){
     h+='<div class="pa-q"><div class="pa-n">'+(i+1)+'.</div><div class="pa-body">'+md(q.q)+(q.options?'<div class="pa-opts">'+q.options.map(function(o,k){return '<span'+(withAns&&k===q.answer?' style="font-weight:800;text-decoration:underline"':'')+'>('+"abcd"[k]+') '+esc(o)+'</span>';}).join("")+'</div>':'')+
       (withAns? '<div class="pa-ans">'+(q.options?'<b>Ans: ('+"abcd"[q.answer]+')</b> ':'')+md(q.model||"")+(q.points&&q.points.length?'<ul>'+q.points.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>':'')+'</div>' : '')+'</div><div class="pa-m">'+q.marks+'</div></div>'; });
   el.innerHTML=h+'<div class="pa-end">*** End of the question paper ***</div>';
-  document.body.classList.add("printing"); setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove("printing"); },500); },100);
+  document.body.classList.add("printing"); setTimeout(function(){ ekPrint(function(){ document.body.classList.remove("printing"); }); },100);
 }
 function boardClick(b){
   var a=b.dataset.bx, f=BX.f;

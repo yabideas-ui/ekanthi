@@ -1,4 +1,4 @@
-/*EKA 323*/
+/*EKA 324*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 function pBooksLoad(child){ var box=$("pBooks"); if(!box) return; api("/api/parent/books?child="+child).then(function(d){ if(!d.state||d.state.state==="off"){ box.innerHTML=""; return; } BK.p=d; BK.pc=child; pBooksDraw(); }).catch(function(){ box.innerHTML=""; }); }
@@ -51,7 +51,7 @@ function pLoad(id){ PC.id=id; $("pMain").innerHTML=pKids()+'<div class="card emp
   api("/api/parent/child?id="+id).then(function(d){ PC.d=d; pDraw(); }).catch(function(e){ $("pMain").innerHTML=pKids()+'<div class="card empty">'+esc(e.message)+'</div>'; pKidsWire(); }); }
 function pPrint(){ var d=PC.d; if(!d||!d.report) return; var a=$("printArea"); if(!a){ a=document.createElement("div"); a.id="printArea"; document.body.appendChild(a); }
   a.innerHTML='<div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #1b2a3d;padding-bottom:10px;margin-bottom:14px"><div class="mark" style="width:44px;height:44px;border-radius:12px;background:#ffe45c;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;color:#1b2a3d">E</div><div><div style="font-size:22px;font-weight:800">Ekanthi — Monthly report card</div><div>'+esc(d.name)+' · '+esc(d.report.cls||"")+' · '+new Date().toLocaleDateString([], {month:"long", year:"numeric"})+'</div></div></div>'+reportHtml(d.report,false);
-  document.body.classList.add("printing"); setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove("printing"); }, 500); }, 300); }
+  document.body.classList.add("printing"); setTimeout(function(){ ekPrint(function(){ document.body.classList.remove("printing"); }); }, 300); }
 function pKids(){ if(!PH || PH.children.length<2) return ''; return '<div class="dev-chips" style="margin-bottom:10px">'+PH.children.map(function(c){ return '<button class="dev-chip'+(c.id===PC.id?' on':'')+'" data-kid="'+c.id+'">👦 '+esc(c.name.split(" ")[0])+(c.cls?' · '+esc(c.cls):'')+'</button>'; }).join("")+'</div>'; }
 function pKidsWire(){ document.querySelectorAll("[data-kid]").forEach(function(b){ b.onclick=function(){ pLoad(Number(b.dataset.kid)); }; }); }
 var P_DID={quiz:["📝","Daily quiz"],practice:["🧪","Practice test"],homework:["📚","Homework"],mock:["📄","Mock exam"],imp:["⭐","Important Qs"],checkin:["✅","Study check-in"],revision:["🔁","Revision"],chat:["💬","Asked a doubt"],corrections:["✍️","Corrections"]};
