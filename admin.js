@@ -1,4 +1,4 @@
-/*EKA 325*/
+/*EKA 326*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -1216,7 +1216,7 @@ function bsFilt(){ var b=$("bsBox"); if(!b) return; var q=String(BSF.q||"").toLo
 function nrCard(u){ var b=$("nrBox"); if(!b) return; if(!u){ api("/api/admin/ux").then(nrCard).catch(function(e){ b.innerHTML='<div class="small muted">🚫 '+esc(e.message)+'</div>'; }); return; }
   var c=(u.cfg&&u.cfg.norep)||{}, d=function(k,v){ return c[k]===undefined?v:c[k]; }, ck=function(id,v,l){ return '<label style="margin-right:10px"><input type="checkbox" id="'+id+'" style="width:auto"'+(v?' checked':'')+'> '+l+'</label>'; }, nm=function(id,v,lo,hi){ return '<input type="number" id="'+id+'" value="'+v+'" min="'+lo+'" max="'+hi+'" style="width:70px">'; };
   b.innerHTML='<h2 style="margin:0">🚫 No repeat questions</h2><div class="small muted" style="margin:4px 0 8px">New mock exams, homework papers and board papers avoid questions already used for the same subject (every class). Past-year papers are not counted.</div><div class="small" style="line-height:2.1">'+
-    ck("nrOn",d("on",true),"<b>On</b>")+'<br>Use for: '+ck("nrHw",d("hw",true),"Mock exams &amp; homework papers")+ck("nrBd",d("board",true),"Board / Pre-Board papers")+'<br>'+
+    ck("nrOn",d("on",true),"<b>On</b>")+'<br>Use for: '+ck("nrHw",d("hw",true),"Homework (MCQ, written) &amp; mock exams")+ck("nrBd",d("board",true),"Board / Pre-Board papers")+'<br>'+
     ck("nrFx",d("fix",true),"Replace any repeated question that still slips in (one small extra AI step)")+'<br>'+ck("nrDg",d("diag",true),"Add diagram questions (draw &amp; label, identify the part) in Science, Maths, Social")+'<br>'+
     'Check against the last '+nm("nrLk",d("look",40),5,150)+' papers of the subject · Same-question strictness '+nm("nrSm",d("sim",60),40,90)+' % <span class="muted">(lower = stricter)</span><br>'+
     'Most board papers in one go '+nm("nrMx",d("max",10),1,20)+'</div><button class="btn sm" id="nrSave" style="margin-top:6px">Save</button>';
