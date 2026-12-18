@@ -1221,7 +1221,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 328; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 329; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4041,25 +4041,39 @@ function openHw(id){
 }
 function hwLeft(){ var c=HW.cur; if(!c.time_limit||!c.submission||!c.submission.started_at) return null; return Math.round((Date.parse(c.submission.started_at)+c.time_limit*60000-Date.now())/1000); }
 // student: the checked paper — your answer, correct answer, explanation, Ekanthi Team's note, and corrections to write
-function hwReviewHtml(c){ var sub=c.submission, cor=sub.corrections||{}, sent=!!sub.corrections_at, need=0;
+function hwReviewHtml(c){ var sub=c.submission, cor=sub.corrections||{}, C=c.cor||{mode:"own"}, tw=C.twins||null, chk=C.check||{}, need=0, open=0, L="ABCD";
+  var useTwin=C.mode!=="own", useOwn=function(n){ return C.mode!=="twin" || !(tw&&tw[n]); };
   var h='<div class="card stack"><h3>📖 '+tr("ശരിയുത്തരങ്ങളും തിരുത്തലും","सही जवाब और सुधार","Correct answers & corrections")+'</h3>';
+  var wrongN=c.questions.filter(function(q){ return c.kind==="mcq"? q.chosen!==q.answer : (q.got||0)<q.marks; }).length;
+  if(wrongN && useTwin && !tw) h+='<div class="notes small">🔁 '+tr("ഓരോ തെറ്റിനും അതേ ആശയത്തിൽ ഒരു പുതിയ ചോദ്യം — പകർത്താൻ പറ്റില്ല, മനസ്സിലാക്കിയാലേ ശരിയാകൂ.","हर गलती पर उसी idea का एक नया सवाल — copy नहीं, समझ कर ही सही होगा।","For each mistake you get a new question on the same idea — it can’t be copied, only understood.")+(C.xp?' <b>+'+C.xp+' XP</b> '+tr("ഓരോ ശരിയായ തിരുത്തിനും","हर सही सुधार पर","for each right correction"):'')+'<br><button class="btn sm" id="twGet" style="margin-top:6px">🔁 '+tr("എന്റെ practice ചോദ്യങ്ങൾ","मेरे practice सवाल","Get my practice questions")+'</button> <span class="err" id="twErr"></span></div>';
   c.questions.forEach(function(q){ var mcq=c.kind==="mcq", ok=mcq? q.chosen===q.answer : (q.got||0)>=q.marks, part=!mcq && (q.got||0)>0 && !ok; if(!ok) need++;
     h+='<div style="border-top:1px solid var(--line);padding-top:10px"><div class="row between" style="gap:8px"><div class="small"><b>Q'+q.n+'</b> '+esc(q.q)+'</div><span class="pill '+(ok?'good':part?'p1':'alert')+'">'+(mcq?(ok?'✓':'✗'):(q.got||0)+'/'+q.marks)+'</span></div>';
-    if(mcq) h+='<div class="small" style="margin-top:4px">'+tr("നിന്റെ ഉത്തരം","तुम्हारा जवाब","Your answer")+': <b style="color:'+(ok?'#15803d':'var(--bad)')+'">'+(q.chosen===null||q.chosen===undefined?'—':esc("ABCD"[q.chosen]+". "+(q.options||[])[q.chosen]))+'</b>'+(ok?'':'<br>'+tr("ശരി","सही","Correct")+': <b style="color:#15803d">'+esc("ABCD"[q.answer]+". "+(q.options||[])[q.answer])+'</b>')+'</div>';
+    if(mcq) h+='<div class="small" style="margin-top:4px">'+tr("നിന്റെ ഉത്തരം","तुम्हारा जवाब","Your answer")+': <b style="color:'+(ok?'#15803d':'var(--bad)')+'">'+(q.chosen===null||q.chosen===undefined||q.chosen<0?'—':esc(L[q.chosen]+". "+(q.options||[])[q.chosen]))+'</b>'+(ok?'':'<br>'+tr("ശരി","सही","Correct")+': <b style="color:#15803d">'+esc(L[q.answer]+". "+(q.options||[])[q.answer])+'</b>')+'</div>';
     if(q.explain) h+='<div class="explain small">'+md(q.explain)+'</div>';
     if(!mcq && q.feedback) h+='<div class="explain small">'+md(q.feedback)+'</div>';
     if(!mcq && q.model) h+='<div class="model small"><b>'+tr("മാതൃകാ ഉത്തരം","आदर्श उत्तर","Model answer")+'</b><br>'+esc(q.model).replace(/\n/g,"<br>")+'</div>';
     if(q.note) h+='<div class="small" style="margin-top:6px;padding:8px 10px;background:#eef2ff;border-radius:10px">👩‍🏫 <b>Ekanthi Team:</b> '+esc(q.note)+'</div>';
-    if(!ok){ if(sent) h+=cor[q.n]?'<div class="small" style="margin-top:6px;padding:6px 8px;background:#f0fdf4;border-radius:8px">✍️ '+esc(cor[q.n])+'</div>':'';
-      else h+='<textarea data-cor="'+q.n+'" rows="2" style="margin-top:6px" placeholder="✍️ '+tr("ശരിയായ ഉത്തരം സ്വന്തം വാക്കിൽ എഴുതൂ…","सही जवाब अपने शब्दों में लिखो…","Write the correct answer in your own words…")+'">'+esc(cor[q.n]||"")+'</textarea>'; }
+    if(!ok){ var k=chk[q.n]||{}, t=tw&&tw[q.n];
+      if(k.ok){ h+='<div class="small" style="margin-top:6px;padding:6px 8px;background:#f0fdf4;border-radius:8px">✅ '+tr("തിരുത്ത് ശരി!","सुधार सही!","Correction done!")+(cor[q.n]?' — ✍️ '+esc(cor[q.n]):'')+'</div>'; }
+      else { open++;
+        if(k.tip) h+='<div class="small" style="margin-top:6px;padding:6px 8px;background:#fff7ed;border-radius:8px">'+(k.own==="copied"?'🔁 ':'💡 ')+esc(k.tip)+'</div>';
+        if(t && k.twin!=="ok"){ h+='<div style="margin-top:8px;padding:8px 10px;border:1px dashed var(--brand2);border-radius:10px"><div class="small"><b>🔁 '+tr("ഇതേ ആശയം, പുതിയ ചോദ്യം","वही idea, नया सवाल","Same idea, new question")+':</b> '+esc(t.q)+'</div>'+
+          (t.type==="mcq"? t.options.map(function(o,i){ return '<label class="small" style="display:block;margin-top:4px"><input type="radio" name="tw'+q.n+'" value="'+i+'" data-twm="'+q.n+'" style="width:auto"> '+L[i]+'. '+esc(o)+'</label>'; }).join("") : '<textarea data-tww="'+q.n+'" rows="2" style="margin-top:6px" placeholder="✍️ '+tr("ഉത്തരം എഴുതൂ…","जवाब लिखो…","Your answer…")+'"></textarea>')+'</div>'; }
+        else if(t && k.twin==="ok") h+='<div class="small" style="margin-top:6px">✅ '+tr("പുതിയ ചോദ്യം ശരി","नया सवाल सही","New question right")+'</div>';
+        if(useOwn(q.n) && k.own!=="ok") h+='<textarea data-cor="'+q.n+'" rows="2" style="margin-top:6px" placeholder="✍️ '+(mcq?tr("ശരിയുത്തരം എന്തുകൊണ്ട് ശരി? സ്വന്തം വാക്കിൽ…","सही जवाब क्यों सही है? अपने शब्दों में…","Why is the right answer right? In your own words…"):tr("ശരിയായ ഉത്തരം സ്വന്തം വാക്കിൽ — ഒരു കൂട്ടുകാരന് പറഞ്ഞുകൊടുക്കുന്നപോലെ…","सही जवाब अपने शब्दों में — जैसे दोस्त को समझा रहे हो…","The right answer in your own words — like explaining to a friend…"))+'">'+esc(k.own==="copied"?"":(cor[q.n]||""))+'</textarea>'; } }
     h+='</div>'; });
-  if(need && !sent) h+='<span class="err" id="corErr"></span><button class="btn block" id="corSend">✍️ '+tr("തിരുത്തലുകൾ Ekanthi Team-ന് അയയ്ക്കൂ","सुधार Ekanthi Team को भेजो","Send my corrections to Ekanthi Team")+'</button>';
-  if(sent) h+='<div class="muted small">✅ '+tr("തിരുത്തലുകൾ അയച്ചു","सुधार भेज दिए","Corrections sent")+' · '+fmtDT(sub.corrections_at)+'</div>';
+  if(open) h+='<span class="err" id="corErr"></span><button class="btn block" id="corSend">✍️ '+tr("തിരുത്തലുകൾ പരിശോധിക്കൂ","सुधार जाँचो","Check my corrections")+'</button>';
+  else if(need) h+='<div class="muted small">✅ '+tr("എല്ലാ തിരുത്തലുകളും ശരി!","सारे सुधार सही!","All corrections done!")+(sub.corrections_at?' · '+fmtDT(sub.corrections_at):'')+'</div>';
   return h+'</div>'; }
-document.addEventListener("click", function(e){ if(!e.target || e.target.id!=="corSend" || !HW.cur) return; var b=e.target, cor={}, n=0;
+document.addEventListener("click", function(e){ if(!e.target || !HW.cur) return;
+  if(e.target.id==="twGet"){ var g=e.target; g.disabled=true; g.innerHTML='<span class="spinner"></span>'; api("/api/homework/twins",{id:HW.cur.id}).then(function(d){ HW.cur=d; renderHw(); }).catch(function(er){ g.disabled=false; g.textContent="🔁 Try again"; $("twErr").textContent=er.message; }); return; }
+  if(e.target.id!=="corSend") return; var b=e.target, cor={}, ta={}, tt={}, n=0;
   document.querySelectorAll("[data-cor]").forEach(function(t){ var v=t.value.trim(); if(v){ cor[t.dataset.cor]=v; n++; } });
+  document.querySelectorAll("[data-twm]:checked").forEach(function(t){ ta[t.dataset.twm]=Number(t.value); n++; });
+  document.querySelectorAll("[data-tww]").forEach(function(t){ var v=t.value.trim(); if(v){ tt[t.dataset.tww]=v; n++; } });
   if(!n){ $("corErr").textContent=tr("ഒരു തിരുത്തെങ്കിലും എഴുതൂ","कम से कम एक सुधार लिखो","Write at least one correction"); return; }
-  b.disabled=true; api("/api/homework/correct",{id:HW.cur.id, corrections:cor}).then(function(d){ HW.cur=d; toast("✅ "+tr("അയച്ചു","भेज दिया","Sent")); renderHw(); }).catch(function(er){ b.disabled=false; $("corErr").textContent=er.message; }); });
+  b.disabled=true; b.innerHTML='<span class="spinner"></span> '+tr("Ekanthi Agent പരിശോധിക്കുന്നു…","Ekanthi Agent जाँच रहा है…","Ekanthi Agent is checking…");
+  api("/api/homework/correct",{id:HW.cur.id, corrections:cor, twinAns:ta, twinText:tt}).then(function(d){ HW.cur=d; toast("✅ "+tr("പരിശോധിച്ചു","जाँच हो गई","Checked")); renderHw(); }).catch(function(er){ b.disabled=false; b.textContent="✍️ Try again"; $("corErr").textContent=er.message; }); });
 // 📷 homework question photos (from admin / tutor) — loaded after the page draws; tap to open full size
 var hwQphCache={};
 function hwQph(c){ var ids=(c&&c.qphotos)||[]; if(!ids.length) return ""; setTimeout(hwQphLoad,30);
@@ -4079,6 +4093,7 @@ function renderHw(){
   } else if(done){
     if(sub.total) h+=scoreCard(sub.score,sub.total,sub.overtime_sec>0?'<div class="pill alert" style="margin-top:8px">Submitted '+Math.ceil(sub.overtime_sec/60)+' min after time limit</div>':'');
     else h+='<div class="card" style="text-align:center"><div class="score" style="font-size:28px">✓ Submitted</div><div class="muted">'+(sub.status==="reviewed"?"Reviewed by tutor":"Waiting for tutor review")+'</div></div>';
+    if(c.checkTag) h+='<div style="text-align:center;margin:-4px 0 10px"><span class="pill '+(/Verified/.test(c.checkTag)?'good':'p3')+'">'+esc(c.checkTag)+'</span></div>';
     if(sub.feedback) h+='<div class="card stack"><h3>Tutor feedback</h3><div>'+md(sub.feedback)+'</div></div>';
     var a=sub.analysis; if(a&&(a.summary||(a.improve&&a.improve.length))) h+='<div class="card stack anal"><h3>Analysis</h3>'+(a.summary?'<div>'+esc(a.summary)+'</div>':'')+(a.improve&&a.improve.length?'<div><b>🎯 Next steps</b><ol>'+a.improve.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol></div>':'')+'</div>';
     if(c.kind==="mcq"||c.kind==="written") h+=hwReviewHtml(c);
@@ -4553,7 +4568,7 @@ function renderMock(){
 }
 function mockResultHtml(m, tutor, summary){
   var p=pct(m.score,m.total), h='';
-  h+='<div class="card" style="text-align:center"><h3>'+esc(m.title)+'</h3><div class="score">'+m.score+' / '+m.total+'</div><div class="pill '+(p>=90?'good':p>=60?'p3':p>=33?'p1':'alert')+'">'+p+'%</div>'+(m.adjusted?'<div class="muted small" style="margin-top:6px">Marks reviewed by tutor</div>':'')+'</div>';
+  h+='<div class="card" style="text-align:center"><h3>'+esc(m.title)+'</h3><div class="score">'+m.score+' / '+m.total+'</div><div class="pill '+(p>=90?'good':p>=60?'p3':p>=33?'p1':'alert')+'">'+p+'%</div>'+(m.checkTag?'<div style="margin-top:8px"><span class="pill '+(/Verified/.test(m.checkTag)?'good':'p3')+'">'+esc(m.checkTag)+'</span></div>':m.adjusted?'<div class="muted small" style="margin-top:6px">Marks reviewed by tutor</div>':'')+'</div>';
   var secs={}; m.questions.forEach(function(q){ var s=secs[q.section]=secs[q.section]||{got:0,max:0}; s.max+=q.marks; s.got+= q.type==="mcq"? (q.chosen===q.answer?q.marks:0) : (q.got||0); });
   h+='<div class="card"><h3 style="margin-bottom:6px">Section-wise</h3><table><tbody>'+Object.keys(secs).map(function(k){ var x=secs[k]; return '<tr><td>Section '+esc(k)+'</td><td><b>'+x.got+' / '+x.max+'</b></td><td style="width:40%"><div class="bar"><span style="width:'+pct(x.got,x.max)+'%"></span></div></td></tr>'; }).join("")+'</tbody></table></div>';
   var a=m.analysis;
