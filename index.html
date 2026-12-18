@@ -415,6 +415,17 @@ body.staff .owner-only{display:none!important}
 #wmark{position:fixed;inset:0;pointer-events:none;z-index:90;background-repeat:repeat}
 body.in-test .tb-link{display:none!important}
 .feat-off > :not(.lockcard){display:none!important}
+.cbs{background:#fff;color:#111;border:1px solid #cfcfcf;border-radius:4px;padding:12px 10px;margin:10px 0;font-family:"Times New Roman",Times,Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow-x:auto}
+.cbs .cbs-h{position:relative;text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:6px}.cbs .cbs-pill{display:inline-block;background:#111;color:#fff;font-weight:700;font-size:1.15em;padding:1px 12px;border-radius:7px}
+.cbs .cbs-subj{font-weight:700;font-size:2em;line-height:1.05}.cbs .cbs-ses{font-weight:700}.cbs .cbs-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-weight:700;font-size:.92em;margin-top:2px}
+.cbs .cbs-logo{position:absolute;right:0;top:0;width:34px;height:34px;border-radius:8px;background:#111;color:#f5c542;font:900 23px/34px Arial,sans-serif}.cbs .cbs-brand{position:absolute;left:0;top:2px;font-size:.7em;letter-spacing:.12em;font-weight:700}
+.cbs .cbs-gi{margin:4px 0 8px;font-size:.92em}.cbs .cbs-gi b{font-style:italic}.cbs .cbs-gi ol{margin:2px 0 0 18px;padding:0}
+.cbs table{width:100%;border-collapse:collapse}.cbs td{border:1px solid #000;padding:5px 6px;vertical-align:top;background:#fff}.cbs .cbs-sec td{background:#e6e6e6;text-align:center;font-weight:700;letter-spacing:.03em}
+.cbs .cbs-n{width:26px;text-align:center;font-weight:700}.cbs .cbs-m{width:26px;text-align:center;font-weight:700}
+.cbs .cbo{display:flex;gap:6px;align-items:flex-start;padding:3px 4px;margin:2px 0;border-radius:6px;cursor:pointer;background:none;border:none}.cbs .cbo .cc{flex:none;width:20px;height:20px;border:1.5px solid #333;border-radius:50%;font:700 11px/17px Arial,sans-serif;text-align:center;margin-top:1px}
+.cbs .cbo.sel .cc{background:#111;color:#fff}.cbs .cbo.sel{background:#f3f4f6}.cbs .cbo.ok .cc{background:#15803d;border-color:#15803d;color:#fff}.cbs .cbo.bad .cc{background:#dc2626;border-color:#dc2626;color:#fff}
+.cbs .cbs-w{font-size:.82em;color:#8a5a00;margin-top:3px;font-family:inherit}.cbs .cbs-end{text-align:center;font-weight:700;margin-top:8px}.cbs .cbs-got{font-size:.85em;margin-top:3px}
+.pv-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.pv-bar .btn{padding:6px 10px}
 .exam-paper{background:#fffef9;color:#111;border:1px solid #d8d2c2;border-radius:4px;padding:22px 18px;margin:12px 0;font-family:"Times New Roman",Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .exam-paper .ep-head{text-align:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:10px}
 .exam-paper .ep-roll{text-align:right;font-size:12px;margin-bottom:8px}.exam-paper .ep-roll span{display:inline-block;width:16px;height:18px;border:1px solid #333;margin-left:2px;vertical-align:middle}
@@ -1231,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 332; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 333; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4547,11 +4558,12 @@ function renderMock(){
     focusStart("mock", M.id, M.title);
     h+='<div class="card row between" style="position:sticky;top:0;z-index:5"><div><b>'+esc(M.title)+'</b><div class="muted small">'+M.total+' marks · '+M.minutes+' min</div></div><div class="pill p3" id="mClock" style="font-size:15px"></div></div>';
     h+='<div class="card small"><b>Instructions</b><br>• Section A: tap your answer here.<br>• Other sections: write in your notebook. <b>Write the question number (Q21, Q22…) clearly</b> before each answer.<br>• When finished, take clear photos of all pages and upload below.</div>';
-    var sec="", paper=feat("paper");
+    var sec="", paper=false, pv=pvOk(M);
+    if(pv){ h+=pvBar(M); if(pvMode(M)==="paper"){ h+=cbPaperHtml(M,"exam"); } }
     if(paper){ var subjN=((S.subjects.filter(function(x){return x.id===M.subject_id;})[0])||{}).name||"", secs={}; M.questions.forEach(function(q){ (secs[q.section]=secs[q.section]||[]).push(q); });
       h+='<div class="exam-paper"><div class="ep-head"><div class="ep-roll">Roll No. <span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="ep-org">EKANTHI · BOARD-PATTERN EXAMINATION 2026-27</div><div class="ep-title">'+esc(subjN||M.title)+'</div><div class="ep-cls">'+esc(S.cls?S.cls.name:"")+'</div><div class="ep-meta"><span>Time allowed: '+(M.minutes>=60?(M.minutes/60)+' hour'+(M.minutes>60?'s':''):M.minutes+' minutes')+'</span><span>Maximum Marks: '+M.total+'</span></div></div>'+
         '<div class="ep-gi"><b>General Instructions:</b><ol>'+'<li>This question paper contains '+M.questions.length+' questions. All questions are compulsory.</li>'+Object.keys(secs).map(function(k){ var qs=secs[k], m=qs[0].marks; return '<li>Section '+esc(k)+' has '+qs.length+' question'+(qs.length>1?'s':'')+' (Q'+qs[0].n+'–Q'+qs[qs.length-1].n+') of '+m+' mark'+(m>1?'s':'')+' each'+(qs[0].type==="mcq"?' — tap your answer':'')+'.</li>'; }).join("")+'<li>Write answers to Sections B onwards in your answer sheet with the question number, then upload clear photos.</li></ol></div>'; }
-    M.questions.forEach(function(q){
+    if(!(pv && pvMode(M)==="paper")) M.questions.forEach(function(q){
       if(q.section!==sec){ sec=q.section; h+= paper? '<div class="ep-sec">SECTION '+esc(sec)+'</div>' : '<div class="sec-h">Section '+esc(sec)+'</div>'; }
       h+='<div class="q"><div class="row between"><span class="muted small">Q'+q.n+' · '+esc(q.chapter||"")+'</span><span class="pill p0">'+q.marks+' mark'+(q.marks>1?'s':'')+'</span></div><div class="qt">'+esc(q.q).replace(/\n/g,"<br>")+'</div>'+qImg(q);
       if(q.type==="mcq") q.options.forEach(function(o,j){ h+='<div class="opt'+(mAns[q.n]===j?' sel':'')+'" data-mq="'+q.n+'" data-o="'+j+'"><span class="l">'+"ABCD"[j]+'</span><span>'+esc(o)+'</span></div>'; });
@@ -4582,6 +4594,33 @@ function renderMock(){
   if(hist.length) h+='<div class="card stack"><h3>My mock exams</h3>'+hist.slice(0,12).map(function(x){ return '<div class="row between" data-mid="'+x.id+'" style="cursor:pointer"><span>'+esc(x.title)+' <span class="muted small">'+fmtDate(x.date)+'</span></span>'+(x.status==="graded"? '<b>'+x.score+'/'+x.total+'</b>' : '<span class="pill p1">Continue</span>')+'</div>'; }).join("")+'</div>';
   $("sv-quiz").innerHTML=h;
 }
+function pvMode(m){ var v=lsGet("ek_pview"); if(v==="paper"||v==="cards") return v; return (m&&m.look&&m.look.def)||"paper"; }
+function pvOk(m){ return role==="student" && !!(m && (m.look || feat("paper"))); }
+function pvBar(m){ var fs=Number(lsGet("ek_pfs"))||15, p=pvMode(m)==="paper";
+  return '<div class="pv-bar"><button class="btn sm'+(p?'':' ghost')+'" data-pv="paper">📄 '+tr("Paper view","Paper view","Paper view")+'</button><button class="btn sm'+(p?' ghost':'')+'" data-pv="cards">🗂 '+tr("Cards","Cards","Cards")+'</button>'+(p?'<button class="btn ghost sm" data-pfs="-1">A−</button><button class="btn ghost sm" data-pfs="1">A+</button>':'')+'</div>'; }
+document.addEventListener("click", function(e){ var t=e.target.closest&&e.target.closest("[data-pv],[data-pfs]"); if(!t||typeof M==="undefined"||!M) return;
+  if(t.dataset.pv) lsSet("ek_pview", t.dataset.pv); else { var f=(Number(lsGet("ek_pfs"))||15)+Number(t.dataset.pfs); lsSet("ek_pfs", String(Math.max(12,Math.min(22,f)))); }
+  renderMock(); });
+// the whole paper like the real board paper; mode "exam" = tap the circle to answer, "result" = ✓ / ✗ and the right answer
+function cbPaperHtml(m, mode){ var L=m.look||{}, sj=((S.subjects||[]).filter(function(x){return x.id===m.subject_id;})[0]||{}).name||m.title||"", cn=String((S.cls&&S.cls.name)||"").match(/\d+/), R=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+  var cls="CLASS "+(cn&&R[+cn[0]]?R[+cn[0]]:String((S.cls&&S.cls.name)||"").replace(/^Class\s*/i,"")), secs={}, sec="", fs=Number(lsGet("ek_pfs"))||15;
+  m.questions.forEach(function(q){ (secs[q.section]=secs[q.section]||[]).push(q); });
+  var h='<div class="cbs" style="font-size:'+fs+'px"><div class="cbs-h">'+(L.brand?'<div class="cbs-brand">'+esc(String(L.brand).toUpperCase())+'</div>':'')+(L.logo!==false?'<div class="cbs-logo">E</div>':'')+
+    '<div class="cbs-pill">'+esc(cls)+(L.board?' – '+esc(L.board):'')+'</div><div class="cbs-subj">'+esc(String(sj).toUpperCase())+'</div>'+(L.session?'<div class="cbs-ses">SESSION: '+esc(L.session)+'</div>':'')+
+    '<div class="cbs-row"><span>Duration: '+(m.minutes>=60?(m.minutes/60)+' Hour'+(m.minutes>60?'s':''):m.minutes+' min')+'</span><span>SUBJECT: '+esc(String(sj).toUpperCase())+(L.code?' ('+esc(L.code)+')':'')+'</span><span>Maximum Marks: '+m.total+'</span></div></div>';
+  if(mode==="exam") h+='<div class="cbs-gi"><b>General Instructions:</b><ol><li>This question paper consists of '+m.questions.length+' questions in '+Object.keys(secs).length+' sections.</li>'+Object.keys(secs).map(function(k){ var qs=secs[k]; return '<li>Section '+esc(k)+': Q'+qs[0].n+'–Q'+qs[qs.length-1].n+(qs[0].type==="mcq"?' — tap the circle of your answer.':' — write in your answer sheet with the question number.')+'</li>'; }).join("")+'<li>All questions are compulsory.</li></ol></div>';
+  h+='<table><tbody>';
+  m.questions.forEach(function(q){
+    if(q.section!==sec){ sec=q.section; h+='<tr class="cbs-sec"><td colspan="3">SECTION '+esc(sec)+'</td></tr>'; }
+    var body=esc(q.q).replace(/\n/g,"<br>")+qImg(q);
+    if(q.type==="mcq"&&q.options){ body+='<div>'+q.options.map(function(o,j){ var c="cbo";
+        if(mode==="exam"){ c+=" opt"+(mAns[q.n]===j?" sel":""); } else { if(j===q.answer) c+=" ok"; else if(q.chosen===j) c+=" bad"; }
+        return '<div class="'+c+'"'+(mode==="exam"?' data-mq="'+q.n+'" data-o="'+j+'"':'')+'><span class="cc">'+"abcd"[j]+'</span><span>'+esc(o)+'</span></div>'; }).join("")+'</div>';
+      if(mode==="result") body+='<div class="cbs-got">'+(q.chosen===q.answer?'✓ '+tr("ശരി","सही","Correct"):'✗ '+(q.chosen===null||q.chosen===undefined||q.chosen<0?tr("ഉത്തരം ഇല്ല","जवाब नहीं","Not answered"):tr("തെറ്റ്","गलत","Wrong"))+' · '+tr("ശരി","सही","Right")+': ('+"abcd"[q.answer]+')')+'</div>'; }
+    else if(mode==="exam") body+='<div class="cbs-w">✍️ '+tr("Answer sheet-ൽ എഴുതൂ","Answer sheet में लिखो","Write in your answer sheet")+' — Q'+q.n+'</div>';
+    else { var got=q.got||0; body+='<div class="cbs-got"><b style="color:'+(got>=q.marks?'#15803d':got>0?'#b45309':'#dc2626')+'">'+got+' / '+q.marks+'</b></div>'+(q.feedback?'<div class="explain small">'+md(q.feedback)+'</div>':'')+(q.model?'<details class="small"><summary style="cursor:pointer">'+tr("മാതൃകാ ഉത്തരം","आदर्श उत्तर","Model answer")+'</summary><div class="model">'+esc(q.model).replace(/\n/g,"<br>")+'</div></details>':''); }
+    h+='<tr><td class="cbs-n">'+q.n+'</td><td>'+body+'</td><td class="cbs-m">'+q.marks+'</td></tr>'; });
+  return h+'</tbody></table><div class="cbs-end">*** End of the question paper ***</div></div>'; }
 function mockResultHtml(m, tutor, summary){
   var p=pct(m.score,m.total), h='';
   h+='<div class="card" style="text-align:center"><h3>'+esc(m.title)+'</h3><div class="score">'+m.score+' / '+m.total+'</div><div class="pill '+(p>=90?'good':p>=60?'p3':p>=33?'p1':'alert')+'">'+p+'%</div>'+(m.checkTag?'<div style="margin-top:8px"><span class="pill '+(/Verified/.test(m.checkTag)?'good':'p3')+'">'+esc(m.checkTag)+'</span></div>':m.adjusted?'<div class="muted small" style="margin-top:6px">Marks reviewed by tutor</div>':'')+'</div>';
@@ -4593,6 +4632,7 @@ function mockResultHtml(m, tutor, summary){
     (a.mistakes&&a.mistakes.length?'<div><b>⚠️ Mistakes to fix</b><ul>'+a.mistakes.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>':'')+
     (a.improve&&a.improve.length?'<div><b>🎯 Plan to score full marks</b><ol>'+a.improve.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol></div>':'')+'</div>'; }
   if(summary) return h;
+  if(!tutor && pvOk(m)){ h+=pvBar(m); if(pvMode(m)==="paper") return h+cbPaperHtml(m,"result"); }
   var sec="";
   m.questions.forEach(function(q){
     if(q.section!==sec){ sec=q.section; h+='<div class="sec-h">Section '+esc(sec)+'</div>'; }

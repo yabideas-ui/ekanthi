@@ -1,4 +1,4 @@
-/*EKA 332*/
+/*EKA 333*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 // 📄 Exam results for parents — only papers Ekanthi Team has shared (admin: Parent features → 📄 Exam results)
