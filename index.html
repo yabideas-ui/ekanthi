@@ -390,7 +390,17 @@ a.btn{text-decoration:none;display:inline-block}
 .pa-head{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}.pa-meta{display:flex;justify-content:space-between;font-weight:700;margin-top:6px}
 .pa-gi{font-size:11pt;margin-bottom:8px}.pa-gi ol{margin:4px 0 0 18px;padding:0}.pa-sec{text-align:center;font-weight:800;margin:12px 0 6px;text-transform:uppercase}
 .pa-q{display:flex;gap:6px;break-inside:avoid;margin:6px 0}.pa-n{width:26px;flex:none;font-weight:700}.pa-body{flex:1}.pa-m{width:24px;text-align:right;font-weight:700}
-.pa-opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:3px}.pa-ans{border-left:2px solid #444;padding-left:8px;margin-top:4px;font-size:11pt}.pa-end{text-align:center;margin-top:14px}}
+.pa-opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:3px}.pa-ans{border-left:2px solid #444;padding-left:8px;margin-top:4px;font-size:11pt}.pa-end{text-align:center;margin-top:14px}
+body.printing #printArea.cbx{font-family:"Times New Roman",Times,serif}
+.cb-t{width:100%;border-collapse:collapse}.cb-t td{border:1px solid #000;padding:4px 6px;vertical-align:top}.cb-t thead td{border:none;padding:0}
+.cb-h{position:relative;text-align:center;padding:2px 0 6px;border-bottom:1.5px solid #000;margin-bottom:6px}.cb-pill{display:inline-block;background:#111;color:#fff;font-weight:700;font-size:1.35em;padding:1px 16px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cb-subj{font-weight:700;font-size:2.4em;line-height:1.05;letter-spacing:.02em}.cb-ses{font-weight:700;font-size:1.15em}.cb-row{display:flex;justify-content:space-between;align-items:flex-end;font-weight:700;font-size:1.1em;margin-top:2px}
+.cb-logo{position:absolute;right:0;top:0;width:44px;height:44px;border-radius:9px;background:#111;color:#f5c542;font:900 30px/44px Arial,sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cb-brand{position:absolute;left:0;top:2px;font-size:.8em;letter-spacing:.12em;font-weight:700}
+.cb-gi{margin:4px 0 6px}.cb-gi b{font-style:italic;font-size:1.05em}.cb-gi ol{margin:2px 0 0 20px;padding:0}
+.cb-sec td{background:#e6e6e6;text-align:center;font-weight:700;font-size:1.15em;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cb-n{width:30px;text-align:center;font-weight:700;font-size:1.1em}.cb-m{width:34px;text-align:center;font-weight:700}.cb-q tr,.cb-q{break-inside:avoid}tr.cb-q{break-inside:avoid}
+.cb-op{display:grid;grid-template-columns:1fr 1fr;gap:1px 18px;margin-top:2px}.cb-op1{display:block;margin-top:2px}.cb-op1 span{display:block}
+.cb-ans{margin-top:4px;padding:4px 6px;background:#f2f2f2;border-left:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cb-end{text-align:center;font-weight:700;margin-top:10px}}
 .upd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:150;background:#0b2239;color:#fff;border-radius:14px;padding:10px 12px 10px 14px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:94vw}
 .s-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .hchip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:5px 11px;font-size:13px;backdrop-filter:blur(6px)}
@@ -1221,7 +1231,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 331; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 332; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -1304,6 +1314,7 @@ function api(path, body){
       if(r.status===403 && d.pending && role==="student"){ setTimeout(pendingSheet, 50); }
       if(r.status===402 && d.buy && role==="student"){ setTimeout(function(){ shopOpen(); }, 50); }
       if(r.status===202 && d.requested){ var q=new Error(d.error||"Sent to the owner for approval"); q.requested=true; q.status=202; try{ if(typeof srqCard==="function" && $("srqBox")) setTimeout(srqCard, 300); }catch(x){} throw q; }
+      if(!r.ok && d && d.agentOut){ var ea=new Error(d.error||"Please try again later."); ea.status=503; ea.data=d; ea.agentOut=d.agentOut; throw ea; }
       if(!r.ok){ var e=new Error(d.error||("Error "+r.status)); e.status=r.status; e.data=d; if(r.status===429 && d && d.limit && role==="student") setTimeout(function(){ limitSheet(d.limit); }, 50); throw e; }
       if(body!==undefined) draftSent(path);
       return d;
