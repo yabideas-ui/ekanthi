@@ -1221,7 +1221,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 326; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 328; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4551,7 +4551,7 @@ function renderMock(){
   if(hist.length) h+='<div class="card stack"><h3>My mock exams</h3>'+hist.slice(0,12).map(function(x){ return '<div class="row between" data-mid="'+x.id+'" style="cursor:pointer"><span>'+esc(x.title)+' <span class="muted small">'+fmtDate(x.date)+'</span></span>'+(x.status==="graded"? '<b>'+x.score+'/'+x.total+'</b>' : '<span class="pill p1">Continue</span>')+'</div>'; }).join("")+'</div>';
   $("sv-quiz").innerHTML=h;
 }
-function mockResultHtml(m, tutor){
+function mockResultHtml(m, tutor, summary){
   var p=pct(m.score,m.total), h='';
   h+='<div class="card" style="text-align:center"><h3>'+esc(m.title)+'</h3><div class="score">'+m.score+' / '+m.total+'</div><div class="pill '+(p>=90?'good':p>=60?'p3':p>=33?'p1':'alert')+'">'+p+'%</div>'+(m.adjusted?'<div class="muted small" style="margin-top:6px">Marks reviewed by tutor</div>':'')+'</div>';
   var secs={}; m.questions.forEach(function(q){ var s=secs[q.section]=secs[q.section]||{got:0,max:0}; s.max+=q.marks; s.got+= q.type==="mcq"? (q.chosen===q.answer?q.marks:0) : (q.got||0); });
@@ -4561,6 +4561,7 @@ function mockResultHtml(m, tutor){
     (a.strengths&&a.strengths.length?'<div><b>👍 Strengths</b><ul>'+a.strengths.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>':'')+
     (a.mistakes&&a.mistakes.length?'<div><b>⚠️ Mistakes to fix</b><ul>'+a.mistakes.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>':'')+
     (a.improve&&a.improve.length?'<div><b>🎯 Plan to score full marks</b><ol>'+a.improve.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol></div>':'')+'</div>'; }
+  if(summary) return h;
   var sec="";
   m.questions.forEach(function(q){
     if(q.section!==sec){ sec=q.section; h+='<div class="sec-h">Section '+esc(sec)+'</div>'; }
