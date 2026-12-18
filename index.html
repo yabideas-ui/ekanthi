@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 333; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 334; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -2683,8 +2683,9 @@ function impLoad(force){ if(role!=="student"||!S) return; if(!force&&IMP&&IMP._d
   api("/api/improve/today").then(function(d){ var was=!!(IMP&&IMP.simple); d._d=S.today; IMP=d; var x=$("impTask"); if(x&&$("sv-today")&&!HW.cur&&x.offsetParent) renderToday(); else if(x) x.innerHTML=impTaskHtml(); try{ if(ST&&ST.subject&&$("sv-study")&&$("sv-study").offsetParent) renderStudy(); }catch(e){} }).catch(function(){}); }
 function impTaskHtml(){ var d=IMP; if(!d||d.off||d.none||!d.items) return '';
   var sub= d.done? tr("ശരി: ","सही: ","Score: ")+d.score+"/"+d.total+(d.xp?" · +"+d.xp+" XP":"") : d.kind==="start"? tr("തുടക്ക പരിശോധന — ഓരോ അധ്യായത്തിൽ നിന്നും ഒന്ന്","शुरुआती जाँच — हर chapter से एक सवाल","Starting check — one question from each chapter") : d.fromMistakes? tr(d.fromMistakes+" പഴയ തെറ്റുകൾ ശരിയാക്കാം + ദുർബല അധ്യായങ്ങൾ",d.fromMistakes+" पुरानी गलतियाँ ठीक करो + कमज़ोर chapters","Fix "+d.fromMistakes+" old mistake"+(d.fromMistakes>1?"s":"")+" + weak chapters") : tr("നിന്റെ ദുർബല അധ്യായങ്ങൾ ആദ്യം","तुम्हारे कमज़ोर chapters पहले","Your weakest chapters first");
-  return '<div class="task'+(d.done?' done':'')+'" data-imp="1"><div class="tk-ic" style="--a:#1f8a5b;--b:#6ee7a8">📈</div><div class="dot">'+(d.done?'✓':'')+'</div><div><div class="t">'+tr("ഇന്നത്തെ പഠനം","आज की पढ़ाई","Today\'s study")+(d.done?'':' · ~'+d.mins+' min')+'</div><div class="muted small">'+sub+'</div></div><span class="go">›</span></div>'; }
-document.addEventListener("click",function(e){ var t=e.target.closest&&e.target.closest("[data-imp]"); if(t){ e.preventDefault(); e.stopPropagation(); impOpen(); } },true);
+  return '<div class="task'+(d.done?' done':'')+'" data-tstudy="1"><div class="tk-ic" style="--a:#1f8a5b;--b:#6ee7a8">📈</div><div class="dot">'+(d.done?'✓':'')+'</div><div><div class="t">'+tr("ഇന്നത്തെ പഠനം","आज की पढ़ाई","Today\'s study")+(d.done?'':' · ~'+d.mins+' min')+'</div><div class="muted small">'+sub+'</div></div><span class="go">›</span></div>'; }
+// (own attribute — "data-imp" belongs to ⭐ Board-style questions; sharing it opened Today's study on every "Answer & check")
+document.addEventListener("click",function(e){ var t=e.target.closest&&e.target.closest("[data-tstudy]"); if(t){ e.preventDefault(); e.stopPropagation(); impOpen(); } },true);
 function impOpen(){ var d=IMP; if(!d||!d.items) return; if(d.done){ impResult(d,{}); return; }
   var i=0, ans=d.items.map(function(){ return -1; }), t0=Date.now(), w=ekSheet('<div id="impIn"></div>',"impS");
   function draw(){ var x=d.items[i], pc=Math.round(i/d.items.length*100);
