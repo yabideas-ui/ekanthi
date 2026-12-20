@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 334; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 336; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -1348,6 +1348,27 @@ function checkVersion(){
   fetch(location.pathname+"?vcheck="+Date.now(), {cache:"no-store"}).then(function(r){ return r.ok? r.text() : ""; }).then(function(t){ var m=t.match(/var APP_VERSION\s*=\s*(\d+)/); if(m && Number(m[1])>APP_VERSION) appUpdate(); }).catch(function(){});
 }
 setInterval(checkVersion, 90000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) checkVersion(); });
+// 📲 the Android app itself is old → ask to update from Play Store / website; after updating, "What's new" once (⚙️ Settings → 📲 App updates)
+function nativeVer(){ try{ if(window.EkanthiApp && EkanthiApp.version) return String(EkanthiApp.version()); }catch(e){} var m=navigator.userAgent.match(/EkanthiApp\/([\d.]+)/); return m?m[1]:""; }
+function verLt(a,b){ a=String(a).split(".").map(Number); b=String(b).split(".").map(Number); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=a[i]||0, y=b[i]||0; if(x<y) return true; if(x>y) return false; } return false; }
+var NUPD_DONE=false;
+function nativeUpdCheck(){ if(NUPD_DONE || !IN_APP) return; var v=nativeVer(); if(!v) return; if(typeof updSafe==="function" && !updSafe()){ setTimeout(nativeUpdCheck, 60000); return; }
+  if(document.querySelector(".modal, .m-sheet")){ setTimeout(nativeUpdCheck, 20000); return; }   // no popup on top of another popup — wait till it is closed
+  var prev=lsGet("ek_nv"); lsSet("ek_nv", v); NUPD_DONE=true;
+  fetch(API_URL+"/api/public/app",{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(c){ if(!c || !c.on) return;
+    var site=/pkg\/com\.cyberkalari\.ekanthi/.test(navigator.userAgent), need=site? c.minApk : c.min;   // website APK has its own number (it is updated separately)
+    if(need && verLt(v, need)){ if(!c.force && sessionStorage.getItem("ek_nupd")==="later") return;
+      var url=site? c.apk : c.play;
+      var w=ekSheet('<div style="text-align:center"><div style="font-size:44px">🆕</div><h2 style="margin:4px 0">'+tr("പുതിയ Ekanthi app","नया Ekanthi app","New Ekanthi app")+'</h2><div class="muted small">'+esc(v)+' → '+esc(need)+'</div><div style="margin:10px 0;line-height:1.5">'+esc(c.msg)+'</div>'+
+        '<button class="btn block" id="nupdGo">⬇ '+tr("ഇപ്പോൾ update ചെയ്യൂ","अभी update करो","Update now")+'</button>'+(c.force?'':'<button class="btn ghost block" id="nupdLater" style="margin-top:6px">'+tr("പിന്നെ","बाद में","Later")+'</button>')+'</div>',"nupdSheet");
+      if(c.force){ var x=w.querySelector("[data-x]"); if(x) x.remove(); w.onclick=function(e){ e.stopPropagation(); }; }
+      $("nupdGo").onclick=function(){ try{ location.href=url; }catch(e){} };
+      if($("nupdLater")) $("nupdLater").onclick=function(){ try{ sessionStorage.setItem("ek_nupd","later"); }catch(e){} w.remove(); };
+      return; }
+    if(c.wn && c.wnVer && !verLt(v, c.wnVer) && lsGet("ek_wn")!==c.wnVer){ lsSet("ek_wn", c.wnVer); if(!prev || !verLt(prev, c.wnVer)) return;   // only people who really updated from an older app (not new installs)
+      ekSheet('<div style="text-align:center"><div style="font-size:44px">✨</div><h2 style="margin:4px 0">'+tr("Ekanthi "+esc(c.wnVer)+"-ൽ പുതിയത്","Ekanthi "+esc(c.wnVer)+" में नया","What’s new in Ekanthi "+esc(c.wnVer))+'</h2></div><div style="margin:10px 0;line-height:1.8">'+String(c.wnText||"").split(/\n/).filter(Boolean).map(function(l){ return '<div>'+esc(l)+'</div>'; }).join("")+'</div><button class="btn block" data-x>'+tr("ശരി","ठीक है","Got it")+' 👍</button>',"wnSheet"); }
+  }).catch(function(){ NUPD_DONE=false; }); }
+setTimeout(nativeUpdCheck, 4000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(nativeUpdCheck, 1500); });
 var maintTimer=null;
 function showMaint(msg){
   if($("maintBox")) return;
@@ -1752,6 +1773,12 @@ function enWords(t){ return String(t||"").toLowerCase().replace(/[^a-z0-9' ]/g,"
 function enScore(target, said){ var T=enWords(target), W=enWords(said), j=0, hit=[]; T.forEach(function(w){ var k=W.indexOf(w, j); if(k>=0 && k-j<=3){ hit.push(true); j=k+1; } else hit.push(false); }); var ok=hit.filter(Boolean).length; return {pct: T.length? Math.round(ok/T.length*100) : 0, hit:hit, words:String(target).split(/\s+/)}; }
 // 🔊 one way to speak on every phone: the Ekanthi Android app's own voice (WebView has none), else the browser voice, else captions only on a timer
 var TTS={n:0, cb:null, tm:null};
+// 🎤 voice input: inside the Android app the phone's own speech recogniser (a WebView can't listen); browsers use their own
+var HEAR={n:0, cb:{}};
+window.ekHeard=function(id, text, err){ var c=HEAR.cb[String(id)]; delete HEAR.cb[String(id)]; if(!c) return; if(text) c.ok(String(text)); else c.fail(err||"none"); };
+function appListen(lang, ok, fail){ try{ if(window.EkanthiApp && typeof EkanthiApp.listen==="function"){ var id=String(++HEAR.n); HEAR.cb[id]={ok:ok, fail:fail||function(){}}; if(EkanthiApp.listen(lang, id)) return true; delete HEAR.cb[id]; } }catch(e){} return false; }
+function micOldApp(){ return (!!window.EkanthiApp || /EkanthiApp\//.test(navigator.userAgent)) && !(window.EkanthiApp && typeof EkanthiApp.listen==="function"); }
+function micOldAppMsg(){ return tr("Voice-ന് Play Store-ൽ നിന്ന് Ekanthi app update ചെയ്യൂ — അല്ലെങ്കിൽ type ചെയ്യൂ.","Voice के लिए Play Store से Ekanthi app update करो — या type करो।","To use voice, update the Ekanthi app from Play Store — or type instead."); }
 window.ekTtsDone=function(id, how){ if(String(id)!==String(TTS.n)) return; var f=TTS.cb; TTS.cb=null; if(f) f(how||"done"); };
 function ttsLang(l){ return l==="ml"?"ml-IN":l==="hi"?"hi-IN":"en-IN"; }
 function ttsStop(){ TTS.n++; TTS.cb=null; clearTimeout(TTS.tm); try{ if(window.EkanthiApp&&EkanthiApp.ttsStop) EkanthiApp.ttsStop(); }catch(e){} try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
@@ -1843,7 +1870,10 @@ function enSay(n){ var b=skBox(), L=EN_BOOK[n], cur=((((SK.d||{}).skills||{}).en
       $("enS").innerHTML=r.words.map(function(w,k){ return '<span style="color:'+(r.hit[k]?'#1f8a5b':'#d64545')+';font-weight:'+(r.hit[k]?600:800)+'">'+esc(w)+'</span>'; }).join(" ");
       $("enRes").innerHTML='<div style="font-size:26px;font-weight:800">'+r.pct+'% '+(r.pct>=90?'🌟':r.pct>=80?'👍':'💪')+'</div><div class="small muted">'+tr("നീ പറഞ്ഞത്: ","तुमने कहा: ","You said: ")+'“'+esc(said)+'”</div><div class="row" style="gap:8px;justify-content:center;margin-top:8px"><button class="btn ghost sm" id="enRetry">↺ '+tr("വീണ്ടും","फिर से","Try again")+'</button><button class="btn sm" id="enNext">'+tr("അടുത്തത്","अगला","Next")+' →</button></div>';
       $("enRetry").onclick=function(){ if(pass) good--; show(); }; $("enNext").onclick=function(){ i++; if(i<5) show(); else fin(); }; };
-    if(EN_SR) $("enMic").onclick=function(){ var m=this, rec=new EN_SR(); rec.lang="en-IN"; rec.interimResults=false; rec.maxAlternatives=1; m.textContent="🎙️ …"; m.disabled=true;
+    if(EN_SR || micOldApp() || (window.EkanthiApp&&typeof EkanthiApp.listen==="function")) $("enMic").onclick=function(){ var m0=this;
+      if(appListen("en-IN", function(t){ judge(t); }, function(er){ if(er!=="cancel") toast(tr("കേട്ടില്ല — വീണ്ടും പറയൂ","सुना नहीं — फिर बोलो","Didn't hear you — try again")); })) return;
+      if(micOldApp()){ toast(micOldAppMsg()); return; }
+      var m=m0, rec=new EN_SR(); rec.lang="en-IN"; rec.interimResults=false; rec.maxAlternatives=1; m.textContent="🎙️ …"; m.disabled=true;
       rec.onresult=function(ev){ judge(ev.results[0][0].transcript); }; rec.onerror=function(){ m.disabled=false; m.textContent="🎤 "+tr("പറയൂ","बोलो","Speak"); toast(tr("കേട്ടില്ല — വീണ്ടും പറയൂ","सुना नहीं — फिर बोलो","Didn't hear you — try again")); }; rec.onend=function(){ m.disabled=false; m.textContent="🎤 "+tr("പറയൂ","बोलो","Speak"); }; try{ rec.start(); }catch(e){ m.disabled=false; } };
     else { $("enChk").onclick=function(){ var t=$("enTxt").value.trim(); if(t) judge(t); }; $("enTxt").onkeydown=function(e){ if(e.key==="Enter") $("enChk").click(); }; } }
   function fin(){ var pass=good>=4;
@@ -4853,7 +4883,9 @@ $("chLang").addEventListener("click",function(){ var home=LANG==="en"?"ml":LANG;
 // voice in
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, recOn=false;
 $("chMic").addEventListener("click",function(){
-  var mic=this;
+  var mic=this, lg=chatLang==="ml"?"ml-IN":chatLang==="hi"?"hi-IN":"en-IN";
+  if(appListen(lg, function(t){ $("chInput").value=t; sendChat(t); }, function(er){ if(er==="noapp") bubble("sys",tr("ഈ ഫോണിൽ voice typing ഇല്ല — type ചെയ്യൂ.","इस फ़ोन में voice typing नहीं — type करो।","This phone has no voice typing — please type.")); else if(er!=="cancel") bubble("sys",tr("കേട്ടില്ല — വീണ്ടും പറയൂ.","सुना नहीं — फिर बोलो।","Didn't hear you — try again.")); })) return;
+  if(micOldApp()){ bubble("sys", micOldAppMsg()); return; }
   if(!SR){ bubble("sys",tr("Voice input-ന് Chrome browser ഉപയോഗിക്കൂ.","Voice के लिए Chrome browser use करो।","Use Chrome browser for voice input.")); return; }
   if(recOn&&rec){ rec.stop(); return; }
   rec=new SR(); rec.lang=chatLang==="ml"?"ml-IN":chatLang==="hi"?"hi-IN":"en-IN"; rec.interimResults=true;
