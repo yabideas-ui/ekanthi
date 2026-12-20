@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 337; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 338; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4816,7 +4816,14 @@ function renderChat(){
   if(!chatMsgs.length) bubble("m",tr("നമസ്കാരം! ഞാൻ **Ekanthi Agent**. Maths, Science, Social — ഏത് സംശയവും ചോദിക്കാം. 🎤 അമർത്തി മലയാളത്തിൽ സംസാരിക്കാം.","नमस्ते! मैं **Ekanthi Agent** हूँ। Maths, Science, Social — कोई भी सवाल पूछो। 🎤 दबाकर हिंदी में बोल सकते हो।","Hello! I am **Ekanthi Agent**. Ask any doubt in Maths, Science or Social. Press 🎤 to speak."),-1);
   chatMsgs.forEach(function(m,i){ bubble(m.role==="user"?"u":"m", m.text, i); });
 }
+// Agent tab: fit the chat into the screen so 🎤 📷 Send are always visible above the bottom bar (no scrolling)
+function chatFit(scroll){ var av=$("sv-assist"), c=av&&av.querySelector(".chat"); if(!c||av.classList.contains("hidden")) return;
+  var nb=document.querySelector(".navbar"), nh=nb?nb.getBoundingClientRect().height:0, rel=c.getBoundingClientRect().top-av.getBoundingClientRect().top;
+  var h=Math.round(window.innerHeight-nh-rel-22); c.style.height=Math.max(150,h)+"px"; c.style.minHeight="0";
+  if(scroll){ var top=av.getBoundingClientRect().top+window.pageYOffset-10; if(top>0) window.scrollTo(0, top); } }
+window.addEventListener("resize", function(){ chatFit(true); });
 function openAssist(){
+  setTimeout(function(){ chatFit(true); }, 30);
   if(chatLoaded){ renderChat(); return; }
   $("chMsgs").innerHTML='<div class="msg sys"><span class="spinner"></span></div>';
   api("/api/chat/history").then(function(d){ chatMsgs=d.messages; chatLoaded=true; renderChat(); }).catch(function(){ chatLoaded=true; renderChat(); });
