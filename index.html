@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 336; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 337; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -4836,7 +4836,7 @@ function photoMenu(anchor, camId, galId){ var o=$("sMenu"); if(o) o.remove(); va
   m.onclick=function(e){ var x=e.target.closest("[data-pm]"); if(!x) return; e.stopPropagation(); m.remove(); $(x.dataset.pm==="cam"?camId:galId).click(); };
   menuPlace(m, anchor); }
 function addChatPhotos(files, cb){ var L=[].slice.call(files||[]).slice(0,3); if(!L.length) return; Promise.all(L.map(function(f){ return compressImage(f); })).then(cb).catch(function(e){ toast(e.message); }); }
-$("chCam").addEventListener("click",function(e){ e.stopPropagation(); if(S&&S.photo&&!S.photo.ok){ toast(S.photo.why==="off"?"📷 Photo questions are off — please type your question.":"📷 Photo doubts come with "+(S.photo.why==="pro"?"Pro":"paid")+" plans. You can type your question here."); return; } photoMenu(this, "chPhoto", "chGallery"); });
+$("chCam").addEventListener("click",function(e){ e.stopPropagation(); if(S&&S.photo&&S.photo.ok&&S.photo.trial) toast(tr("🎁 "+S.photo.trial+" photo doubt free ആയി — try ചെയ്യൂ!","🎁 "+S.photo.trial+" photo doubt free — try करो!","🎁 "+S.photo.trial+" free photo doubt — try it!")); if(S&&S.photo&&!S.photo.ok){ toast(S.photo.why==="off"?"📷 Photo questions are off — please type your question.":"📷 Photo doubts come with "+(S.photo.why==="pro"?"Pro":"paid")+" plans. You can type your question here."); return; } photoMenu(this, "chPhoto", "chGallery"); });
 ["chPhoto","chGallery"].forEach(function(id){ $(id).addEventListener("change",function(){ var fs=this.files; addChatPhotos(fs, function(ds){ CHP=(CHP||[]).concat(ds).slice(0,3); chPhShow(); $("chInput").focus(); }); this.value=""; }); });
 function sendChat(text){
   text=(text||"").trim(); var img=CHP; if((!text&&!img)||chatBusy) return;
@@ -4845,6 +4845,7 @@ function sendChat(text){
   api("/api/chat",img?{text:text, images:img}:{text:text}).then(function(d){
     w.remove(); chatMsgs.push({role:"model",text:d.text}); bubble("m",d.text,chatMsgs.length-1);
     if(d.hint) bubble("sys",tr("📝 ഇത് homework ചോദ്യമാണ് — hint മാത്രം. സ്വന്തമായി notebook-ൽ ചെയ്തു നോക്കൂ 💪","📝 यह homework का सवाल है — सिर्फ hint मिलेगा। खुद notebook में करके देखो 💪","📝 This is a homework question — hint only. Try it yourself in your notebook 💪"));
+    if(d.photoTrial!==undefined && S && S.photo){ S.photo.trial=d.photoTrial; if(!d.photoTrial){ S.photo.ok=false; var cb=$("chCam"); if(cb) cb.style.opacity=".45"; } }
     if(d.left!==undefined && d.left<=3) bubble("sys",tr("ഇന്ന് "+d.left+" ചോദ്യങ്ങൾ കൂടി ബാക്കി.","आज "+d.left+" सवाल और बाकी हैं।",d.left+" questions left today."));
     if(autoSpeak){ SPK.on=false; speak(d.text, true); }
   }).catch(function(e){ w.remove(); chatMsgs.pop();
