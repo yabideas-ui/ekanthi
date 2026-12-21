@@ -1,4 +1,4 @@
-/*EKA 349*/
+/*EKA 350*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -535,9 +535,19 @@ function paDraw(){ var b=$("paBox"), d=PA.d; if(!b||!d) return;
   $("paNew").onclick=function(){ paEdit(null); };
   if($("plList")){ var PLA={order:(d.playout.order&&d.playout.order.length? d.playout.order.slice() : []), hid:(d.playout.hidden||[]).slice()};
     P_CARDS.forEach(function(c){ if(PLA.order.indexOf(c[0])<0) PLA.order.push(c[0]); });
-    var plDraw=function(){ var nm={}; P_CARDS.forEach(function(c){ nm[c[0]]=c[1]; }); $("plList").innerHTML=PLA.order.filter(function(k){ return nm[k]; }).map(function(k,i){ return '<div class="row between" style="padding:3px 0;border-bottom:1px solid var(--line)'+(PLA.hid.indexOf(k)>=0?';opacity:.5':'')+'"><span class="small">'+(i+1)+'. '+esc(nm[k])+'</span><span style="white-space:nowrap"><button class="btn ghost sm" data-plau="'+i+'">↑</button> <button class="btn ghost sm" data-plad="'+i+'">↓</button> <label class="small"><input type="checkbox" data-plah="'+k+'" style="width:auto"'+(PLA.hid.indexOf(k)>=0?' checked':'')+'> hide</label></span></div>'; }).join("");
-      $("plList").querySelectorAll("[data-plau],[data-plad]").forEach(function(x){ x.onclick=function(){ var i=Number(x.dataset.plau!==undefined?x.dataset.plau:x.dataset.plad), j=x.dataset.plau!==undefined?i-1:i+1; if(j<0||j>=PLA.order.length) return; var t=PLA.order[i]; PLA.order[i]=PLA.order[j]; PLA.order[j]=t; plDraw(); }; });
-      $("plList").querySelectorAll("[data-plah]").forEach(function(x){ x.onchange=function(){ var k=x.dataset.plah, i=PLA.hid.indexOf(k); if(x.checked&&i<0) PLA.hid.push(k); if(!x.checked&&i>=0) PLA.hid.splice(i,1); plDraw(); }; }); };
+    var plMove=function(i,j){ j=Math.max(0,Math.min(PLA.order.length-1,j)); if(i===j) return; var k=PLA.order.splice(i,1)[0]; PLA.order.splice(j,0,k); plDraw(); var r=$("plList").querySelector('[data-plrow="'+j+'"]'); if(r){ r.style.background="#fff7d6"; setTimeout(function(){ r.style.background=""; },900); } };
+    var plDraw=function(){ var nm={}; P_CARDS.forEach(function(c){ nm[c[0]]=c[1]; }); var L=PLA.order.filter(function(k){ return nm[k]; }); PLA.order=L;
+      $("plList").innerHTML='<div class="small muted" style="margin-bottom:4px">Type a new number, use ⤒ / ⤓, or drag a row (laptop).</div>'+L.map(function(k,i){ return '<div class="row between" draggable="true" data-plrow="'+i+'" style="padding:3px 0;border-bottom:1px solid var(--line);gap:6px;cursor:grab'+(PLA.hid.indexOf(k)>=0?';opacity:.5':'')+'"><span class="small" style="display:flex;align-items:center;gap:6px"><span style="cursor:grab;opacity:.5">⠿</span><input type="number" min="1" max="'+L.length+'" value="'+(i+1)+'" data-plpos="'+i+'" style="width:52px;padding:2px 4px" title="Type the new position and press Enter">'+esc(nm[k])+'</span><span style="white-space:nowrap"><button class="btn ghost sm" data-plat="'+i+'" title="To the top">⤒</button> <button class="btn ghost sm" data-plau="'+i+'">↑</button> <button class="btn ghost sm" data-plad="'+i+'">↓</button> <button class="btn ghost sm" data-plab="'+i+'" title="To the bottom">⤓</button> <label class="small"><input type="checkbox" data-plah="'+k+'" style="width:auto"'+(PLA.hid.indexOf(k)>=0?' checked':'')+'> hide</label></span></div>'; }).join("");
+      var box=$("plList"), drag=null;
+      box.querySelectorAll("[data-plat]").forEach(function(x){ x.onclick=function(){ plMove(Number(x.dataset.plat),0); }; });
+      box.querySelectorAll("[data-plab]").forEach(function(x){ x.onclick=function(){ plMove(Number(x.dataset.plab),PLA.order.length-1); }; });
+      box.querySelectorAll("[data-plau]").forEach(function(x){ x.onclick=function(){ var i=Number(x.dataset.plau); plMove(i,i-1); }; });
+      box.querySelectorAll("[data-plad]").forEach(function(x){ x.onclick=function(){ var i=Number(x.dataset.plad); plMove(i,i+1); }; });
+      box.querySelectorAll("[data-plpos]").forEach(function(x){ var go=function(){ var n=parseInt(x.value,10); if(n>=1) plMove(Number(x.dataset.plpos), n-1); }; x.onchange=go; x.onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); go(); } }; });
+      box.querySelectorAll("[data-plah]").forEach(function(x){ x.onchange=function(){ var k=x.dataset.plah, i=PLA.hid.indexOf(k); if(x.checked&&i<0) PLA.hid.push(k); if(!x.checked&&i>=0) PLA.hid.splice(i,1); plDraw(); }; });
+      box.querySelectorAll("[data-plrow]").forEach(function(r){ r.ondragstart=function(e){ drag=Number(r.dataset.plrow); try{ e.dataTransfer.setData("text/plain", String(drag)); }catch(er){} r.style.opacity=".4"; };
+        r.ondragend=function(){ r.style.opacity=""; }; r.ondragover=function(e){ e.preventDefault(); r.style.borderTop="3px solid #1f4e79"; }; r.ondragleave=function(){ r.style.borderTop=""; };
+        r.ondrop=function(e){ e.preventDefault(); r.style.borderTop=""; if(drag!==null) plMove(drag, Number(r.dataset.plrow)); drag=null; }; }); };
     plDraw();
     $("plSave").onclick=function(){ api("/api/admin/ux").then(function(x){ var cf=x.cfg; cf.parentLayout={own:$("plOwn").checked, order:PLA.order, hidden:PLA.hid}; return api("/api/admin/ux",{save:true,cfg:cf}); }).then(function(){ toast("✅ Saved — parents see this order"); }).catch(function(e){ toast(e.message); }); };
     $("plReset").onclick=function(){ if(!confirm("Remove every parent's own arrangement, so all see your layout?")) return; api("/api/admin/parent/layout/reset",{}).then(function(r){ toast("✅ "+r.n+" parent layout(s) reset"); }).catch(function(e){ toast(e.message); }); }; }
