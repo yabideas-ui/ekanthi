@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 348; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 349; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -1296,6 +1296,8 @@ function pwLive(inp, cfg){ if(!inp) return; cfg=cfg||{min:6,num:true,sym:true}; 
     if(need.length){ out.style.color="#b45309"; out.textContent="⚠️ "+tr("ഇനി വേണ്ടത്: ","अभी चाहिए: ","Still needs: ")+need.join(" · "); }
     else { out.style.color="#15803d"; out.textContent="✅ "+tr("Password ശരിയാണ്","Password ठीक है","Password is OK"); } };
   inp.addEventListener("input", run); run(); }
+// 📐 parent screen cards (used by the parent screen and by the admin layout editor)
+var P_CARDS=[["give","📝 Give a test or exam"],["tools","✏️ Fix chapter / 📚 School books buttons"],["today","📅 Today"],["homework","📚 Homework"],["exams","🗓️ Exams"],["marks","🎯 Marks"],["weak","💡 Strong & weak topics"],["team","👩‍🏫 From Ekanthi Team"],["ask","🤖 Ask Ekanthi"],["tests","📝 Tests & answers"],["results","📄 Exam results"],["books","📚 School books"],["library","📖 Library"],["usage","📱 App usage"],["book","✍️ Child's book"],["skills","🧠 Skills"],["goal","🎯 Daily study goal"],["attend","🏫 Class attendance"],["plan","💳 Plan & fees"],["alerts","🔔 Phone alerts"],["monthly","📄 Monthly report card"],["weekly","🗞️ This week's report"],["weekapp","📊 This week in the app"],["studied","📖 What the child studied"],["testcard","🧪 Give a test (locked)"],["pro","⭐ Ekanthi Pro"],["lock","📌 Study Lock"],["diary","📔 Diary"],["write","✍️ Write a story"],["message","💬 Message Ekanthi Team"],["school","🏫 School marks & exams"],["plans","⭐ Plans & extras"]];
 function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function toast(m){ var d=document.createElement("div"); d.className="toast"; d.textContent=m; document.body.appendChild(d); setTimeout(function(){d.remove();},2600); }
 var STATUS = ["Not started","Learning","Done","Revised"];
