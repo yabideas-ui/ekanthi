@@ -1,4 +1,4 @@
-/*EKA 342*/
+/*EKA 346*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 // 📄 Exam results for parents — only papers Ekanthi Team has shared (admin: Parent features → 📄 Exam results)
@@ -66,7 +66,7 @@ var P_DID={quiz:["📝","Daily quiz"],practice:["🧪","Practice test"],homework
 function pDraw(){ var d=PC.d, r=d.report||{}, P=PH.perms||{}, first=d.name.split(" ")[0], h=pKids(); var __sec=(r.secret?secretCardHtml(r.secret,true):'');
   var st={green:["🟢",tr("നന്നായി പോകുന്നു","अच्छा चल रहा है","On track"),"#e8f8ee","#16a34a"], amber:["🟠",tr("കുറച്ചു കൂടി ശ്രദ്ധ വേണം","थोड़ा और ध्यान चाहिए","Needs a little push"),"#fff6e5","#d97706"], red:["🔴",tr("ശ്രദ്ധിക്കണം","ध्यान देना ज़रूरी","Needs attention"),"#fdecec","#dc2626"]}[r.status||"amber"];
   h+='<div class="card p-hero p-hero2"><div class="row" style="gap:14px;align-items:center"><div class="p-av">'+esc((d.name||"?").trim().charAt(0).toUpperCase())+'</div><div style="flex:1;min-width:0"><div class="p-nm">'+esc(d.name)+'</div><div class="muted small">'+esc(r.cls||"")+'</div></div></div><div class="p-st" style="background:'+st[2]+';color:'+st[3]+'"><i style="background:'+st[3]+'"></i>'+st[1]+'</div>'+(d.locked?'<div class="small" style="margin-top:6px;color:#b91c1c">🔒 '+tr("App ഇപ്പോൾ lock ആണ് — Ekanthi Team-നെ WhatsApp ചെയ്യൂ.","App अभी lock है — Ekanthi Team को WhatsApp कीजिए।","The app is locked right now — please WhatsApp Ekanthi Team.")+'</div>':'')+'</div>';
-  h+=__sec;
+  h+=__sec; h+='<div id="pBxTop"></div>';
   { var FU=PH.fixUi||{}; if(FU.place!=="bottom" && (FU.on||FU.books!==false)) h+='<div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap">'+(FU.on?'<button class="btn ghost sm" data-sm="pfix">✏️ '+tr("അധ്യായം / വിഷയം തിരുത്ത്","Chapter / subject सुधार","Fix a chapter / subject")+'</button>':'')+(FU.books!==false?'<button class="btn ghost sm" data-sm="pbooks">📚 '+tr("സ്കൂൾ പുസ്തകങ്ങൾ","School की किताबें","School books")+'</button>':'')+'</div>'+fixTipHtml(FU); }
   if(d.today){ var t=d.today, did=Object.keys(t.did||{}); var tile=function(ic, lab, ok, val){ return '<div class="p-tile'+(ok?' ok':'')+'"><span class="p-ti">'+ic+'</span><span class="p-tl">'+lab+'</span><b>'+val+'</b></div>'; };
     h+='<div class="card"><h2>📅 '+tr("ഇന്ന്","आज","Today")+'</h2><div class="p-tiles">'+
@@ -114,7 +114,7 @@ function pDraw(){ var d=PC.d, r=d.report||{}, P=PH.perms||{}, first=d.name.split
   // give a test (feature shown to all; works only when Ekanthi Team allows)
   if(PH.perms && PH.perms.test===false){} else h+='<div class="card" style="border:2px solid '+(PH.allowTest?'#c7dcf7':'#f2c14e')+';background:'+(PH.allowTest?'#f8fbff':'linear-gradient(135deg,#fff8e1,#fff)')+'"><div class="row between"><h2>🧪 '+tr(first+"-ന് ഒരു test കൊടുക്കാം","Give "+first+" a test","Give "+first+" a test")+'</h2>'+(PH.allowTest?'':'<span class="pill" style="background:#f2c14e;color:#3b2f00">⭐ Pro</span>')+'</div>'+
     '<div class="small muted" style="margin:4px 0 8px">'+tr("പാഠം തിരഞ്ഞെടുക്കൂ — Ekanthi ചോദ്യങ്ങൾ തയ്യാറാക്കും, കുട്ടിക്ക് homework ആയി കിട്ടും, മാർക്ക് ഇവിടെ കാണാം.","पाठ चुनिए — Ekanthi सवाल बनाएगा, बच्चे को homework में मिलेगा, अंक यहीं दिखेंगे।","Pick the chapters — Ekanthi makes the questions, "+first+" gets it as homework, and you see the marks here.")+'</div>'+
-    (PH.allowTest? '<div id="ptForm"><span class="spinner"></span></div>' : '<div class="p-lockdemo"><div class="p-row"><span style="flex:1">📘 Science · Ch 3, Ch 4</span><b>10 Qs</b></div><div class="p-row"><span style="flex:1">✅ '+tr("മാർക്ക് ഉടനെ ഇവിടെ","अंक तुरंत यहाँ","Marks right here")+'</span><b>8 / 10</b></div></div><div class="small" style="margin-top:8px">🔒 '+tr("ഈ സൗകര്യം വേണമെങ്കിൽ Ekanthi Team-നോട് ചോദിക്കൂ.","यह सुविधा चाहिए तो Ekanthi Team से पूछिए।","Want this? Ask Ekanthi Team to turn it on.")+'</div>')+'</div>';
+    (PH.allowTest? '<div id="ptForm"><span class="spinner"></span></div>' : '<div class="p-lockdemo"><div class="p-row"><span style="flex:1">📘 Science · Ch 3, Ch 4</span><b>10 Qs</b></div><div class="p-row"><span style="flex:1">✅ '+tr("മാർക്ക് ഉടനെ ഇവിടെ","अंक तुरंत यहाँ","Marks right here")+'</span><b>8 / 10</b></div></div><div class="small" style="margin-top:8px">🔒 '+tr("ഈ സൗകര്യം വേണമെങ്കിൽ Ekanthi Team-നോട് ചോദിക്കൂ.","यह सुविधा चाहिए तो Ekanthi Team से पूछिए।","Want this? Ask Ekanthi Team to turn it on.")+'</div>')+'</div>'+'<div id="pBx"></div>';
   if(PH.perms && PH.perms.studied_add===true) h+='<div class="card"><h2>✍️ '+tr(first+" പഠിച്ചത് ചേർക്കാം","Add what "+first+" studied","Add what "+first+" studied")+'</h2><div class="small muted" style="margin:4px 0 8px">'+tr("വീട്ടിൽ പഠിച്ച ഭാഗം രേഖപ്പെടുത്തൂ — വേണമെങ്കിൽ അതിൽ ഒരു test ഉണ്ടാക്കാം.","घर पर पढ़ा हिस्सा लिखिए — चाहें तो उस पर test बनाइए।","Note the portion studied at home — then make a test on it if you like.")+'</div><div id="psForm"><span class="spinner"></span></div></div>';
   else if(locked("studied_add")) PRO.push(["✍️","Add what your child studied + make a test on it"]);
   if(PRO.length) h+='<div class="card" style="background:linear-gradient(135deg,#fff8e1,#fff);border:2px solid #f2c14e"><div class="row between"><h2>⭐ Ekanthi Pro — '+tr("മാതാപിതാക്കൾക്ക്","माता-पिता के लिए","for parents")+'</h2></div>'+PRO.map(function(x){ return '<div class="p-row"><span>'+x[0]+'</span><span style="flex:1">'+esc(x[1])+'</span><span>🔒</span></div>'; }).join("")+'<div class="small" style="margin-top:8px">'+tr("ഇവ വേണമെങ്കിൽ Ekanthi Team-നോട് ചോദിക്കൂ.","ये चाहिए तो Ekanthi Team से पूछिए।","Want these? Ask Ekanthi Team.")+'</div></div>';
@@ -144,6 +144,7 @@ function pDraw(){ var d=PC.d, r=d.report||{}, P=PH.perms||{}, first=d.name.split
       $("psSave").onclick=function(){ this.disabled=true; save(false).then(function(){ toast("✅ "+tr("സേവ് ചെയ്തു","सेव हुआ","Saved")); pLoad(PC.id); }).catch(function(e){ toast(e.message); }); };
       if($("psTest")) $("psTest").onclick=function(){ this.disabled=true; this.innerHTML='<span class="spinner"></span>'; save(true).then(function(){ toast("✅ "+tr("സേവ് ചെയ്തു, test അയച്ചു!","सेव हुआ, test भेजा!","Saved and the test is sent!")); pLoad(PC.id); }).catch(function(e){ toast(e.status===429? tr("Ekanthi ഇപ്പോൾ busy — test പിന്നീട്","Ekanthi अभी busy — test बाद में","Saved — Ekanthi is busy, send the test later") : e.message); pLoad(PC.id); }); }; };
     draw(); }).catch(function(){});
+  pBxLoad();
   if(PH.allowTest) api("/api/parent/chapters?id="+PC.id).then(function(cd){ var f=$("ptForm"); if(!f) return; var sel={s:(cd.subjects[0]||{}).id, c:[], n:10};
     var draw=function(){ f.innerHTML='<label class="f">'+tr("വിഷയം","विषय","Subject")+'</label><select id="ptS">'+cd.subjects.map(function(x){ return '<option value="'+x.id+'"'+(x.id===sel.s?' selected':'')+'>'+esc(x.name)+'</option>'; }).join("")+'</select>'+
       '<label class="f" style="margin-top:6px">'+tr("പാഠങ്ങൾ (4 വരെ)","पाठ (4 तक)","Chapters (up to 4)")+'</label><div class="dev-chips">'+cd.chapters.filter(function(c){ return c.subject_id===sel.s; }).map(function(c){ return '<button class="dev-chip'+(sel.c.indexOf(c.id)>=0?' on':'')+'" data-pc="'+c.id+'">'+esc(c.name)+'</button>'; }).join("")+'</div>'+
@@ -154,6 +155,30 @@ function pDraw(){ var d=PC.d, r=d.report||{}, P=PH.perms||{}, first=d.name.split
     draw(); }).catch(function(){}); }
 $("pLang").onclick=function(){ pLangPick(); };
 $("pOut").onclick=function(){ logout(); };
+// 🏁 the parent gives the child a board / pre-board exam (admin: Board exams for students & parents)
+var PBX={s:null, e:null};
+function pBxLoad(){ var kid=PC.id; api("/api/parent/board/list?child="+kid).then(function(d){ var top=$("pBxTop"), low=$("pBx"); if(PC.id!==kid) return; if(top) top.innerHTML=""; if(low) low.innerHTML="";
+  var w=d.ok? (d.top&&top? top : low) : null; if(!w) return;
+  var first=String((PC.d&&PC.d.name)||"").split(" ")[0];
+  var draw=function(){ if(!PBX.s||!d.subjects.some(function(x){return x.id===PBX.s;})) PBX.s=null; var sub=(d.subjects.filter(function(x){return x.id===PBX.s;})[0]||{}), ex=PBX.e||(PBX.s&&d.next[PBX.s])||d.exams[0];
+    var ST={done:"✅",marking:"✍️",started:"⏳",new:"📩"}, SL={done:tr("മാർക്ക്","अंक","Marks"),marking:tr("മാർക്ക് ഇടുന്നു","अंक दिए जा रहे हैं","Being marked"),started:tr("എഴുതുന്നു","लिख रहा है","Writing"),new:tr("ഇതുവരെ തുടങ്ങിയില്ല","अभी शुरू नहीं किया","Not started yet")};
+    var h='<div class="card stack" style="border:2px solid #1f4e79"><h2 style="margin:0">🏁 '+tr(esc(first)+"-ന് ബോർഡ് പരീക്ഷ",esc(first)+" को Board exam",esc(first)+"'s board exam")+'</h2>';
+    if(d.left<=0) h+='<div class="small" style="color:#b45309">'+tr("ഈ മാസത്തെ "+d.perMonth+" പേപ്പറും കഴിഞ്ഞു. അടുത്ത മാസം വീണ്ടും.","इस महीने के "+d.perMonth+" papers हो गए। अगले महीने फिर।","This month's "+d.perMonth+" papers are used. More next month.")+'</div>';
+    else {
+      h+='<div style="font-size:15px"><b>1.</b> '+tr("വിഷയം തൊടൂ","विषय चुनिए","Tap a subject")+'</div><div class="stack" style="gap:8px">'+d.subjects.map(function(x){ var on=PBX.s===x.id; return '<button class="btn'+(on?'':' ghost')+' block" style="font-size:17px;padding:14px" data-pbs="'+x.id+'">'+(on?'✔️ ':'')+esc(x.name)+'</button>'; }).join("")+'</div>';
+      if(PBX.s){ h+='<div style="font-size:15px;margin-top:4px"><b>2.</b> '+tr("അയയ്ക്കൂ","भेजिए","Send")+'</div><div class="small">📄 <b>'+esc(ex)+' · '+esc(sub.name||"")+'</b> · 80 '+tr("മാർക്ക്","अंक","marks")+' · '+(d.minutes/60)+' '+tr("മണിക്കൂർ","घंटे","hours")+' <a href="#" id="pbEx" class="small">'+tr("മാറ്റൂ","बदलिए","change")+'</a></div>'+
+          (PBX.showEx? '<div class="chips">'+d.exams.map(function(x,i){ return '<button class="chip'+(ex===x?' on':'')+'" data-pbe="'+i+'">'+esc(x)+'</button>'; }).join("")+'</div>' : '')+
+          '<button class="btn block" style="font-size:18px;padding:16px;background:#15803d;border-color:#15803d" id="pbGo">✅ '+tr(esc(first)+"-ന് അയയ്ക്കൂ","Send to "+esc(first),"Send to "+esc(first))+'</button><div class="small muted">'+tr(esc(first)+" ആപ്പ് തുറക്കുമ്പോൾ Homework-ൽ കാണും. മാർക്ക് ഇവിടെ വരും.",esc(first)+" को app में Homework में दिखेगा। अंक यहीं आएँगे।",esc(first)+" will see it in Homework in the app. Marks will show here.")+'</div>'; } }
+    if(d.recent&&d.recent.length) h+='<div class="small" style="margin-top:6px"><b>'+tr("അയച്ചവ","भेजे गए","Sent")+'</b></div>'+d.recent.map(function(r){ return '<div class="p-row"><span style="flex:1">'+ST[r.state]+' '+esc(r.title)+'</span><b>'+(r.state==="done"? (Math.round(r.score*10)/10)+' / '+r.total : SL[r.state])+'</b></div>'; }).join("");
+    w.innerHTML=h+'</div>';
+    w.onclick=function(e){ var t=e.target.closest("button,a"); if(!t) return;
+      if(t.id==="pbEx"){ e.preventDefault(); PBX.showEx=!PBX.showEx; draw(); return; }
+      if(t.dataset.pbs){ PBX.s=Number(t.dataset.pbs); PBX.e=null; draw(); return; } if(t.dataset.pbe!==undefined){ PBX.e=d.exams[Number(t.dataset.pbe)]; draw(); return; }
+      if(t.id!=="pbGo"||!PBX.s) return;
+      if(!confirm(tr(ex+" · "+(sub.name||"")+" — "+first+"-ന് അയയ്ക്കട്ടെ?", ex+" · "+(sub.name||"")+" — "+first+" को भेजें?", "Send "+ex+" · "+(sub.name||"")+" to "+first+"?"))) return;
+      t.disabled=true; t.innerHTML='<span class="spinner"></span> '+tr("പേപ്പർ തയ്യാറാക്കുന്നു… (1–2 മിനിറ്റ്)","paper तैयार हो रहा है… (1–2 मिनट)","Preparing the paper… (1–2 min)");
+      api("/api/parent/board/send", {child:kid, subject_id:PBX.s, exam:ex}).then(function(){ toast("✅ "+tr("അയച്ചു! "+first+"-ന്റെ Homework-ൽ ഉണ്ട്.","भेजा! "+first+" के Homework में है।","Sent! It's in "+first+"'s Homework.")); PBX={s:null,e:null}; pBxLoad(); }).catch(function(er){ toast(er.status===429?tr("Ekanthi ഇപ്പോൾ busy — ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും","Ekanthi अभी busy — एक मिनट बाद फिर","Ekanthi is busy — try again in a minute"):er.message); pBxLoad(); }); }; };
+  draw(); }).catch(function(){}); }
 // 📌 Study Lock for the parent: start from your own phone, stop, see how each lock ended
 function pSLLoad(){ var kid=PC.id; api("/api/parent/studylock?child="+kid).then(function(d){ var b=$("pSL"); if(!b || PC.id!==kid) return; var c=d.cur, first=String((PC.d&&PC.d.name)||"").split(" ")[0];
   var left=c&&c.until? Math.max(0,Math.ceil((Date.parse(c.until)-Date.now())/60000)) : 0;

@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 342; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 346; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -1284,6 +1284,18 @@ function vaBanner(){ if(!VA || $("vaBar")) return; var d=document.createElement(
 function ls(k, v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
 var token = ls(TOKEN_KEY), role = ls(ROLE_KEY);
 var $ = function(id){ return document.getElementById(id); };
+// 🔐 live password check for parent passwords — same rules as the server (admin: min length / number / symbol)
+function pwLive(inp, cfg){ if(!inp) return; cfg=cfg||{min:6,num:true,sym:true}; var out=document.createElement("div"); out.className="small"; out.style.marginTop="3px"; inp.insertAdjacentElement("afterend", out);
+  var run=function(){ var v=inp.value, need=[]; inp.classList.remove("bad-in"); inp.style.borderColor="";
+    if(!v){ out.textContent=""; return; }
+    if(/\s/.test(v)) need.push(tr("space പാടില്ല","space नहीं","no spaces"));
+    if(v.length<(cfg.min||6)) need.push(tr((cfg.min||6)+"+ അക്ഷരം",(cfg.min||6)+"+ अक्षर",(cfg.min||6)+"+ characters"));
+    if(cfg.num && !/\d/.test(v)) need.push(tr("ഒരു number","एक number","1 number"));
+    if(cfg.sym && !/[^A-Za-z0-9]/.test(v)) need.push(tr("ഒരു symbol (@ # $ !)","एक symbol (@ # $ !)","1 symbol (@ # $ !)"));
+    if(!need.length && (/^(.)\1+$/.test(v) || /^(password|123456|ekanthi)/i.test(v))) need.push(tr("കുറച്ചുകൂടി കടുപ്പമുള്ളത്","थोड़ा कठिन","something harder to guess"));
+    if(need.length){ out.style.color="#b45309"; out.textContent="⚠️ "+tr("ഇനി വേണ്ടത്: ","अभी चाहिए: ","Still needs: ")+need.join(" · "); }
+    else { out.style.color="#15803d"; out.textContent="✅ "+tr("Password ശരിയാണ്","Password ठीक है","Password is OK"); } };
+  inp.addEventListener("input", run); run(); }
 function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function toast(m){ var d=document.createElement("div"); d.className="toast"; d.textContent=m; document.body.appendChild(d); setTimeout(function(){d.remove();},2600); }
 var STATUS = ["Not started","Learning","Done","Revised"];
@@ -2742,6 +2754,7 @@ function renderToday(){
   var qz=S.quizzes.filter(function(q){return q.date===t;})[0], qDone=qz&&qz.completed_at;
   var h='';
   var ac=S.access||{}; if(ac.days_left!==null && ac.days_left!==undefined && ac.days_left<=3) h+='<div class="access"><div><b>'+(ac.plan==="trial"?tr("Trial ","Trial ","Trial "):"")+tr("അവസാനിക്കുന്നു: ","खत्म होगा: ","ends: ")+fmtDate(ac.valid_until)+'</b><div class="small muted">'+(ac.days_left===0?tr("ഇന്ന് അവസാന ദിവസം","आज आखिरी दिन","Today is the last day"):tr(ac.days_left+" ദിവസം കൂടി",ac.days_left+" दिन बाकी",ac.days_left+" days left"))+' · '+tr("തുടരാൻ tutor-നോട് പറയൂ","जारी रखने के लिए tutor से बात करो","Talk to your tutor to continue")+'</div></div><a class="btn gold sm" target="_blank" rel="noopener" href="'+waLink(WHATSAPP_NUMBER,"Hi, I want to continue Ekanthi — "+S.student.name)+'">WhatsApp</a></div>';
+  h+='<div id="bxTop"></div>'; setTimeout(bxTopLoad,0);
   var IMPN=(IMP&&IMP.items&&!IMP.off&&!IMP.none)?1:0, tdone=(todayCi.length?1:0)+(qDone?1:0)+(IMPN&&IMP.done?1:0), tall=2+IMPN, L0=levelOf(S.xpAll||0), gp0=Math.min(100,pct(S.studyToday||0,goalMin())); setTimeout(achPeek, 300);
   var T1='<div class="card tk-card"><div class="tk-head"><div><h3>'+tr("ഇന്നത്തെ പണികൾ","आज के काम","Today\'s tasks")+'</h3><div class="small muted" style="margin-top:3px">'+(tdone>=tall? tr("എല്ലാം കഴിഞ്ഞു — സൂപ്പർ! 🎉","सब हो गया — शाबाश! 🎉","All done — great work! 🎉") : tr(tall+" ചെറിയ പണികൾ · ഏകദേശം "+(15+IMPN*7)+" മിനിറ്റ്",tall+" छोटे काम · लगभग "+(15+IMPN*7)+" मिनट",tall+" small tasks · about "+(15+IMPN*7)+" minutes"))+'</div>'+(HEAD_EXAM? '<div class="tk-exam">📅 '+esc(HEAD_EXAM.name)+' '+(HEAD_EXAM.dl===0?tr("പരീക്ഷ ഇന്ന്!","exam आज!","exam today!"):tr("പരീക്ഷയ്ക്ക് "+HEAD_EXAM.dl+" ദിവസം","exam में "+HEAD_EXAM.dl+" दिन","exam in "+HEAD_EXAM.dl+" days"))+'</div>' : '')+'</div><div class="tk-ring" style="--p:'+(Math.round(tdone*100/tall))+'"><span>'+tdone+'/'+tall+'</span></div></div>'+
     '<div id="impTask">'+impTaskHtml()+'</div><div class="task'+(qDone?' done':'')+'" data-go="quiz"><div class="tk-ic" style="--a:#7c5cff;--b:#b69cff">📝</div><div class="dot">'+(qDone?'✓':'')+'</div><div><div class="t">'+tr("Daily quiz","Daily quiz","Daily quiz")+'</div><div class="muted small">'+(qDone? tr("Score ","Score ","Score ")+qz.score+"/"+qz.total : tr("5 ചോദ്യം · 5 മിനിറ്റ്","5 सवाल · 5 मिनट","5 questions · 5 minutes"))+'</div></div><span class="go">›</span></div>'+
@@ -2952,6 +2965,7 @@ function paAskWire(){ var img=null, ph=$("paPh");
     api("/api/parent/ask", img?{child:PC.id, text:q, images:img}:{child:PC.id, text:q}).then(function(r){ b.disabled=false; $("paA").innerHTML='<div class="msg m" style="max-width:100%">'+md(r.text)+'</div>'+(r.left<=3?'<div class="small muted">'+r.left+' '+tr("ചോദ്യം കൂടി ഇന്ന്","सवाल और आज","more today")+'</div>':''); img=null; show(); }).catch(function(e){ b.disabled=false; $("paA").innerHTML='<div class="small" style="color:#b91c1c">'+esc(e.message)+'</div>'; }); }; }
 function pFirstPw(){ if($("pfpSheet")) return; var w=ekSheet('<div style="text-align:center;font-size:36px">🔐</div><h2 style="text-align:center;margin:0 0 4px">'+tr("നിങ്ങളുടെ password ഉണ്ടാക്കൂ","अपना password बनाइए","Set your own password")+'</h2><div class="small muted" style="text-align:center;margin-bottom:8px">'+tr("Ekanthi Team തന്ന password മാറ്റി, നിങ്ങൾക്ക് മാത്രം അറിയാവുന്ന ഒന്ന് വയ്ക്കൂ.","Ekanthi Team का दिया password बदलकर अपना रखिए।","Replace the password Ekanthi Team sent with one only you know.")+'<br><b>'+esc(PH.pwRule||"")+'</b></div><label class="f">'+tr("പുതിയ password","नया password","New password")+'</label><input id="pfp1" type="password" autocomplete="new-password"><label class="f">'+tr("വീണ്ടും","फिर से","Again")+'</label><input id="pfp2" type="password" autocomplete="new-password"><div class="err" id="pfpErr"></div><button class="btn block" id="pfpGo" style="margin-top:8px">'+tr("സേവ് ചെയ്യൂ","सेव करें","Save")+'</button>',"pfpSheet");
   w.onclick=null;
+  pwLive($("pfp1"), PH&&PH.pwCfg);
   $("pfpGo").onclick=function(){ var a=$("pfp1").value, b2=$("pfp2").value, b=this; if(a!==b2){ $("pfpErr").textContent=tr("രണ്ടും ഒരുപോലെ അല്ല","दोनों एक जैसे नहीं","The two are not the same"); return; } b.disabled=true;
     api("/api/parent/pin/first",{new:a}).then(function(r){ w.remove(); PH.mustChange=false; toast(r.msg); }).catch(function(e){ b.disabled=false; $("pfpErr").textContent=e.message; }); }; }
 // 🪪 name in 3 boxes (first / middle / last) + gender — used for students and parents
@@ -4614,6 +4628,7 @@ function renderMock(){
   if(M && M.status==="held"){ $("sv-quiz").innerHTML=h+'<div class="card" style="text-align:center;padding:22px"><div style="font-size:40px">📝</div><div class="score" style="font-size:24px">✓ '+tr("സമർപ്പിച്ചു","जमा हो गया","Submitted")+'</div><div class="muted" style="margin-top:6px">'+tr("Ekanthi Team നിന്റെ പേപ്പർ നോക്കുന്നു. Share ചെയ്യുമ്പോൾ മാർക്കും ശരിയുത്തരങ്ങളും ഇവിടെ കാണാം.","Ekanthi Team तुम्हारा paper देख रही हैं। Share करने पर marks और सही जवाब यहीं दिखेंगे।","Ekanthi Team is checking your paper. When we share it, you'll see your marks and the correct answers here.")+'</div></div>'+lateCard(M)+'<button class="btn ghost block" id="mBack">Back to mock exams</button>'; return; }
   if(M && M.status==="graded"){ $("sv-quiz").innerHTML=h+lateCard(M)+mockResultHtml(M,false)+'<button class="btn ghost block" id="mBack">Back to mock exams</button>'; return; }
   if(!mSel.subject && S.subjects[0]) mSel.subject=S.subjects[0].id;
+  h+='<div id="bxSelf"></div>'; setTimeout(bxSelfLoad,0);
   h+='<div class="card stack"><h2>Mock exam</h2><div class="muted">'+(grade()>=9?'Real CBSE board pattern.':'CBSE school exam pattern for your class.')+' Section A online; write the rest on paper, upload photos, and get examiner-style marks with an improvement plan.</div>'+
     '<div><label class="f">Subject</label><div class="chips" id="mSubj">'+S.subjects.map(function(x){return '<button class="chip'+(x.id===mSel.subject?' on':'')+'" data-id="'+x.id+'">'+esc(x.name)+'</button>';}).join("")+'</div></div>'+
     '<div><label class="f">Paper</label><div class="chips" id="mKind"><button class="chip'+(mSel.kind==="full"?' on':'')+'" data-k="full">Full paper · '+(grade()<=5?'40 marks · 1.5 hrs':'80 marks · 3 hrs')+'</button><button class="chip'+(mSel.kind==="half"?' on':'')+'" data-k="half">Half paper · '+(grade()<=5?'20 marks · 45 min':'40 marks · 1.5 hrs')+'</button></div></div>'+
@@ -4625,6 +4640,34 @@ function renderMock(){
   if(hist.length) h+='<div class="card stack"><h3>My mock exams</h3>'+hist.slice(0,12).map(function(x){ return '<div class="row between" data-mid="'+x.id+'" style="cursor:pointer"><span>'+esc(x.title)+' <span class="muted small">'+fmtDate(x.date)+'</span></span>'+(x.status==="graded"? '<b>'+x.score+'/'+x.total+'</b>' : '<span class="pill p1">Continue</span>')+'</div>'; }).join("")+'</div>';
   $("sv-quiz").innerHTML=h;
 }
+// 🏁 Board / Pre-Board exam the student starts himself (admin: Agent messages & paper → Board exams for students & parents)
+var BXS={d:null, s:null, e:null, busy:false};
+function bxPickHtml(d, st, pre){ var h='';
+  if(d.ready&&d.ready.length) h+='<div class="small" style="margin-top:6px"><b>'+tr("Ekanthi Team തയ്യാറാക്കിയ പേപ്പറുകൾ","Ekanthi Team के papers","Papers from Ekanthi Team")+'</b></div><div class="chips">'+d.ready.map(function(x){ return '<button class="chip" data-'+pre+'rp="'+x.id+'">📄 '+esc(x.title)+'</button>'; }).join("")+'</div>';
+  h+='<div class="small" style="margin-top:6px"><b>'+tr("പുതിയ പേപ്പർ","नया paper","A new paper")+'</b> · '+tr("ഈ മാസം ബാക്കി","इस महीने बाकी","left this month")+': <b>'+d.left+'</b> / '+d.perMonth+'</div>';
+  h+='<div class="chips">'+d.subjects.map(function(x){ return '<button class="chip'+(st.s===x.id?' on':'')+'" data-'+pre+'s="'+x.id+'">'+esc(x.name)+'</button>'; }).join("")+'</div>';
+  h+='<div class="chips">'+d.exams.map(function(x,i){ return '<button class="chip'+(st.e===x?' on':'')+'" data-'+pre+'e="'+i+'">'+esc(x)+'</button>'; }).join("")+'</div>';
+  return h; }
+function bxTopLoad(){ var w=$("bxTop"); if(!w || role!=="student") return;
+  var show=function(){ var d=BXS.d, w2=$("bxTop"); if(!w2) return; if(!d||!d.ok||!d.top){ w2.innerHTML=""; return; }
+    w2.innerHTML='<button class="btn block" id="bxTopGo" style="font-size:16px;padding:14px;margin-bottom:10px;background:#1f4e79;border-color:#1f4e79">🏁 '+tr("ബോർഡ് / പ്രീ-ബോർഡ് പരീക്ഷ എഴുതൂ","Board / Pre-Board exam लिखो","Write a Board / Pre-Board exam")+'</button>';
+    $("bxTopGo").onclick=function(){ qMode="mock"; setSView("quiz"); renderMock(); setTimeout(function(){ var c=$("bxSelf"); if(c) c.scrollIntoView({block:"start"}); },300); }; };
+  if(BXS.d && Date.now()-(BXS.at||0)<300000){ show(); return; }
+  api("/api/board/list").then(function(d){ BXS.d=d; BXS.at=Date.now(); show(); }).catch(function(){}); }
+function bxSelfLoad(){ var w=$("bxSelf"); if(!w || role!=="student") return;
+  var draw=function(){ var d=BXS.d, w2=$("bxSelf"); if(!w2) return; if(!d||!d.ok){ w2.innerHTML=''; return; }
+    if(!BXS.s&&d.subjects[0]) BXS.s=d.subjects[0].id; if(!BXS.e||BXS.ns!==BXS.s){ BXS.e=(d.next&&d.next[BXS.s])||d.exams[0]; BXS.ns=BXS.s; }
+    w2.innerHTML='<div class="card stack" style="border:2px solid #1f4e79"><h2>🏁 '+tr("ബോർഡ് / പ്രീ-ബോർഡ് പരീക്ഷ","Board / Pre-Board exam","Board / Pre-Board exam")+'</h2><div class="muted small">'+tr("യഥാർത്ഥ CBSE ബോർഡ് പേപ്പർ പോലെ — 80 മാർക്ക്, ","असली CBSE board paper जैसा — 80 अंक, ","Just like the real CBSE board paper — 80 marks, ")+(d.minutes/60)+' '+tr("മണിക്കൂർ. Section A ഇവിടെ; ബാക്കി പേപ്പറിൽ എഴുതി ഫോട്ടോ.","घंटे। Section A यहाँ; बाकी कागज़ पर लिखकर photo।","hours. Section A here; write the rest on paper and upload photos.")+'</div>'+
+      bxPickHtml(d,BXS,"bx")+'<button class="btn block" id="bxGo"'+(d.left>0&&d.subjects.length?'':' disabled')+'>🏁 '+tr("പുതിയ പേപ്പർ ഉണ്ടാക്കി തുടങ്ങൂ","नया paper बनाकर शुरू करो","Make a new paper & start")+'</button><div class="muted small">'+tr("പേപ്പർ ഉണ്ടാക്കാൻ 1–2 മിനിറ്റ് — ഈ പേജ് തുറന്നു വയ്ക്കൂ. തുടങ്ങിയാൽ ടൈമർ ഓടും.","paper बनने में 1–2 मिनट — page खुला रखो। शुरू होते ही timer चलेगा।","Making the paper takes 1–2 min — keep this page open. The timer starts when the paper opens.")+'</div></div>'; };
+  var start=function(body, btn){ if(BXS.busy) return; BXS.busy=true; if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span> '+tr("പേപ്പർ തയ്യാറാക്കുന്നു…","paper तैयार हो रहा है…","Preparing the paper…"); }
+    api("/api/board/start", body).then(function(r){ return api("/api/homework/start",{id:r.id}); }).then(function(d){ BXS.busy=false; BXS.d=null; HW.cur=d; qMode="mock"; setSView("quiz"); openMock(d.mock); if(d.time_limit){ M.minutes=d.time_limit; } if(d.submission&&d.submission.started_at){ mStart=Date.parse(d.submission.started_at); } renderMock(); window.scrollTo(0,0); })
+      .catch(function(e){ BXS.busy=false; toast(e.status===429?tr("Ekanthi ഇപ്പോൾ busy — ഒരു മിനിറ്റ് കഴിഞ്ഞ്","Ekanthi अभी busy — एक मिनट बाद","Ekanthi is busy — try again in a minute"):e.message); BXS.d=null; bxSelfLoad(); }); };
+  var wire=function(){ var w3=$("bxSelf"); if(!w3) return; w3.onclick=function(e){ var t=e.target.closest("button"); if(!t) return;
+    if(t.dataset.bxs){ BXS.s=Number(t.dataset.bxs); draw(); } else if(t.dataset.bxe!==undefined){ BXS.e=BXS.d.exams[Number(t.dataset.bxe)]; draw(); }
+    else if(t.dataset.bxrp){ if(confirm(tr("ഈ പേപ്പർ ഇപ്പോൾ തുടങ്ങട്ടെ? ടൈമർ ഉടനെ ഓടിത്തുടങ്ങും.","यह paper अभी शुरू करें? timer तुरंत चलेगा।","Start this paper now? The timer starts right away."))) start({paper_id:Number(t.dataset.bxrp)}, t); }
+    else if(t.id==="bxGo"){ start({subject_id:BXS.s, exam:BXS.e}, t); } }; };
+  if(BXS.d){ draw(); wire(); return; }
+  api("/api/board/list").then(function(d){ BXS.d=d; BXS.at=Date.now(); draw(); wire(); }).catch(function(){}); }
 function pvMode(m){ var v=lsGet("ek_pview"); if(v==="paper"||v==="cards") return v; return (m&&m.look&&m.look.def)||"paper"; }
 function pvOk(m){ return role==="student" && !!(m && (m.look || feat("paper"))); }
 function pvBar(m){ var fs=Number(lsGet("ek_pfs"))||15, p=pvMode(m)==="paper";
