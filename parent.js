@@ -1,4 +1,4 @@
-/*EKA 350*/
+/*EKA 351*/
 // Ekanthi parent code — loaded by the page with parentLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ---------- parent: what the child read, and arrange the shelf ----------
 // 📄 Exam results for parents — only papers Ekanthi Team has shared (admin: Parent features → 📄 Exam results)
@@ -173,12 +173,23 @@ function pLayout(){ var main=$("pMain"); if(!main) return; var nat=[].slice.call
   main.querySelectorAll(".pl-bar").forEach(function(x){ x.remove(); });
   if(PLAY.edit) out.forEach(function(e){ if(e.style.display==="none" || !e.innerHTML.trim()) return; var k=e.dataset.pk, mine=PLAY.hid.indexOf(k)>=0, bar=document.createElement("div"); bar.className="pl-bar";
     bar.style.cssText="display:flex;gap:6px;justify-content:flex-end;margin:0 0 4px"; bar.innerHTML='<button class="btn sm" data-plt="'+k+'" title="'+tr("ഏറ്റവും മുകളിൽ","सबसे ऊपर","To the top")+'">⤒</button><button class="btn sm" data-plu="'+k+'">↑</button><button class="btn sm" data-pld="'+k+'">↓</button><button class="btn ghost sm" data-plh="'+k+'">'+(mine?'👁 '+tr("കാണിക്കൂ","दिखाइए","Show"):'🙈 '+tr("മറയ്ക്കൂ","छिपाइए","Hide"))+'</button>'; e.insertBefore(bar, e.firstChild); }); }
+// 👆 tap a card's title to fold / unfold it (admin: Parents card → 📐 layout → fold on/off + which cards start folded)
+function pFoldAll(){ var main=$("pMain"); if(!main||role!=="parent") return; var L=(PH&&PH.layout&&PH.layout.def)||{}; if(L.fold===false) return;
+  [].slice.call(main.children).forEach(function(e){ var k=e.dataset&&e.dataset.pk; if(!k) return; var c=e.classList.contains("card")? e : e.querySelector(".card"); if(!c||c.getAttribute("onclick")||c.classList.contains("row")) return;
+    var hd=[].slice.call(c.children).filter(function(x){ return !x.classList.contains("pl-bar"); })[0]; if(!hd) return; var tt=/^H[23]$/.test(hd.tagName)? hd : hd.querySelector("h2,h3"); if(!tt) return;
+    if(!hd.classList.contains("pf-head")){ hd.classList.add("pf-head"); hd.style.cursor="pointer"; var ic=document.createElement("span"); ic.className="pf-i"; ic.style.cssText="display:inline-block;width:1.1em;color:#64748b;font-size:.8em"; tt.insertBefore(ic, tt.firstChild);
+      hd.addEventListener("click", function(ev){ if(PLAY.edit || ev.target.closest("button,a,input,select,textarea,label")) return; var f=!c.classList.contains("pfold"); c.classList.toggle("pfold", f); try{ localStorage.setItem("ek_pf_"+k, f?"1":"0"); }catch(er){} pFoldIcon(c); }); }
+    var st=null; try{ st=localStorage.getItem("ek_pf_"+k); }catch(er){}
+    var f= PLAY.edit? false : st===null? (L.folded||[]).indexOf(k)>=0 : st==="1"; c.classList.toggle("pfold", f); pFoldIcon(c); }); }
+function pFoldIcon(c){ var i=c.querySelector(".pf-i"), v=c.classList.contains("pfold")?"▸":"▾"; if(i && i.textContent!==v) i.textContent=v; }
+(function(){ var st=document.createElement("style"); st.textContent=".card.pfold>*:not(.pf-head):not(.pl-bar){display:none!important}.card.pfold{padding-bottom:12px}"; document.head.appendChild(st); var pfTm=null;
+  new MutationObserver(function(){ if(role!=="parent") return; clearTimeout(pfTm); pfTm=setTimeout(pFoldAll,60); }).observe(document.documentElement,{childList:true,subtree:true}); })();
 document.addEventListener("click", function(e){ var t=e.target.closest&&e.target.closest("#pArrGo,#pArrDone,#pArrReset,[data-plt],[data-plu],[data-pld],[data-plh]"); if(!t||role!=="parent") return; e.preventDefault(); e.stopPropagation();
   var main=$("pMain"), vis=function(){ return [].slice.call(main.children).filter(function(x){ return x.dataset&&x.dataset.pk&&x.style.display!=="none"&&x.innerHTML.trim(); }); };
-  if(t.id==="pArrGo"){ PLAY.edit=true; pLayout(); toast(tr("↑ ↓ കൊണ്ട് മാറ്റൂ, പിന്നെ ✅ കഴിഞ്ഞു","↑ ↓ से बदलिए, फिर ✅ हो गया","Move with ↑ ↓, then ✅ Done")); return; }
+  if(t.id==="pArrGo"){ PLAY.edit=true; pLayout(); pFoldAll(); toast(tr("↑ ↓ കൊണ്ട് മാറ്റൂ, പിന്നെ ✅ കഴിഞ്ഞു","↑ ↓ से बदलिए, फिर ✅ हो गया","Move with ↑ ↓, then ✅ Done")); return; }
   if(t.id==="pArrReset"){ api("/api/parent/layout",{reset:true}).then(function(){ PH.layout.mine=null; PLAY.edit=false; PLAY.hid=[]; pDraw(); toast("↺ OK"); }).catch(function(er){ toast(er.message); }); return; }
   if(t.id==="pArrDone"){ var order=[]; [].slice.call(main.children).forEach(function(x){ var k=x.dataset&&x.dataset.pk; if(k&&order.indexOf(k)<0) order.push(k); });
-    api("/api/parent/layout",{order:order, hidden:PLAY.hid}).then(function(r){ PH.layout.mine=r.mine; PLAY.edit=false; pLayout(); toast("✅ "+tr("സേവ് ചെയ്തു","सेव हुआ","Saved")); }).catch(function(er){ toast(er.message); }); return; }
+    api("/api/parent/layout",{order:order, hidden:PLAY.hid}).then(function(r){ PH.layout.mine=r.mine; PLAY.edit=false; pLayout(); pFoldAll(); toast("✅ "+tr("സേവ് ചെയ്തു","सेव हुआ","Saved")); }).catch(function(er){ toast(er.message); }); return; }
   var k=t.dataset.plt||t.dataset.plu||t.dataset.pld||t.dataset.plh, el=main.querySelector('[data-pk="'+k+'"]:not([style*="display: none"])')||main.querySelector('[data-pk="'+k+'"]');
   if(t.dataset.plh){ var i=PLAY.hid.indexOf(k); if(i>=0) PLAY.hid.splice(i,1); else PLAY.hid.push(k); pLayout(); return; }
   var V=vis(), at=V.indexOf(el); if(at<0) return;
