@@ -1,4 +1,4 @@
-/*EKA 346*/
+/*EKA 348*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -505,7 +505,7 @@ function aiChip(){ var b=$("tAI"); if(!b) return; if(lsGet("ek_owner")==="0"){ b
         (!r.ok? '<div class="small muted" style="margin-top:8px">Free limits reset daily (about 11 AM–12 PM Oman time). To avoid this: add GEMINI_API_KEY_2 / _3 (keys from other Google accounts) and the Workers AI binding “AI” in Cloudflare.</div>':''); load(); })
     .catch(function(e){ var o=$("aicOut"); if(o) o.innerHTML='<div class="muted">'+esc(e.message)+'</div>'; }); }; }
 // ----- 👨‍👩‍👧 Parents (owner): logins, edit everything, custom password, language, ⭐ Pro, lock; feature switches Off / Free / Pro -----
-var PA={open:false};
+var PA={open:true};   // the card's fold arrow opens / closes it (one switch only)
 var PLANG={en:"English", ml:"മലയാളം", hi:"हिंदी"};
 function parentsCard(){ api("/api/admin/parents").then(function(d){ PA.d=d; paDraw(); }).catch(function(){ var b=$("paBox"); if(b) b.innerHTML='<div class="muted small">Parents could not load.</div>'; }); }
 function paShare(name, un, pin, phone, child, lang){ var L=lang||"en", site=location.origin;
@@ -516,7 +516,7 @@ function paShare(name, un, pin, phone, child, lang){ var L=lang||"en", site=loca
 function paStuds(){ return ((T.overview||{}).students||[]).filter(function(x){ return x.active; }); }
 function paName(id){ var x=paStuds().filter(function(y){ return y.id===id; })[0]; return x? x.name : "#"+id; }
 function paDraw(){ var b=$("paBox"), d=PA.d; if(!b||!d) return;
-  var h='<div class="row between" style="cursor:pointer" id="paHead"><h2>👨‍👩‍👧 Parents</h2><span class="muted small">'+d.items.length+' parent login'+(d.items.length===1?'':'s')+' · '+(PA.open?'Hide ▲':'Show ▼')+'</span></div>'+
+  var h='<div class="row between" style="cursor:pointer" id="paHead"><h2>👨‍👩‍👧 Parents</h2><span class="muted small">'+d.items.length+' parent login'+(d.items.length===1?'':'s')+'</span></div>'+
     '<div class="small muted">Parents log in with “Parent” on the login page and see a simple dashboard of their child. You control every feature below.</div>';
   if(PA.open){
     h+='<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="paNew">➕ Add a parent</button><button class="btn ghost sm" id="paWeekly">🗞️ Weekly reports to send</button></div>'+
@@ -525,10 +525,14 @@ function paDraw(){ var b=$("paBox"), d=PA.d; if(!b||!d) return;
     '<div class="card" style="background:#fafbfd;margin-top:10px"><b>🎛️ Parent features</b> <span class="small muted">— Off = hidden · Free = every parent · ⭐ Pro = only Pro parents (others see it locked, to show what they can get)</span>'+
     '<table style="margin-top:6px"><tbody>'+d.feats.map(function(f){ var m=d.modes[f[0]]; return '<tr><td>'+f[1]+' '+esc(f[2])+'</td><td style="white-space:nowrap">'+["off","free","pro"].map(function(x){ return '<label style="display:inline-flex;gap:4px;align-items:center;margin-right:10px"><input type="radio" name="pf_'+f[0]+'" value="'+x+'" data-pfeat="'+f[0]+'" style="width:auto"'+(m===x?' checked':'')+'>'+(x==="off"?"Off":x==="free"?"Free":"⭐ Pro")+'</label>'; }).join("")+'</td></tr>'; }).join("")+'</tbody></table>'+
     (d.alertKinds? '<div class="card" style="background:#fafbfd;margin-top:10px"><b>🔔 Tell me what parents do</b> <span class="small muted">— a phone alert + the 🔔 Updates list, for you (and tutors with Live for that child)</span><div class="small" style="line-height:2;margin-top:4px"><label><input type="checkbox" id="palOn" style="width:auto"'+(d.alerts.on?' checked':'')+'> <b>On</b></label><br>'+d.alertKinds.map(function(k){ return '<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-pal="'+k[0]+'" style="width:auto"'+(d.alerts.kinds[k[0]]?' checked':'')+'> '+k[1]+' '+esc(k[2])+'</label>'; }).join("")+'<br><button class="btn sm" id="palSave">Save</button></div></div>' : '')+
+    (d.ptests? '<div class="card" style="background:#fafbfd;margin-top:10px"><b>📝 Tests parents can give</b> <span class="small muted">— shown at the top of the parent app (needs “Give the child a test” above; 🏁 board exams have their own settings)</span><div class="small" style="line-height:2;margin-top:4px">'+
+      '<label style="margin-right:12px"><input type="checkbox" id="ptQ" style="width:auto"'+(d.ptests.quick?' checked':'')+'> 🧪 Quick test (MCQ)</label><label style="margin-right:12px"><input type="checkbox" id="ptW" style="width:auto"'+(d.ptests.written?' checked':'')+'> ✍️ Written test</label><label style="margin-right:12px"><input type="checkbox" id="ptC" style="width:auto"'+(d.ptests.chapter!==false?' checked':'')+'> 📖 Chapter exam</label><label style="margin-right:12px"><input type="checkbox" id="ptM" style="width:auto"'+(d.ptests.mock?' checked':'')+'> 📝 Mock exam</label> · Tests per child a day <input type="number" id="ptPD" min="1" max="10" value="'+d.ptests.perDay+'" style="width:56px"> <button class="btn sm" id="ptSave">Save</button></div></div>' : '')+
     '<div class="small muted" style="margin-top:6px">🗞️ Weekly report: Pro parents with alerts on get a phone summary every Sunday evening; you can also send it on WhatsApp from “Weekly reports to send”. (Fully automatic WhatsApp needs the paid WhatsApp Business API.)</div></div>'; }
-  b.innerHTML=h; $("paHead").onclick=function(){ PA.open=!PA.open; paDraw(); };
+  b.innerHTML=h; PA.open=true;
   if(!PA.open) return;
   $("paNew").onclick=function(){ paEdit(null); };
+  if($("ptSave")) $("ptSave").onclick=function(){ var o={quick:$("ptQ").checked, written:$("ptW").checked, chapter:$("ptC").checked, mock:$("ptM").checked, perDay:Number($("ptPD").value)||2};
+    api("/api/admin/ux").then(function(x){ var cf=x.cfg; cf.parentTests=o; return api("/api/admin/ux",{save:true,cfg:cf}); }).then(function(){ toast("✅ Saved"); }).catch(function(e){ toast(e.message); }); };
   if($("palSave")) $("palSave").onclick=function(){ var k={}; b.querySelectorAll("[data-pal]").forEach(function(c){ k[c.dataset.pal]=c.checked; }); var on=$("palOn").checked;
     api("/api/admin/ux").then(function(x){ var cf=x.cfg; cf.parentAlerts={on:on, kinds:k}; return api("/api/admin/ux",{save:true,cfg:cf}); }).then(function(){ toast("✅ Saved"); }).catch(function(e){ toast(e.message); }); };
   b.querySelectorAll("[data-pava]").forEach(function(c){ c.onclick=function(){ viewAs("parent", Number(c.dataset.pava), c); }; });
@@ -856,21 +860,21 @@ function holDraw(){ var b=$("holBox"); if(!b) return; var now=new Date(), t=ymd(
   var ad=$("hoAdd"); if(ad) ad.onclick=function(){ var f=$("hoFrom").value, to=$("hoTo").value||f; if(!f) return toast("Pick the date"); ad.disabled=true;
     api("/api/admin/holidays/save",{from:f, to:to, kind:$("hoKind").value, region:$("hoReg").value, title:$("hoTitle").value.trim(), notify:$("hoNotify").checked}).then(function(d){ T.holidays=d.items; toast("✅ Holiday added"); holDraw(); }).catch(function(e){ ad.disabled=false; toast(e.message); }); }; }
 // ----- 📱 Devices: who uses the Android app / installed web app / website, and on which OS -----
-var DEV={open:false, f:""};
+var DEV={open:true, f:""};   // opened / closed by the card's fold arrow only
 var DEV_MODE={android:["🤖","Android app"], app:["📲","Installed web app"], browser:["🌐","Website"]};
 var DEV_OS={Android:"🤖",iPhone:"🍎",iPad:"🍎",Mac:"🍎",Windows:"🪟",Chromebook:"💻",Linux:"🐧",Other:"❔"};
 function devicesCard(){ var b=$("devBox"); if(!b) return; api("/api/admin/devices").then(function(d){ DEV.d=d.items; devDraw(); }).catch(function(){ b.innerHTML='<div class="muted small">Devices could not load.</div>'; }); }
 function devDraw(){ var b=$("devBox"); if(!b || !DEV.d) return; var it=DEV.d.filter(function(x){ return x.active; }), cnt=function(f){ return it.filter(f).length; };
   var seen=it.filter(function(x){ return x.mode; }), never=it.length-seen.length;
   var chip=function(k,ic,l,n){ return '<button class="dev-chip'+(DEV.f===k?' on':'')+'" data-devf="'+k+'">'+ic+' '+l+' <b>'+n+'</b></button>'; };
-  var h='<div class="row between" style="cursor:pointer" id="devHead"><h2>📱 Devices &amp; app installs</h2><span class="muted small">'+(DEV.open?'Hide ▲':'Show ▼')+'</span></div>'+
+  var h='<div class="row between" style="cursor:pointer" id="devHead"><h2>📱 Devices &amp; app installs</h2></div>'+
     '<div class="dev-chips">'+chip("android","🤖","Android app",cnt(function(x){return x.modes.indexOf("android")>=0;}))+chip("app","📲","Installed web app",cnt(function(x){return x.modes.indexOf("app")>=0;}))+chip("browser","🌐","Website only",cnt(function(x){return x.mode && x.modes.indexOf("android")<0 && x.modes.indexOf("app")<0;}))+chip("never","💤","Never opened",never)+'</div>'+
     '<div class="dev-chips">'+["Android","iPhone","iPad","Windows","Mac","Chromebook","Linux","Other"].map(function(o){ var n=cnt(function(x){return x.os===o;}); return n? chip("os:"+o, DEV_OS[o], o, n) : ""; }).join("")+chip("nonotif","🔕","No notifications",cnt(function(x){ return x.mode && !x.appNotif && !x.webNotif; }))+'</div>';
   if(DEV.open || DEV.f){ var f=DEV.f, L=it.filter(function(x){ if(!f) return true; if(f==="never") return !x.mode; if(f==="nonotif") return x.mode && !x.appNotif && !x.webNotif; if(f.indexOf("os:")===0) return x.os===f.slice(3); if(f==="browser") return x.mode && x.modes.indexOf("android")<0 && x.modes.indexOf("app")<0; return x.modes.indexOf(f)>=0; });
     h+='<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Student</th><th>Using now</th><th>Also used</th><th>Country</th><th>Device</th><th>Version</th><th>Alerts</th><th>Last seen</th></tr></thead><tbody>'+
       L.map(function(x){ var m=DEV_MODE[x.mode]; return '<tr><td><b>'+esc(x.name)+'</b><div class="muted small">'+esc(x.cls||"")+'</div></td><td>'+(m? m[0]+' '+m[1] : '<span class="muted">never opened</span>')+'</td><td class="small">'+(x.modes.filter(function(k){return k!==x.mode;}).map(function(k){ return DEV_MODE[k]? DEV_MODE[k][0]+' '+DEV_MODE[k][1] : k; }).join("<br>")||'<span class="muted">—</span>')+'</td><td><select data-devrg="'+x.id+'" style="width:auto;padding:4px 6px"><option value="">Auto'+(x.regionAuto? ' ('+(x.regionAuto==="om"?"🇴🇲 Oman":"🇮🇳 India")+')':'')+'</option><option value="in"'+(x.regionSet==="in"?' selected':'')+'>🇮🇳 India</option><option value="om"'+(x.regionSet==="om"?' selected':'')+'>🇴🇲 Oman</option></select>'+'</td><td>'+(x.os? (DEV_OS[x.os]||"")+' '+esc(x.os)+'<div class="muted small">'+esc(x.browser||"")+'</div>' : '<span class="muted">—</span>')+'</td><td class="small">'+esc(x.ver||"—")+'</td><td class="small">'+(x.appNotif?'🔔 app':x.webNotif?'🔔 web':'<span class="muted">🔕 off</span>')+'</td><td class="small">'+(x.at? fmtDate(x.at.slice(0,10)) : '—')+'</td></tr>'; }).join("")+'</tbody></table></div>'+
       (L.length?'':'<div class="muted small">No students here.</div>')+'<div class="muted small" style="margin-top:6px">Students on the website only cannot be protected from screenshots on phones — send them the Android app link. iPhone / iPad students should use “Add to Home Screen”.</div>'; }
-  b.innerHTML=h; $("devHead").onclick=function(){ DEV.open=!DEV.open; if(!DEV.open) DEV.f=""; devDraw(); };
+  b.innerHTML=h; 
   b.querySelectorAll("[data-devrg]").forEach(function(c){ c.onclick=function(e){ e.stopPropagation(); }; c.onchange=function(){ var id=Number(c.dataset.devrg); api("/api/admin/student/region",{id:id, region:c.value}).then(function(){ DEV.d.forEach(function(x){ if(x.id===id){ x.regionSet=c.value||null; } }); toast("✅ Country saved — student sees it on next open"); }).catch(function(er){ toast(er.message); }); }; });
   b.querySelectorAll("[data-devf]").forEach(function(c){ c.onclick=function(){ DEV.f= DEV.f===c.dataset.devf? "" : c.dataset.devf; devDraw(); }; }); }
 // ☑️ bulk changes on the Students table: pick many students (or all expired) and change validity / plan / class / pause together
