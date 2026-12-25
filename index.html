@@ -3058,7 +3058,7 @@ function payLinkPage(t){ var w=document.createElement("div"); w.id="plPage"; doc
     box(h);
     var err=function(m){ var e=$("plErr"); if(e) e.textContent=m; };
     if($("plPay")) $("plPay").onclick=function(){ var b=this; b.disabled=true; err(""); rzpLoad().then(function(){ return plPost("/api/paylink/order",{t:t}); }).then(function(o){
-      var rz=new Razorpay({ key:o.key, amount:o.amount, currency:o.currency, name:o.name, description:o.description, order_id:o.order_id, theme:{color:"#0b2239"},
+      var rz=new window.Razorpay({ key:o.key, amount:o.amount, currency:o.currency, name:o.name, description:o.description, order_id:o.order_id, theme:{color:"#0b2239"},
         handler:function(r){ plPost("/api/paylink/verify",{t:t, order_id:r.razorpay_order_id, payment_id:r.razorpay_payment_id, signature:r.razorpay_signature}).then(function(x){ done(x.msg||d.label); }).catch(function(e){ err(e.message); }); },
         modal:{ ondismiss:function(){ b.disabled=false; } } });
       rz.on("payment.failed", function(r){ err("✖ "+((r&&r.error&&r.error.description)||"Payment failed")); b.disabled=false; }); rz.open(); }).catch(function(e){ b.disabled=false; err(e.message); }); };
@@ -3067,7 +3067,7 @@ function payLinkPage(t){ var w=document.createElement("div"); w.id="plPage"; doc
 function rzpLoad(){ return new Promise(function(ok, no){ if(window.Razorpay) return ok(); var s=document.createElement("script"); s.src="https://checkout.razorpay.com/v1/checkout.js"; s.onload=function(){ ok(); }; s.onerror=function(){ no(new Error(tr("Payment page load ആയില്ല — internet നോക്കി വീണ്ടും ശ്രമിക്കൂ","Payment page load नहीं हुआ — internet देखकर फिर कोशिश करें","Payment page did not load — check the internet and try again"))); }; document.head.appendChild(s); }); }
 function rzpPay(item, btn){ var child=SHOP.child; if(btn){ btn.disabled=true; }
   rzpLoad().then(function(){ return api(child?"/api/parent/pay/order":"/api/pay/order",{item:item, child:child}); }).then(function(o){
-    var rz=new Razorpay({ key:o.key, amount:o.amount, currency:o.currency, name:o.name, description:o.description, order_id:o.order_id, prefill:o.prefill, theme:{color:"#0b2239"},
+    var rz=new window.Razorpay({ key:o.key, amount:o.amount, currency:o.currency, name:o.name, description:o.description, order_id:o.order_id, prefill:o.prefill, theme:{color:"#0b2239"},
       handler:function(r){ api(child?"/api/parent/pay/verify":"/api/pay/verify",{order_id:r.razorpay_order_id, payment_id:r.razorpay_payment_id, signature:r.razorpay_signature, child:child}).then(function(x){ var w=$("paySheet"); if(w) w.remove(); toast("✅ "+(x.msg||"Paid")); shopOpen(child); if(!child) setTimeout(function(){ try{ loadMe(); }catch(e){} }, 800); }).catch(function(e){ toast(e.message); }); },
       modal:{ ondismiss:function(){ if(btn) btn.disabled=false; } } });
     rz.on("payment.failed", function(r){ toast("✖ "+((r&&r.error&&r.error.description)||"Payment failed")); if(btn) btn.disabled=false; });
