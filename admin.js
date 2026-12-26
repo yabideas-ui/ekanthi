@@ -1,4 +1,4 @@
-/*EKA 356*/
+/*EKA 357*/
 // Ekanthi admin code — loaded by the page with adminLoad(). Do not edit: built from src/index.src.html by tools/split.py
 // ----- admin: 🆕 registrations, 💳 payments, 🛒 plans & extras settings -----
 var RG={}, PY={all:false}, SH={};
@@ -1464,7 +1464,7 @@ function rqSet(c,K){ return '<details style="margin-top:10px"><summary class="sm
 function rqWire(){ var b=$("rqBox"); if(!b) return;
   b.querySelectorAll("[data-rqf]").forEach(function(x){ x.onclick=function(){ RQ.f=x.dataset.rqf; rqDraw(); }; });
   b.querySelectorAll("[data-rqk]").forEach(function(x){ x.onclick=function(){ RQ.k=x.dataset.rqk; rqDraw(); }; });
-  b.querySelectorAll("[data-rqi]").forEach(function(x){ x.onclick=function(){ var r=RQ.d.items[Number(x.dataset.rqi)]; if(!r) return; if(r.go==="live") tGo("live"); else ovJump(r.go); }; });
+  b.querySelectorAll("[data-rqi]").forEach(function(x){ x.onclick=function(){ var r=RQ.d.items[Number(x.dataset.rqi)]; if(!r) return; if(r.kind==="help" && r.id){ helpOpenById(r.id); return; } if(r.go==="live") tGo("live"); else ovJump(r.go); }; });
   var s=$("rqSeen"); if(s) s.onclick=function(){ rqCard({seen:1}); };
   var re=$("rqRe"); if(re) re.onclick=function(){ rqCard(); };
   var sv=$("rqSave"); if(sv) sv.onclick=function(){ var k={}; b.querySelectorAll("[data-rqc]").forEach(function(x){ k[x.dataset.rqc]=x.checked; }); rqCard({cfg:{on:$("rqOn").checked, badge:$("rqBadge").checked, oldDays:Number($("rqOld").value)||3, kinds:k}}); toast("✅ Saved"); };
