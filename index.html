@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 354; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 355; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -2895,12 +2895,13 @@ document.addEventListener("click", function(e){ var p=document.getElementById("i
 window.addEventListener("popstate", function(){ var p=document.getElementById("ibPanel"); if(p) p.remove(); });
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-notesall]"); if(b){ var m=b.closest("#ibPanel,#msgSheet"); if(m){ if(m.id==="ibPanel") ibClose(); else m.remove(); } notesOpenAll(); } });
 function notesSheet(){ var d=NOTE.d; if(!d) return; var b=$("noteBar"); if(b) b.remove();
-  ekSheet('<h2 style="margin:0 0 8px">🔔 '+tr("അറിയിപ്പുകൾ","सूचनाएँ","Notifications")+'</h2>'+(d.notes.length? d.notes.map(function(x){ var sid=role==="tutor"&&/^pl(\d+)/.test(x.tag||"")? +RegExp.$1 : 0; return '<div'+(sid?' data-nsid="'+sid+'"':'')+' style="padding:8px 0;border-bottom:1px solid var(--line)'+(sid?';cursor:pointer':'')+(x.seen?';opacity:.7':'')+'"><div class="row between" style="gap:8px"><b>'+(x.seen?'':'🟡 ')+esc(x.title)+'</b><span class="small muted" style="white-space:nowrap">'+fmtDT(x.at)+'</span></div><div class="small" style="margin-top:2px;white-space:pre-line">'+esc(x.body||"")+'</div>'+(sid?'<div class="small" style="margin-top:3px;color:var(--brand2,#1e4fa3)">Open student ›</div>':'')+'</div>'; }).join("") : '<div class="muted">'+tr("ഒന്നുമില്ല","कुछ नहीं","Nothing yet")+'</div>')+
+  ekSheet('<h2 style="margin:0 0 8px">🔔 '+tr("അറിയിപ്പുകൾ","सूचनाएँ","Notifications")+'</h2>'+(d.notes.length? d.notes.map(function(x){ var sid=role==="tutor"&&/^pl(\d+)/.test(x.tag||"")? +RegExp.$1 : 0, hq=role==="tutor"&&/^help(\d+)$/.test(x.tag||"")? +RegExp.$1 : 0; return '<div'+(sid?' data-nsid="'+sid+'"':'')+(hq?' data-nhelp="'+hq+'"':'')+' style="padding:8px 0;border-bottom:1px solid var(--line)'+(sid||hq?';cursor:pointer':'')+(x.seen?';opacity:.7':'')+'"><div class="row between" style="gap:8px"><b>'+(x.seen?'':'🟡 ')+esc(x.title)+'</b><span class="small muted" style="white-space:nowrap">'+fmtDT(x.at)+'</span></div><div class="small" style="margin-top:2px;white-space:pre-line">'+esc(x.body||"")+'</div>'+(sid?'<div class="small" style="margin-top:3px;color:var(--brand2,#1e4fa3)">Open student ›</div>':'')+(hq?'<div class="small" style="margin-top:3px;color:var(--brand2,#1e4fa3)">See the question &amp; reply ›</div>':'')+'</div>'; }).join("") : '<div class="muted">'+tr("ഒന്നുമില്ല","कुछ नहीं","Nothing yet")+'</div>')+
     '<button class="btn ghost" data-x style="width:100%;margin-top:10px">OK</button>', "noteSheet");
-  var ns=$("noteSheet"); if(ns) ns.addEventListener("click", function(e){ var r=e.target.closest("[data-nsid]"); if(!r) return; var m=r.closest(".m-sheet,.modal"); if(m) m.remove(); try{ tGo("detail", +r.dataset.nsid); }catch(x){} });
+  var ns=$("noteSheet"); if(ns) ns.addEventListener("click", function(e){ var hr=e.target.closest("[data-nhelp]"); if(hr){ var hm=hr.closest(".m-sheet,.modal"); if(hm) hm.remove(); if(typeof helpOpenById==="function") helpOpenById(+hr.dataset.nhelp); return; } var r=e.target.closest("[data-nsid]"); if(!r) return; var m=r.closest(".m-sheet,.modal"); if(m) m.remove(); try{ tGo("detail", +r.dataset.nsid); }catch(x){} });
   if(d.unseen){ api("/api/u/notes",{seen:1}).catch(function(){}); d.notes.forEach(function(x){ x.seen=1; }); d.unseen=0; } }
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") setTimeout(function(){ notesCheck(false); }, 800); });
-function uxBoot(){ if(!window.__nb && token && !VA){ window.__nb=1; var nOpen=/[?&]note=1/.test(location.search); if(nOpen) try{ history.replaceState(null,"",location.pathname+location.search.replace(/[?&]note=1/,"").replace(/^&/,"?")+location.hash); }catch(e){} setTimeout(function(){ notesCheck(nOpen); }, 3500); if(role==="tutor"||role==="parent") setInterval(function(){ if(!document.hidden) notesCheck(false); }, 60000); }   // staff / parents: a new phone note shows in the app within a minute even if it is already open
+function uxBoot(){ var hq=role==="tutor"&&token&&!VA? (location.search.match(/[?&]help=(\d+)/)||[])[1] : 0; if(hq){ try{ history.replaceState(null,"",location.pathname+location.search.replace(/[?&]help=\d+/,"").replace(/^&/,"?")+location.hash); }catch(e){} var hn=0, ht=setInterval(function(){ if(typeof helpOpenById==="function"){ clearInterval(ht); helpOpenById(+hq); } else if(++hn>30) clearInterval(ht); }, 500); }   // 📱 tutor tapped a "needs help" phone alert → open that help request
+  if(!window.__nb && token && !VA){ window.__nb=1; var nOpen=/[?&]note=1/.test(location.search); if(nOpen) try{ history.replaceState(null,"",location.pathname+location.search.replace(/[?&]note=1/,"").replace(/^&/,"?")+location.hash); }catch(e){} setTimeout(function(){ notesCheck(nOpen); }, 3500); if(role==="tutor"||role==="parent") setInterval(function(){ if(!document.hidden) notesCheck(false); }, 60000); }   // staff / parents: a new phone note shows in the app within a minute even if it is already open
   if(UXB || VA || !token || !(role==="student"||role==="parent"||(role==="tutor"&&lsGet("ek_owner")==="0"))) return; UXB=true;
   setTimeout(function(){ api("/api/u/info").then(function(d){ UX=d; var tp=$("tRep"); if(tp) tp.classList.toggle("hidden", !d.report);
     if(d.terms){ termsSheet(d.terms); return; }
@@ -3532,7 +3533,7 @@ function livePlace(){
   if(sView==="assist") return ["Doubt chat",""];
   if(sView==="progress") return ["Progress",""];
   return [sView||"",""]; }
-function curQ(){ var box=$(IG && IG.kind==="homework"? "sv-today" : "sv-quiz"); if(!box) return 0; var qs=box.querySelectorAll(".q"), vh=window.innerHeight||800;
+function curQ(){ var box=$(IG && IG.kind==="homework"? "sv-today" : "sv-quiz"); if(!box) return 0; var qs=box.querySelectorAll(".q,.cbq"), vh=window.innerHeight||800;
   for(var i=0;i<qs.length;i++){ var r=qs[i].getBoundingClientRect(); if(r.bottom>vh*0.3) return i+1; } return qs.length; }
 function testInfo(){ if(!inTest()) return null; var a={};
   if(IG.kind==="quiz") (qAns||[]).forEach(function(v,i){ if(v>=0) a[i]=v; });
@@ -3859,8 +3860,8 @@ function revRequest(pre){ if(!feat("revision")){ premiumSheet("revision"); retur
 // ----- 🙋 Ask Ekanthi Team: message the tutor from anywhere, even inside a test, without leaving -----
 // Which question the student is looking at (so Ekanthi Team sees the exact question with the doubt).
 function askBox(){ var vis=function(el){ return el && el.offsetParent!==null; }; if(IG && IG.kind==="homework" || (vis($("sv-today")) && HW.cur)) return $("sv-today"); return vis($("sv-quiz"))? $("sv-quiz") : null; }
-var ASKL={n:0,at:0}; document.addEventListener("click", function(e){ var q=e.target.closest && e.target.closest(".q"); if(!q) return; var box=q.parentElement && q.closest("#sv-quiz,#sv-today"); if(!box) return; var all=box.querySelectorAll(".q"); for(var i=0;i<all.length;i++) if(all[i]===q){ ASKL={n:i+1, at:Date.now(), box:box.id}; break; } }, true);
-function askCtx(){ var box=askBox(); if(!box) return null; var n=(ASKL.n && ASKL.box===box.id && Date.now()-ASKL.at<180000)? ASKL.n : curQ(), qs=box.querySelectorAll(".q"); if(!qs.length || !n) return null; var c=null;
+var ASKL={n:0,at:0}; document.addEventListener("click", function(e){ var q=e.target.closest && e.target.closest(".q,.cbq"); if(!q) return; var box=q.parentElement && q.closest("#sv-quiz,#sv-today"); if(!box) return; var all=box.querySelectorAll(".q,.cbq"); for(var i=0;i<all.length;i++) if(all[i]===q){ ASKL={n:i+1, at:Date.now(), box:box.id}; break; } }, true);
+function askCtx(){ var box=askBox(); if(!box) return null; var n=(ASKL.n && ASKL.box===box.id && Date.now()-ASKL.at<180000)? ASKL.n : curQ(), qs=box.querySelectorAll(".q,.cbq"); if(!qs.length || !n) return null; var c=null;
   if(inTest()){ var ti=testInfo(); if(ti){ c={kind:ti.kind, ref:ti.ref}; } }
   else if(box.id==="sv-today" && HW.cur) c={kind:"homework", ref:HW.cur.id};
   else if(qMode==="daily" && Q) c={kind:"quiz", ref:Q.id};
@@ -3868,7 +3869,7 @@ function askCtx(){ var box=askBox(); if(!box) return null; var n=(ASKL.n && ASKL
   else if(qMode==="mock" && M) c={kind:"mock", ref:M.id};
   else if(qMode==="imp" && I && I.chapter) c={kind:"imp", ref:I.chapter};
   if(!c || !c.ref) return null; c.max=qs.length; askSetQ(c, n); return c; }
-function askSetQ(c, n){ c.q=n; var box=askBox(), qs=box? box.querySelectorAll(".q") : [], el=qs[n-1], qt=el && (el.querySelector(".qt")||el);
+function askSetQ(c, n){ c.q=n; var box=askBox(), qs=box? box.querySelectorAll(".q,.cbq") : [], el=qs[n-1], qt=el && (el.querySelector(".qt,.cbq-t")||el);
   c.preview=qt? String(qt.textContent||"").replace(/\s+/g," ").trim().slice(0,140) : "";
   var a= c.kind==="quiz"? qAns : c.kind==="practice"? pAns : c.kind==="homework"? (HW.ans||[]) : null, v= c.kind==="mock"? (mAns||{})[n] : a? a[n-1] : undefined;
   c.pick= typeof v==="number" && v>=0 ? v : null; }
@@ -4695,7 +4696,7 @@ function cbPaperHtml(m, mode){ var L=m.look||{}, sj=((S.subjects||[]).filter(fun
       if(mode==="result") body+='<div class="cbs-got">'+(q.chosen===q.answer?'✓ '+tr("ശരി","सही","Correct"):'✗ '+(q.chosen===null||q.chosen===undefined||q.chosen<0?tr("ഉത്തരം ഇല്ല","जवाब नहीं","Not answered"):tr("തെറ്റ്","गलत","Wrong"))+' · '+tr("ശരി","सही","Right")+': ('+"abcd"[q.answer]+')')+'</div>'; }
     else if(mode==="exam") body+='<div class="cbs-w">✍️ '+tr("Answer sheet-ൽ എഴുതൂ","Answer sheet में लिखो","Write in your answer sheet")+' — Q'+q.n+'</div>';
     else { var got=q.got||0; body+='<div class="cbs-got"><b style="color:'+(got>=q.marks?'#15803d':got>0?'#b45309':'#dc2626')+'">'+got+' / '+q.marks+'</b></div>'+(q.feedback?'<div class="explain small">'+md(q.feedback)+'</div>':'')+(q.model?'<details class="small"><summary style="cursor:pointer">'+tr("മാതൃകാ ഉത്തരം","आदर्श उत्तर","Model answer")+'</summary><div class="model">'+esc(q.model).replace(/\n/g,"<br>")+'</div></details>':''); }
-    h+='<tr><td class="cbs-n">'+q.n+'</td><td>'+body+'</td><td class="cbs-m">'+q.marks+'</td></tr>'; });
+    h+='<tr class="cbq"><td class="cbs-n">'+q.n+'</td><td class="cbq-t">'+body+'</td><td class="cbs-m">'+q.marks+'</td></tr>'; });   // .cbq = one question (🙋 Ask Ekanthi Team finds which question the student is on)
   return h+'</tbody></table><div class="cbs-end">*** End of the question paper ***</div></div>'; }
 function mockResultHtml(m, tutor, summary){
   var p=pct(m.score,m.total), h='';
@@ -5144,7 +5145,7 @@ function parentLoad(){ if(parentLoad_P) return parentLoad_P;
     startParent=X.startParent;
   }).catch(function(e){ parentLoad_P=null; throw e; }); return parentLoad_P; }
 // 🧩 admin.js is loaded only when needed (keeps the student app small)
-var atFmt, bkLibA, delta, ibBadge, ibClose, ibPanel, loading, pc, sc, srqCard, startTutor, tGo, tcOpen, tm;
+var atFmt, bkLibA, delta, helpOpenById, ibBadge, ibClose, ibPanel, loading, pc, sc, srqCard, startTutor, tGo, tcOpen, tm;
 var adminLoad_P=null;
 function adminLoad(){ if(adminLoad_P) return adminLoad_P;
   adminLoad_P=fetch("/admin.js?v="+APP_VERSION, {cache:"no-cache"}).then(function(r){ if(!r.ok) throw new Error("admin.js "+r.status); return r.text(); }).then(function(t){
@@ -5153,6 +5154,7 @@ function adminLoad(){ if(adminLoad_P) return adminLoad_P;
     atFmt=X.atFmt;
     bkLibA=X.bkLibA;
     delta=X.delta;
+    helpOpenById=X.helpOpenById;
     ibBadge=X.ibBadge;
     ibClose=X.ibClose;
     ibPanel=X.ibPanel;
