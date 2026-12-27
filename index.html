@@ -1125,7 +1125,7 @@ body.simple #student .seg button{font-size:15px;padding:10px 4px}
     <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><a href="#" id="lgHome" style="color:#cfdced;font-size:14px;text-decoration:none"><span data-i="lghome">← Ekanthi home</span></a><span id="lgLangBox"></span></div>
     <div class="brand"><div class="mark">E</div><div class="logo">Ekanthi</div><div class="tag"><span data-i="tagline">Learn daily, grow daily</span></div></div>
     <div class="card stack">
-      <div class="seg"><button data-role="student" class="on">Student</button><button data-role="parent">Parent</button><button data-role="tutor">Tutor</button></div>
+      <div class="seg"><button data-role="student" class="on">Student</button><button data-role="parent">Parent</button><button data-role="tutor" id="lgTutorBtn">Tutor</button></div>
       <div><label class="f" for="lgUser">Username</label><input id="lgUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
       <div id="pinWrap"><label class="f" for="lgPin">PIN</label><input id="lgPin" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password"></div>
       <div id="passWrap" class="hidden"><label class="f" for="lgPass">Password</label><input id="lgPass" type="password" autocomplete="current-password"></div>
@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 361; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 362; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -1363,6 +1363,10 @@ function checkVersion(){
 }
 setInterval(checkVersion, 90000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) checkVersion(); });
 // 📲 the Android app itself is old → ask to update from Play Store / website; after updating, "What's new" once (⚙️ Settings → 📲 App updates)
+// 🎓 Play Store app (in.ekanthi.app): no Tutor login unless the admin turns it on (staff use ekanthi.in)
+function playTutorGate(){ if(!/pkg\/in\.ekanthi\.app/.test(navigator.userAgent)) return; var b=document.getElementById("lgTutorBtn"); if(!b) return; b.style.display="none"; if(b.classList.contains("on")){ var sb=b.parentNode.querySelector('[data-role="student"]'); if(sb) sb.click(); }
+  fetch(API_URL+"/api/public/app",{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(c){ if(c && c.playTutor) b.style.display=""; }).catch(function(){}); }
+setTimeout(playTutorGate, 0);
 function nativeVer(){ try{ if(window.EkanthiApp && EkanthiApp.version) return String(EkanthiApp.version()); }catch(e){} var m=navigator.userAgent.match(/EkanthiApp\/([\d.]+)/); return m?m[1]:""; }
 function verLt(a,b){ a=String(a).split(".").map(Number); b=String(b).split(".").map(Number); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=a[i]||0, y=b[i]||0; if(x<y) return true; if(x>y) return false; } return false; }
 var NUPD_DONE=false;
