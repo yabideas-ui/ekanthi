@@ -1242,7 +1242,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 362; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 363; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -3713,7 +3713,8 @@ function egAuto(n, why){ var id={quiz:"qSubmit",practice:"pSubmit",homework:"hwS
   if(!b){ toast("Test must be submitted now"); return; }
   var oc=window.confirm; window.confirm=function(){ return true; }; try{ b.disabled=false; b.click(); }finally{ setTimeout(function(){ window.confirm=oc; }, 50); }
   if(why){ setTimeout(function(){ var w=$("examWarn"); if(w) w.remove(); w=document.createElement("div"); w.id="examWarn";
-    w.innerHTML='<div class="big">⛔</div><b>'+tr("പരീക്ഷ അടച്ചു","परीक्षा बंद हो गई","Exam closed")+'</b><div>'+tr("App "+rules().awayMin+" മിനിറ്റിൽ കൂടുതൽ minimise ചെയ്തതിനാൽ ഇതുവരെ എഴുതിയത് submit ചെയ്തു. Ekanthi Team-നെ അറിയിച്ചിട്ടുണ്ട്.","App "+rules().awayMin+" मिनट से ज़्यादा minimise रहा, इसलिए अब तक का जवाब submit हो गया। Ekanthi Team को बता दिया गया है।","The app was minimised for more than "+rules().awayMin+" minutes, so your answers so far were submitted. Ekanthi Team has been told.")+'</div><button class="btn" style="background:#fff;color:#b91c1c">OK</button>';
+    if(/^(came back|time \+ grace)/.test(why)){ w.innerHTML='<div class="big">⛔</div><b>'+tr("പരീക്ഷ അടച്ചു","परीक्षा बंद हो गई","Exam closed")+'</b><div>'+(why.indexOf("time")===0? tr("പരീക്ഷയുടെ സമയം കഴിഞ്ഞു. ഇതുവരെ എഴുതിയത് submit ചെയ്തു.","परीक्षा का समय खत्म हो गया। अब तक लिखा हुआ submit हो गया।","The exam time is over. What you wrote so far was submitted.") : tr("പരീക്ഷ വിട്ടിട്ട് ഏറെ നേരം കഴിഞ്ഞാണ് തിരിച്ചു വന്നത്. ഇതുവരെ എഴുതിയത് submit ചെയ്തു.","परीक्षा छोड़ने के बहुत देर बाद लौटे। अब तक लिखा हुआ submit हो गया।","You came back long after leaving the exam. What you wrote so far was submitted."))+' '+tr("Ekanthi Team-നെ അറിയിച്ചിട്ടുണ്ട്.","Ekanthi Team को बता दिया है।","Ekanthi Team has been told.")+'</div><button class="btn block" style="margin-top:12px">OK</button>'; }
+    else w.innerHTML='<div class="big">⛔</div><b>'+tr("പരീക്ഷ അടച്ചു","परीक्षा बंद हो गई","Exam closed")+'</b><div>'+tr("App "+rules().awayMin+" മിനിറ്റിൽ കൂടുതൽ minimise ചെയ്തതിനാൽ ഇതുവരെ എഴുതിയത് submit ചെയ്തു. Ekanthi Team-നെ അറിയിച്ചിട്ടുണ്ട്.","App "+rules().awayMin+" मिनट से ज़्यादा minimise रहा, इसलिए अब तक का जवाब submit हो गया। Ekanthi Team को बता दिया गया है।","The app was minimised for more than "+rules().awayMin+" minutes, so your answers so far were submitted. Ekanthi Team has been told.")+'</div><button class="btn" style="background:#fff;color:#b91c1c">OK</button>';
     w.querySelector("button").onclick=function(){ w.remove(); }; document.body.appendChild(w); }, 1500); return; }
   toast(tr("പലതവണ app വിട്ടതിനാൽ ടെസ്റ്റ് submit ചെയ്തു","कई बार app छोड़ने पर टेस्ट submit हो गया","Test submitted because you left the app too many times")); }
 // ----- ⏸ exam break (toilet / water): paper hidden, countdown, 15-second focus check on return; idle auto-cover -----
@@ -4625,10 +4626,10 @@ function renderMock(){
     if(paper) h+='<div class="ep-end">*** END OF QUESTION PAPER ***</div></div>';
     h+='<div class="card stack"><h2>Finish & upload</h2><div class="muted">'+tr("എല്ലാ പേജിന്റെയും ഫോട്ടോ (20 വരെ). നല്ല വെളിച്ചം, പേജ് മുഴുവൻ ഫോട്ടോയിൽ, ഓരോ ഉത്തരത്തിനും മുമ്പ് ചോദ്യ നമ്പർ.","हर page की photo (20 तक)। अच्छी रोशनी, पूरा page photo में, हर जवाब से पहले सवाल नंबर।","Photos of every page (up to 20). Good light, the whole page in the photo, question number before each answer.")+'</div>'+photoPicker("mock-"+M.id,20)+
       '<button class="btn ghost block" id="mCheck">🔍 '+tr("ഫോട്ടോകൾ പരിശോധിക്കൂ (എല്ലാ ഉത്തരങ്ങളും വായിക്കാമോ?)","Photos check करो (सब जवाब पढ़ने लायक हैं?)","Check my photos (can every answer be read?)")+'</button><div id="mCheckOut"></div>'+
-      '<button class="btn block" id="mSubmit">Submit for marking</button><button class="btn ghost block" id="mLater">Exit (continue later)</button></div>';
+      '<button class="btn block" id="mSubmit">Submit for marking</button>'+(rules().exitBtn===false?'':'<button class="btn ghost block" id="mLater">Exit (continue later)</button>')+'</div>';
     $("sv-quiz").innerHTML=h;
-    var endAt=mStart+M.minutes*60000;
-    var tick=function(){ var el=$("mClock"); if(!el){ clearInterval(mTimer); return; } var left=Math.round((endAt-Date.now())/1000); el.textContent= left>0? "⏱ "+Math.floor(left/3600)+":"+String(Math.floor(left%3600/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0") : tr("സമയം കഴിഞ്ഞു — ഫോട്ടോ എടുത്ത് submit ചെയ്യൂ","समय खत्म — photo लेकर submit करो","Time up — add photos & submit"); if(left<=0) el.classList.add("alert"); };
+    var endAt=mStart+M.minutes*60000, lastU=0;
+    var tick=function(){ var el=$("mClock"); if(!el){ clearInterval(mTimer); return; } if(Date.now()-lastU>30000){ lastU=Date.now(); mockTouch(); } var left=Math.round((endAt-Date.now())/1000); el.textContent= left>0? "⏱ "+Math.floor(left/3600)+":"+String(Math.floor(left%3600/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0") : tr("സമയം കഴിഞ്ഞു — ഫോട്ടോ എടുത്ത് submit ചെയ്യൂ","समय खत्म — photo लेकर submit करो","Time up — add photos & submit"); if(left<=0) el.classList.add("alert"); };
     tick(); mTimer=setInterval(tick,1000);
     return;
   }
@@ -4734,7 +4735,7 @@ function mockClick(e){
   var scb=e.target.closest("#mScope button"); if(scb){ mSel.scope=scb.dataset.sc; renderMock(); return true; }
   var mcb=e.target.closest("[data-mc]"); if(mcb){ var cid=Number(mcb.dataset.mc), ix=mSel.chapters.indexOf(cid); if(mcb.checked && ix<0) mSel.chapters.push(cid); if(!mcb.checked && ix>=0) mSel.chapters.splice(ix,1); renderMock(); return true; }
   var kb=e.target.closest("#mKind button"); if(kb){ mSel.kind=kb.dataset.k; renderMock(); return true; }
-  var o=e.target.closest(".opt[data-mq]"); if(o){ var n=Number(o.dataset.mq); igAns(n); mAns[n]=Number(o.dataset.o); o.parentNode.querySelectorAll(".opt").forEach(function(x){x.classList.toggle("sel",x===o);}); try{ localStorage.setItem("ek_mock_"+M.id, JSON.stringify({a:mAns,t:mStart})); }catch(er){} return true; }
+  var o=e.target.closest(".opt[data-mq]"); if(o){ var n=Number(o.dataset.mq); igAns(n); mAns[n]=Number(o.dataset.o); o.parentNode.querySelectorAll(".opt").forEach(function(x){x.classList.toggle("sel",x===o);}); try{ localStorage.setItem("ek_mock_"+M.id, JSON.stringify({a:mAns,t:mStart,u:Date.now()})); }catch(er){} return true; }
   var id=e.target.id;
   if(id==="mStartBtn"){ if(mSel.scope==="pick" && !mSel.chapters.length){ toast("Choose at least one chapter"); return true; } var b=e.target; b.disabled=true; b.innerHTML='<span class="spinner"></span> '+tr("Question paper തയ്യാറാക്കുന്നു…","Question paper बना रहे हैं…","Preparing your question paper…"); if(!$("mWait")) b.insertAdjacentHTML("afterend",'<div id="mWait" style="margin-top:10px">'+waitBox("paper", 60)+'</div>');
     api("/api/mock/start",{subject_id:mSel.subject, kind:mSel.kind, chapter_ids: mSel.scope==="pick"? mSel.chapters : []}).then(openMock).catch(function(er){ toast(er.status===429?(er.message==="limit"?"Today's mock limit reached. Try tomorrow.":"Ekanthi Agent is busy. Try again in a minute."):er.message); renderMock(); }); return true; }
@@ -4747,14 +4748,23 @@ function mockClick(e){
     api("/api/mock/submit",{id:M.id, mcq:mAns, images:imgs, seconds:Math.round((Date.now()-mStart)/1000), integ:igGet("mock",M.id)}).then(function(d){ igDone("mock",d.id); liveEv("submit","Submitted mock exam: "+(d.title||"")); buddyLater({ev:"mock"}); try{ localStorage.removeItem("ek_mock_"+M.id); }catch(er){} photoStore["mock-"+M.id]=[]; phDel("mock-"+M.id); M=d; renderMock(); window.scrollTo(0,0); return loadMe(); })
       .catch(function(er){ toast(er.status===429?"Ekanthi Agent is busy. Wait a minute and press Submit again — your answers are kept.":er.message); e.target.disabled=false; e.target.textContent="Submit for marking"; });
     return true; }
-  if(id==="mLater"||id==="mBack"){ focusPause(); M=null; clearInterval(mTimer); loadMe().then(renderMock); return true; }
+  if(id==="mLater"||id==="mBack"){ if(M && M.status==="open") mockTouch(); focusPause(); M=null; clearInterval(mTimer); loadMe().then(renderMock); return true; }
   var hr=e.target.closest("[data-mid]"); if(hr){ api("/api/mock/open?id="+hr.dataset.mid).then(openMock).catch(function(er){toast(er.message);}); return true; }
   return false;
 }
+// 🕒 last time the student was on this open mock (answers, the clock, Exit) — used to close it if they come back much later
+function mockTouch(){ if(!M || M.status!=="open") return; try{ var k="ek_mock_"+M.id, sv=JSON.parse(localStorage.getItem(k)||"null")||{a:mAns,t:mStart}; sv.a=mAns; sv.t=sv.t||mStart; sv.u=Date.now(); localStorage.setItem(k, JSON.stringify(sv)); }catch(e){} }
+function hrsTxt(ms){ var m=Math.round(ms/60000); return m>=60? Math.floor(m/60)+" h "+(m%60)+" min" : m+" min"; }
 function openMock(d){ setTimeout(saveUI,0);
   M=d; mAns={}; mStart=Date.now(); if(d.status==="open") igStart("mock", d.id);
-  if(d.status==="open"){ try{ var sv=JSON.parse(localStorage.getItem("ek_mock_"+d.id)||"null"); if(sv){ mAns=sv.a||{}; mStart=sv.t||mStart; } else localStorage.setItem("ek_mock_"+d.id, JSON.stringify({a:{},t:mStart})); }catch(er){} }
+  var sv=null, srvT=Date.parse(d.started||"")||0;
+  if(d.status==="open"){ try{ sv=JSON.parse(localStorage.getItem("ek_mock_"+d.id)||"null"); if(sv){ mAns=sv.a||{}; mStart=sv.t||mStart; } else { if(srvT && srvT<Date.now()) mStart=srvT; localStorage.setItem("ek_mock_"+d.id, JSON.stringify({a:{},t:mStart,u:Date.now()})); } }catch(er){} }   // another phone: the clock runs from the real start
   renderMock(); window.scrollTo(0,0);
+  // ⛔ exam rule: coming back long after leaving (Exit / app closed), or after time + grace → submit what is there
+  var R=rules(); if(d.status!=="open" || R.resumeClose===false) return;
+  var last=sv? (sv.u||sv.t||0) : 0, gap=last? Date.now()-last : 0, away=(R.awayMin||0)*60000, start=Math.min(mStart, srvT||mStart), over=Date.now()-start-((M.minutes||180)+(R.grace===undefined?15:R.grace))*60000;
+  var why= (away && gap>away)? "came back "+hrsTxt(gap)+" after leaving the exam" : (over>0? "time + grace was over ("+hrsTxt(Date.now()-start)+" since the start)" : "");
+  if(why) setTimeout(function(){ if(M && M.id===d.id && M.status==="open") egAuto(0, why); }, 900);
 }
 
 // ----- progress -----
