@@ -325,7 +325,9 @@ button,.chip,.chrow,.opt,.card.click,.navbar button,[data-ach]{touch-action:mani
 /* student */
 .s-head{background:radial-gradient(500px 200px at 90% 0%,rgba(242,182,50,.28),transparent 60%),linear-gradient(150deg,#0b2239,#1d4f80);padding:18px 18px 22px;border-radius:0 0 26px 26px;box-shadow:0 10px 30px rgba(11,34,57,.25)}
 .s-head .hi{font-size:22px;letter-spacing:-.01em}
-.s-head .icon{backdrop-filter:blur(6px)}
+.s-head .icon{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.s-head .icon{background:rgba(6,22,44,.46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.s-head .icon:active{background:rgba(6,22,44,.62)}
 .navbar{background:rgba(255,255,255,.88);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid rgba(20,58,94,.08)}
 .navbar button.on{color:var(--brand)}
 .navbar button.on svg{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0b2239;border-radius:10px;padding:3px;width:30px;height:28px;margin-top:-4px}
@@ -639,10 +641,10 @@ body.th-weekend .s-head{--fglow:rgba(242,182,50,.22)}
 .p-row:last-child{border-bottom:0}
 .p-date{min-width:62px;font-size:12px;color:#64748b}
 .p-lockdemo{filter:blur(.4px);opacity:.75;pointer-events:none;background:#fff;border-radius:10px;padding:4px 10px}
-#dykPop{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9500;width:min(440px,94vw);background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(16,24,40,.25);overflow:hidden;animation:dykIn .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
+#dykPop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateX(-50%);z-index:9500;width:min(440px,94vw);background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(16,24,40,.25);overflow:hidden;animation:dykIn .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
 #dykPop.out{opacity:0;transform:translate(-50%,-20px);transition:all .3s}
 @keyframes dykIn{from{opacity:0;transform:translate(-50%,-30px) scale(.95)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-#dykPop .dyk-in{display:flex;gap:12px;align-items:flex-start;padding:14px 14px 12px;background:linear-gradient(135deg,#fffbea,#fff)}
+#dykPop .dyk-in{position:relative;z-index:1;-webkit-transform:translateZ(0);display:flex;gap:12px;align-items:flex-start;padding:14px 14px 12px;background:linear-gradient(135deg,#fffbea,#fff)}
 #dykPop .dyk-ic{font-size:34px;line-height:1}
 #dykPop .dyk-h{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#b45309}
 #dykPop .dyk-t{font-size:15px;line-height:1.45;margin-top:2px;color:#1b2a3d}
@@ -1242,7 +1244,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 364; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 366; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -2753,6 +2755,14 @@ function impResult(d,r,w){ w=w||ekSheet('<div id="impIn"></div>',"impS"); var ba
     (bad.length?'<h3 style="margin:12px 0 4px">'+tr("ഇവ ഒന്നുകൂടി നോക്കാം","इन्हें फिर से देखो","Look at these again")+'</h3><div class="small muted">'+tr("ഇവ കുറച്ച് ദിവസം കഴിഞ്ഞ് വീണ്ടും വരും 🔁","ये कुछ दिन बाद फिर आएँगे 🔁","These will come back in a few days 🔁")+'</div>'+bad.map(function(x){ return '<div class="card small" style="margin:6px 0"><div><b>'+md(x.q)+'</b></div>'+(x.mine>=0?'<div style="color:#b91c1c">✗ '+esc(x.options[x.mine]||"")+'</div>':'')+'<div style="color:#15803d">✓ '+esc(x.options[x.answer]||"")+'</div>'+(x.explain?'<div class="muted" style="margin-top:4px">'+md(x.explain)+'</div>':'')+'</div>'; }).join(""):'<div class="small" style="text-align:center;margin-top:10px">'+tr("എല്ലാം ശരി! 🌟","सब सही! 🌟","All correct! 🌟")+'</div>')+
     '<button class="btn block" data-x style="margin-top:12px">'+tr("ശരി","ठीक है","Done")+'</button>';
   var b=w.querySelector("[data-x]"); if(b) b.onclick=function(){ w.remove(); }; }
+// 📐 Today cards: the order (and hidden cards) Ekanthi Team set in ⚙️ Settings → 📐 Student Today screen. Cards not in the list keep the default place.
+var TK_CARDS=[["tasks","✅ Today's tasks + streak / minutes / XP"],["class","🏆 Month in your class (leaderboard)"],["secret","🤫 Secret card"],["hw","📝 Homework"],["pro","⭐ Pro card"],["holiday","🎉 Holiday / special day"],["mind","💪 Mind coach"],["lock","🔒 Study Lock"],["diary","📔 My Diary"],["plan","🎁 Plan card (Talk to Ekanthi Team · Plans & extras)"],["write","✍️ Write your own book"],["goal","🎯 Parent's goal"],["app","📱 App card + study plan"],["exams","📅 Exams"],["focus","📚 Learning now"],["checkin","📖 Study check-in"],["days","🟩 Last 14 days"]];
+var TK_KEEP={tasks:1,hw:1,checkin:1,plan:1};   // never hidden: the day's work and the way to reach Ekanthi Team
+function tkArrange(h){ var parts=h.split(/<!--tk:([a-z]+)-->/); if(parts.length<3) return h;
+  var head=parts[0], by={}, seen=[]; for(var i=1;i<parts.length;i+=2){ var k=parts[i]; if(by[k]===undefined){ by[k]=""; seen.push(k); } by[k]+=parts[i+1]; }
+  var L=(S&&S.todayLayout)||{}, ord=[], hid=(L.hidden||[]);
+  (L.order||[]).concat(TK_CARDS.map(function(c){ return c[0]; })).concat(seen).forEach(function(k){ if(by[k]!==undefined && ord.indexOf(k)<0) ord.push(k); });
+  return head+ord.map(function(k){ return (hid.indexOf(k)>=0 && !TK_KEEP[k])? '<div style="display:none" data-tkhid="'+k+'">'+by[k]+'</div>' : by[k]; }).join(""); }
 function renderToday(){
   if(!S) return;
   if(HW.cur){ renderHw(); return; }
@@ -2769,23 +2779,23 @@ function renderToday(){
   var T2='<div class="tstats"><div class="ts" title="Study streak"><div class="ts-n">🔥 '+S.streak+'</div><div class="ts-l">'+tr("ദിവസം streak","दिन streak",(S.streak===1?"day":"days")+" streak")+'</div></div>'+
     '<div class="ts" data-go="checkin"><div class="ts-n">'+(S.studyToday||0)+'<small>/'+goalMin()+'</small></div><div class="ts-l">'+tr("മിനിറ്റ് ഇന്ന്","मिनट आज","min today")+'</div><div class="ts-bar"><i style="width:'+gp0+'%"></i></div></div>'+
     '<div class="ts" data-ach="1"><div class="ts-n">'+L0.t[1]+' '+L0.n+'</div><div class="ts-l">'+esc(L0.t[0])+' · '+(S.xpAll||0)+' XP</div><div class="ts-bar"><i style="width:'+L0.pc+'%"></i></div></div></div>';
-  h+=planStrip();
-  h+=T1+T2;
-  h+=secretCardHtml();
-  h+='<div id="hwBox">'+hwListHtml()+'</div>';
-  h+=proCardHtml();
-  h+=holidayCard(dayInfo());
+  h+='<!--tk:plan-->'; h+=planStrip();
+  h+='<!--tk:tasks-->'; h+=T1+T2;
+  h+='<!--tk:secret-->'; h+=secretCardHtml();
+  h+='<!--tk:hw-->'; h+='<div id="hwBox">'+hwListHtml()+'</div>';
+  h+='<!--tk:pro-->'; h+=proCardHtml();
+  h+='<!--tk:holiday-->'; h+=holidayCard(dayInfo());
   var SIM=!!(IMP&&IMP.simple);   // 📈 admin "Simple mode": only the essentials on Today
-  if(!SIM){ h+=mindCard(); }
-  h+=slCard();
-  if(!SIM){ h+=diaryCard(); h+=writeCard(); }
-  if(S.goal && S.goal.min){ var gp=Math.min(100, Math.round(S.goal.done/S.goal.min*100)); h+='<div class="card" style="background:linear-gradient(135deg,#f0fdf4,#fff);border-color:#bbf7d0"><div class="row between"><b>🎯 '+tr("Parent വെച്ച ലക്ഷ്യം: "+S.goal.min+" മിനിറ്റ്","Parent का लक्ष्य: "+S.goal.min+" मिनट","Goal from your parent: "+S.goal.min+" min a day")+'</b><b>'+(gp>=100?'✅':gp+'%')+'</b></div><div style="height:8px;border-radius:6px;background:#e5efe8;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:'+gp+'%;background:#22c55e"></i></div><div class="small muted" style="margin-top:4px">'+tr("ഇന്ന് "+S.goal.done+" മിനിറ്റ് ആയി","आज "+S.goal.done+" मिनट हुए",S.goal.done+" min done today")+'</div></div>'; }
+  h+='<!--tk:mind-->'; if(!SIM){ h+=mindCard(); }
+  h+='<!--tk:lock-->'; h+=slCard();
+  h+='<!--tk:diary-->'; if(!SIM){ h+=diaryCard(); } h+='<!--tk:write-->'; if(!SIM){ h+=writeCard(); }
+  h+='<!--tk:goal-->'; if(S.goal && S.goal.min){ var gp=Math.min(100, Math.round(S.goal.done/S.goal.min*100)); h+='<div class="card" style="background:linear-gradient(135deg,#f0fdf4,#fff);border-color:#bbf7d0"><div class="row between"><b>🎯 '+tr("Parent വെച്ച ലക്ഷ്യം: "+S.goal.min+" മിനിറ്റ്","Parent का लक्ष्य: "+S.goal.min+" मिनट","Goal from your parent: "+S.goal.min+" min a day")+'</b><b>'+(gp>=100?'✅':gp+'%')+'</b></div><div style="height:8px;border-radius:6px;background:#e5efe8;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:'+gp+'%;background:#22c55e"></i></div><div class="small muted" style="margin-top:4px">'+tr("ഇന്ന് "+S.goal.done+" മിനിറ്റ് ആയി","आज "+S.goal.done+" मिनट हुए",S.goal.done+" min done today")+'</div></div>'; }
 
   var gp=Math.min(100,pct(S.studyToday||0,goalMin()));
 
-  h+='<div id="appCard"></div><div id="planBox"></div>';
+  h+='<!--tk:app-->'; h+='<div id="appCard"></div><div id="planBox"></div>';
   var lb=S.leaders, lbM=lb&&lb.mode==="month", MN=function(m){ try{ return new Date(m+"-15").toLocaleDateString(LANG==="ml"?"ml-IN":LANG==="hi"?"hi-IN":"en-IN",{month:"long"}); }catch(e){ return m; } };
-  if(lb && lb.total>1 && lb.top.length) h+='<div class="card"><div class="row between" style="margin-bottom:6px"><h3>🏆 '+(lbM? tr(MN(t.slice(0,7))+" മാസത്തെ class toppers",MN(t.slice(0,7))+" के class toppers",MN(t.slice(0,7))+" in your class")+' <span class="small muted" style="font-weight:500">('+tr("1-ാം തീയതി മുതൽ","1 तारीख़ से","from the 1st")+')</span>' : tr("ഈ ആഴ്ചയിലെ class toppers","इस हफ्ते के class toppers","This week in your class")+' <span class="small muted" style="font-weight:500">('+tr("തിങ്കൾ മുതൽ","सोमवार से","from Monday")+')</span>')+'</h3><span class="muted small">'+(lb.rank&&!lb.soft? tr("നിന്റെ rank: ","तुम्हारी rank: ","Your rank: ")+'<b>#'+lb.rank+'</b> / '+lb.total : '')+'</span></div>'+(lb.awardsTop?lbAwards(lb).replace('margin-top:8px','margin:0 0 8px;padding:6px 10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a'):'')+lb.top.map(function(x){ return '<div class="lb-row r'+x.rank+(x.me?' me':'')+(x.pro?' pro'+(x.proK==="ultra"?' ultra':''):'')+'"><div class="lb-rank">'+x.rank+'</div><div style="flex:1"><b>'+esc(x.name)+(x.pro?' <span class="proicon" title="'+esc(x.pro)+'">'+esc(String(x.pro).split(" ")[0])+'</span>':'')+(x.crown?' 👑':'')+(x.me?' ('+tr("നീ","तुम","you")+')':'')+'</b></div><div class="small"><b>'+x.xp+'</b> XP</div></div>'; }).join("")+(lb.meRow?'<div class="muted" style="text-align:center;line-height:1">⋮</div><div class="lb-row me"><div class="lb-rank">'+(lb.soft?'🌱':lb.meRow.rank)+'</div><div style="flex:1"><b>'+tr("നീ","तुम","You")+'</b></div><div class="small"><b>'+lb.meRow.xp+'</b> XP</div></div>':'')+'<div class="small muted" style="margin-top:6px">'+tr("Check-in, quiz, practice, mock — ശരിയായ ഉത്തരങ്ങൾക്കാണ് XP. വായിക്കാതെ ടാപ്പ് ചെയ്താൽ 0 XP. ഓരോ തിങ്കളാഴ്ചയും പുതിയ race!","Check-in, quiz, practice, mock — सही जवाबों पर XP मिलता है। बिना पढ़े टैप किया तो 0 XP। हर हफ्ते नई race!","Check-ins, quizzes, practice and mocks all earn XP. A new race every week!").replace(/ഓരോ തിങ്കളാഴ്ചയും പുതിയ race!|हर हफ्ते नई race!|A new race every week!/, lbM? tr("ഓരോ മാസവും എല്ലാവരും 0-ൽ നിന്ന് — പുതിയ race!","हर महीने सब 0 से — नई race!","Everyone starts at 0 every month — a new race!") : "$&")+
+  h+='<!--tk:class-->'; if(lb && lb.total>1 && lb.top.length) h+='<div class="card"><div class="row between" style="margin-bottom:6px"><h3>🏆 '+(lbM? tr(MN(t.slice(0,7))+" മാസത്തെ class toppers",MN(t.slice(0,7))+" के class toppers",MN(t.slice(0,7))+" in your class")+' <span class="small muted" style="font-weight:500">('+tr("1-ാം തീയതി മുതൽ","1 तारीख़ से","from the 1st")+')</span>' : tr("ഈ ആഴ്ചയിലെ class toppers","इस हफ्ते के class toppers","This week in your class")+' <span class="small muted" style="font-weight:500">('+tr("തിങ്കൾ മുതൽ","सोमवार से","from Monday")+')</span>')+'</h3><span class="muted small">'+(lb.rank&&!lb.soft? tr("നിന്റെ rank: ","तुम्हारी rank: ","Your rank: ")+'<b>#'+lb.rank+'</b> / '+lb.total : '')+'</span></div>'+(lb.awardsTop?lbAwards(lb).replace('margin-top:8px','margin:0 0 8px;padding:6px 10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a'):'')+lb.top.map(function(x){ return '<div class="lb-row r'+x.rank+(x.me?' me':'')+(x.pro?' pro'+(x.proK==="ultra"?' ultra':''):'')+'"><div class="lb-rank">'+x.rank+'</div><div style="flex:1"><b>'+esc(x.name)+(x.pro?' <span class="proicon" title="'+esc(x.pro)+'">'+esc(String(x.pro).split(" ")[0])+'</span>':'')+(x.crown?' 👑':'')+(x.me?' ('+tr("നീ","तुम","you")+')':'')+'</b></div><div class="small"><b>'+x.xp+'</b> XP</div></div>'; }).join("")+(lb.meRow?'<div class="muted" style="text-align:center;line-height:1">⋮</div><div class="lb-row me"><div class="lb-rank">'+(lb.soft?'🌱':lb.meRow.rank)+'</div><div style="flex:1"><b>'+tr("നീ","तुम","You")+'</b></div><div class="small"><b>'+lb.meRow.xp+'</b> XP</div></div>':'')+'<div class="small muted" style="margin-top:6px">'+tr("Check-in, quiz, practice, mock — ശരിയായ ഉത്തരങ്ങൾക്കാണ് XP. വായിക്കാതെ ടാപ്പ് ചെയ്താൽ 0 XP. ഓരോ തിങ്കളാഴ്ചയും പുതിയ race!","Check-in, quiz, practice, mock — सही जवाबों पर XP मिलता है। बिना पढ़े टैप किया तो 0 XP। हर हफ्ते नई race!","Check-ins, quizzes, practice and mocks all earn XP. A new race every week!").replace(/ഓരോ തിങ്കളാഴ്ചയും പുതിയ race!|हर हफ्ते नई race!|A new race every week!/, lbM? tr("ഓരോ മാസവും എല്ലാവരും 0-ൽ നിന്ന് — പുതിയ race!","हर महीने सब 0 से — नई race!","Everyone starts at 0 every month — a new race!") : "$&")+
     lbProg(lb)+(!lb.soft&&lb.rank>1&&lb.gap?'<div class="small" style="margin-top:6px;color:#1f6f43">🚀 '+tr("#"+(lb.rank-1)+" ആകാൻ "+lb.gap+" XP കൂടി മതി — നിനക്ക് പറ്റും!",lb.gap+" XP और — फिर तुम #"+(lb.rank-1)+"! तुम कर सकते हो!","Just "+lb.gap+" XP more to reach #"+(lb.rank-1)+" — you can do it!")+'</div>':lb.rank===1&&lb.myXp>0?'<div class="small" style="margin-top:6px;color:#1f6f43">🌟 '+tr("നീ ഒന്നാമത്! ഇങ്ങനെ തുടരൂ, കൂട്ടുകാരെയും സഹായിക്കൂ.","तुम पहले हो! ऐसे ही चलते रहो, दोस्तों की भी मदद करो।","You're #1! Keep going — and help a friend too.")+'</div>':'')+
     (lb.fair?'<div class="small" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:#ecfdf5;color:#065f46">⚖️ '+(lb.fair!==1?esc(lb.fair):tr("എല്ലാ plan-നും (Basic, Pro, Ultra) ഒരേ XP നിയമം — നീ പഠിക്കുന്നതിന് മാത്രമാണ് XP. ആർക്കും ഒന്നാമതെത്താം!","हर plan (Basic, Pro, Ultra) के लिए एक ही XP नियम — XP सिर्फ़ तुम्हारी पढ़ाई से। कोई भी #1 बन सकता है!","Same XP rules for every plan — Basic, Pro or Ultra. XP comes only from your own study, so anyone can be #1!"))+'</div>':'')+
     (lb.pracRule&&lb.pracRule.note?'<div class="small" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:#fef3c7">📢 '+(t<lb.pracRule.from? tr(fmtDate(lb.pracRule.from)+" മുതൽ: practice test-ന് XP കിട്ടാൻ "+lb.pracRule.min+"% എങ്കിലും വേണം. ശ്രദ്ധിച്ച് ചെയ്യൂ!",fmtDate(lb.pracRule.from)+" से: practice test में XP के लिए कम से कम "+lb.pracRule.min+"% चाहिए। ध्यान से करो!","From "+fmtDate(lb.pracRule.from)+": a practice test gives XP only if you score "+lb.pracRule.min+"% or more. Take your time!") : tr("Practice test-ന് XP: "+lb.pracRule.min+"% എങ്കിലും വേണം — എല്ലാവർക്കും ഒരേ നിയമം.","Practice test XP: कम से कम "+lb.pracRule.min+"% — सबके लिए एक नियम।","Practice test XP needs "+lb.pracRule.min+"%+ — the same rule for everyone."))+'</div>':'')+
@@ -2795,17 +2805,17 @@ function renderToday(){
     (lb.awardsTop?'':lbAwards(lb))+
     ((lb.history||[]).length?'<details style="margin-top:8px"><summary class="small" style="cursor:pointer"><b>🏆 '+tr("കഴിഞ്ഞ മാസങ്ങൾ","पिछले महीने","Past months")+'</b></summary>'+lb.history.map(function(m){ return '<div class="small" style="margin:6px 0"><b>'+esc(MN(m.month))+'</b>: '+(m.top.length? m.top.map(function(x){ return ["🥇","🥈","🥉"][x.rank-1]+' '+esc(x.name)+(x.me?' ('+tr("നീ","तुम","you")+')':''); }).join(" · ") : '—')+(m.rank&&m.rank>3?' · '+tr("നീ","तुम","you")+': #'+m.rank:'')+'</div>'; }).join("")+'</details>':'')+'</div></div>';
   var ex=S.subjects.filter(function(s){return s.exam_date;});
-  if(ex.length){ h+='<div><h3 style="margin:2px 4px 8px">📅 '+tr("പരീക്ഷകൾ","परीक्षाएँ","Exams")+'</h3><div class="exrow">'+ex.map(function(s){ var n=daysBetween(t,s.exam_date); return '<div class="ex2" style="--c:'+esc(s.color)+'"><span>'+esc(s.name)+'</span><b>'+(n>0?n+'</b> <small class="muted">'+tr("ദിവസം","दिन","days")+'</small>':n===0?tr("ഇന്ന്","आज","Today")+'</b>':'✓</b>')+'</div>'; }).join("")+'</div></div>'; }
+  h+='<!--tk:exams-->'; if(ex.length){ h+='<div><h3 style="margin:2px 4px 8px">📅 '+tr("പരീക്ഷകൾ","परीक्षाएँ","Exams")+'</h3><div class="exrow">'+ex.map(function(s){ var n=daysBetween(t,s.exam_date); return '<div class="ex2" style="--c:'+esc(s.color)+'"><span>'+esc(s.name)+'</span><b>'+(n>0?n+'</b> <small class="muted">'+tr("ദിവസം","दिन","days")+'</small>':n===0?tr("ഇന്ന്","आज","Today")+'</b>':'✓</b>')+'</div>'; }).join("")+'</div></div>'; }
   var wk = S.week ? S.chapters.filter(function(c){return c.week===S.week;}) : [];
   var learning = S.chapters.filter(function(c){return c.status===1;});
   var focus = learning.length? learning : wk;
-  if(focus.length){ h+='<div class="card"><h3 style="margin-bottom:6px">'+(learning.length?tr("ഇപ്പോൾ പഠിക്കുന്നത്","अभी पढ़ रहे","Now learning"):tr("ഈ ആഴ്ചയിലെ plan","इस हफ़्ते का plan","This week\'s plan"))+'</h3>'+focus.map(function(c){ var s=subj(c.subject_id); return '<div class="prow"><span class="pill" style="background:'+esc(s.color)+';color:#fff">'+esc(s.name)+'</span><span class="pn" title="'+esc(c.name)+'">'+esc(c.name)+'</span><span class="pill p'+c.status+'">'+STATUS[c.status]+'</span></div>'; }).join("")+'</div>'; }
+  h+='<!--tk:focus-->'; if(focus.length){ h+='<div class="card"><h3 style="margin-bottom:6px">'+(learning.length?tr("ഇപ്പോൾ പഠിക്കുന്നത്","अभी पढ़ रहे","Now learning"):tr("ഈ ആഴ്ചയിലെ plan","इस हफ़्ते का plan","This week\'s plan"))+'</h3>'+focus.map(function(c){ var s=subj(c.subject_id); return '<div class="prow"><span class="pill" style="background:'+esc(s.color)+';color:#fff">'+esc(s.name)+'</span><span class="pn" title="'+esc(c.name)+'">'+esc(c.name)+'</span><span class="pill p'+c.status+'">'+STATUS[c.status]+'</span></div>'; }).join("")+'</div>'; }
   // check-in form
   if(!ciSel.subject && S.subjects[0]) ciSel.subject=S.subjects[0].id;
   var chs=S.chapters.filter(function(c){return c.subject_id===ciSel.subject;});
   if(ciSel.chapter && !chs.some(function(c){return c.id===ciSel.chapter;})) ciSel.chapter=null;
   if(!ciSel.chapter){ var pre=chs.filter(function(c){return c.status===1;})[0]||chs.filter(function(c){return c.week===S.week;})[0]; ciSel.chapter=pre?pre.id:(chs[0]?chs[0].id:null); }
-  h+='<div class="card stack" id="ciCard"><h3>Study check-in</h3>'+
+  h+='<!--tk:checkin-->'; h+='<div class="card stack" id="ciCard"><h3>Study check-in</h3>'+
     '<div><label class="f">Subject</label><div class="chips" id="ciSubj">'+S.subjects.map(function(s){return '<button class="chip'+(s.id===ciSel.subject?' on':'')+'" data-id="'+s.id+'">'+esc(s.name)+'</button>';}).join("")+'</div></div>'+
     '<div><label class="f" for="ciChap">Chapter</label><select id="ciChap">'+(chs.length? chs.map(function(c){return '<option value="'+c.id+'"'+(c.id===ciSel.chapter?' selected':'')+'>'+esc(c.name)+'</option>';}).join("") : '<option value="">(no chapters yet)</option>')+'</select></div>'+
     '<div><label class="f">How long?</label><div class="chips" id="ciMin">'+[15,30,45,60,90].map(function(m){return '<button class="chip'+(m===ciSel.minutes?' on':'')+'" data-m="'+m+'">'+m+' min</button>';}).join("")+'</div></div>'+
@@ -2817,7 +2827,8 @@ function renderToday(){
   // 14 days
   var set={}; S.activeDays.forEach(function(d){set[d]=1;});
   var cells=''; for(var i=13;i>=0;i--){ var d=addDays(t,-i); cells+='<span class="'+(set[d]?'on':'')+(i===0?' today':'')+'" title="'+d+'"></span>'; }
-  if(!SIM) h+='<div class="card stack"><div class="row between"><h3>Last 14 days</h3><span class="muted small">green = studied</span></div><div class="days">'+cells+'</div></div>';
+  h+='<!--tk:days-->'; if(!SIM) h+='<div class="card stack"><div class="row between"><h3>Last 14 days</h3><span class="muted small">green = studied</span></div><div class="days">'+cells+'</div></div>';
+  h=tkArrange(h);
   $("sv-today").innerHTML=h;
   loadHwList(); loadPlan(); renderAppCard(); impLoad();
 }
