@@ -1244,7 +1244,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 368; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 369; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -3630,9 +3630,15 @@ function showLock(L){ if(role!=="student") return; var w=$("lockScr"); if(!w){ w
       '<div class="card" style="margin:12px 0;text-align:left;color:var(--ink);line-height:1.6">'+(L.msg? '<div style="white-space:pre-wrap">'+esc(L.msg)+'</div>' :
       tr("പഠനം മുടങ്ങാതിരിക്കാനാണ് ഈ lock. <b>നിന്റെ parent-നോട് Ekanthi Team-നെ WhatsApp ചെയ്യാൻ പറയൂ.</b> Ekanthi Team unlock ചെയ്താൽ app തനിയെ തുറക്കും.","यह lock इसलिए है ताकि पढ़ाई न रुके। <b>अपने parent से Ekanthi Team को WhatsApp करने को कहो।</b> Ekanthi Team unlock करेंगी तो app अपने आप खुल जाएगा।","This lock is there so your studies don't stop. <b>Ask your parent to WhatsApp Ekanthi Team.</b> When Ekanthi Team unlocks it, the app opens by itself."))+
       (man?'':'<div class="small muted" style="margin-top:8px">'+tr("ഇനി എല്ലാ ദിവസവും കുറച്ചു നേരമെങ്കിലും Ekanthi തുറക്കൂ — streak-ഉം marks-ഉം കൂടും.","आगे से रोज़ थोड़ी देर Ekanthi खोलो — streak और marks बढ़ेंगे।","From now on, open Ekanthi for a little while every day — your streak and marks will grow.")+'</div>')+'</div>'+
-      '<button class="btn ghost sm" id="lkOut" style="color:#fff;background:transparent;border:1px solid rgba(255,255,255,.5);margin-top:6px">'+tr("Logout","Logout","Log out")+'</button></div>';
-    $("lkOut").onclick=function(){ logout(); };
-    clearInterval(LK.timer); LK.timer=setInterval(function(){ if(!token||role!=="student"){ clearInterval(LK.timer); return; } api("/api/me").then(function(){ clearInterval(LK.timer); var x=$("lockScr"); if(x) x.remove(); location.reload(); }).catch(function(){}); }, 30000);
+      (L.msg? '<div class="small" style="margin:8px auto 0;max-width:340px;line-height:1.5">✅ '+tr("Ekanthi Team unlock ചെയ്താൽ app തനിയെ തുറക്കും — logout ചെയ്യേണ്ട, വീണ്ടും username / PIN വേണ്ട.","Ekanthi Team unlock करेंगी तो app अपने आप खुल जाएगा — logout मत करो, फिर से username / PIN नहीं चाहिए।","When Ekanthi Team unlocks it, the app opens by itself — don't log out, no need to type your username / PIN again.")+'</div>' : '<div class="small" style="margin:8px auto 0;max-width:340px;line-height:1.5">✅ '+tr("Logout ചെയ്യേണ്ട — വീണ്ടും username / PIN വേണ്ട.","Logout मत करो — फिर से username / PIN नहीं चाहिए।","Don't log out — no need to type your username / PIN again.")+'</div>')+
+      '<br><button class="btn sm" id="lkChk" style="margin-top:6px">🔄 '+tr("Unlock ആയോ? നോക്കൂ","Unlock हुआ? देखो","Unlocked? Check now")+'</button><div id="lkMsg" class="small" style="margin-top:6px;opacity:.85"></div>'+
+      '<br><button class="btn ghost sm" id="lkOut" style="color:#fff;background:transparent;border:0;opacity:.6;margin-top:14px;font-size:12px;text-decoration:underline">'+tr("Logout","Logout","Log out")+'</button></div>';
+    $("lkOut").onclick=function(){ if(!confirm(tr("Logout ചെയ്താൽ unlock കഴിഞ്ഞ് വീണ്ടും username-ഉം PIN-ഉം അടിക്കണം. Logout ചെയ്യണോ?","Logout करोगे तो unlock के बाद फिर से username और PIN डालना होगा। Logout करें?","If you log out, you must type your username and PIN again after the unlock. Log out?"))) return; logout(); };
+    var lkTry=function(btn){ if(!token||role!=="student"){ clearInterval(LK.timer); return; } if(btn){ btn.disabled=true; }
+      api("/api/me").then(function(){ clearInterval(LK.timer); var x=$("lockScr"); if(x) x.remove(); location.reload(); }).catch(function(){ if(btn){ btn.disabled=false; var m=$("lkMsg"); if(m) m.textContent="⏳ "+tr("ഇതുവരെ unlock ആയില്ല — Ekanthi Team unlock ചെയ്താൽ തനിയെ തുറക്കും.","अभी unlock नहीं हुआ — Ekanthi Team unlock करेंगी तो अपने आप खुलेगा।","Not unlocked yet — it opens by itself when Ekanthi Team unlocks it."); } }); };
+    $("lkChk").onclick=function(){ lkTry(this); };
+    if(!LK.vis){ LK.vis=1; document.addEventListener("visibilitychange", function(){ if(!document.hidden && $("lockScr") && $("lkChk")) lkTry(null); }); }   // back to the app → check at once
+    clearInterval(LK.timer); LK.timer=setInterval(function(){ lkTry(null); }, 30000);
     return; }
   var d=new Date(L.at||Date.now()), when=d.toLocaleString([], {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
   w.innerHTML='<div class="box"><div style="font-size:54px">🔒</div><h2 style="margin:4px 0 6px">'+tr("App lock ചെയ്തു","App lock हो गया","App locked")+'</h2>'+
