@@ -1244,7 +1244,7 @@ var RV={d:null, f:{class_id:null, subject_id:null, chapters:[], who:"class", sid
 var TRACK_BOARD={school:"CBSE", psc:"Kerala PSC", rail:"Railway", exam:"Exam"};
 // ===================== SETTINGS =====================
 var API_URL = "https://ekanthi-tutor.yabideas.workers.dev";
-var APP_VERSION = 374; // bump on every release: open apps notice and refresh themselves
+var APP_VERSION = 375; // bump on every release: open apps notice and refresh themselves
 var WHATSAPP_NUMBER = "918304880336";   // Ekanthi Team (students / parents chat)
 function SUPPORT_WA(){ var b=(REGI&&REGI.biz)||(SHOP&&SHOP.d&&SHOP.d.biz)||{}; return String(b.wa||"").replace(/\D/g,"")||WHATSAPP_NUMBER; }   // public support line (admin 🛒 → 🏢 Business)
 var SITE_URL = /(^|\.)ekanthi\.(in|com)$/.test(location.hostname) ? location.origin : "https://www.ekanthi.in";
@@ -5058,10 +5058,15 @@ $("chMic").addEventListener("click",function(){
 function showIntro(onDone){ if(typeof payBusy==="function" && payBusy()){ setTimeout(function(){ showIntro(onDone); }, 1500); return; }
   var IV=(S&&S.introVid)||{}; if(IV.on===false){ if(onDone) onDone(); return; }   // ▶️ Ekanthi Team switched the video off
   var vurl=String(IV.url||""), yt=/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/.exec(vurl);
+  // 🎬 which language plays first (admin: app language / always Malayalam / always English); both buttons stay on screen unless the admin hides them
+  var own=/^https:\/\//.test(vurl)||yt, vl=IV.def==="ml"||IV.def==="en"? IV.def : (typeof LANG!=="undefined"&&LANG==="ml"?"ml":"en"), two=!own && IV.both!==false;
   var m=document.createElement("div"); m.className="modal";
-  m.innerHTML='<div class="box stack"><div style="font-weight:800;font-size:18px">'+(typeof tr==="function"&&S? tr("Ekanthi എങ്ങനെ ഉപയോഗിക്കാം","Ekanthi कैसे use करें","How to use Ekanthi") : "How to use Ekanthi")+'</div>'+(yt? '<iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1&rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>' : '<video src="'+esc(/^https:\/\//.test(vurl)?vurl:(typeof LANG!=="undefined"&&LANG==="ml"?"intro-ml.mp4":"intro-en.mp4"))+'" controls playsinline autoplay preload="auto"></video>')+'<button class="btn gold block" id="introDone">'+(onDone?"Start using Ekanthi →":"Close")+'</button></div>';
+  m.innerHTML='<div class="box stack"><div style="font-weight:800;font-size:18px">'+(typeof tr==="function"&&S? tr("Ekanthi എങ്ങനെ ഉപയോഗിക്കാം","Ekanthi कैसे use करें","How to use Ekanthi") : "How to use Ekanthi")+'</div>'+
+    (two? '<div class="row" id="ivLang" style="gap:6px"><button type="button" class="btn sm" data-ivl="ml" style="flex:1">🎬 മലയാളം</button><button type="button" class="btn sm" data-ivl="en" style="flex:1">🎬 English</button></div>' : '')+(yt? '<iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1&rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>' : '<video src="'+esc(/^https:\/\//.test(vurl)?vurl:"intro-"+vl+".mp4")+'" controls playsinline autoplay preload="auto"></video>')+'<button class="btn gold block" id="introDone">'+(onDone?"Start using Ekanthi →":"Close")+'</button></div>';
   document.body.appendChild(m);
   var v=m.querySelector("video")||{pause:function(){}}; if(v.tagName) v.onerror=function(){ if(/intro-(ml|en)\.mp4$/.test(v.getAttribute("src")||"")){ v.setAttribute("src","intro.mp4"); try{ v.load(); var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} return; } v.outerHTML='<div class="muted" style="color:#cfdced;padding:30px">Video not available right now.</div>'; };
+  var ivMark=function(){ m.querySelectorAll("[data-ivl]").forEach(function(b){ var on=b.dataset.ivl===vl; b.classList.remove("ghost"); b.classList.toggle("ivOn", on); b.style.cssText="flex:1;"+(on?"background:#facc15;color:#1b2a3d;border:2px solid #facc15;font-weight:800":"background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45)"); b.textContent=(on?"▶ ":"🎬 ")+(b.dataset.ivl==="ml"?"മലയാളം":"English"); b.setAttribute("aria-pressed", on?"true":"false"); }); };
+  if(two){ ivMark(); m.querySelectorAll("[data-ivl]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); if(b.dataset.ivl===vl) return; vl=b.dataset.ivl; ivMark(); if(v.tagName){ v.setAttribute("src","intro-"+vl+".mp4"); try{ v.load(); var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e2){} } }; }); }
   function close(){ try{ v.pause(); }catch(e){} m.remove(); if(onDone) onDone(); }
   m.querySelector("#introDone").onclick=close; m.addEventListener("click",function(e){ if(e.target===m) close(); });
 }
